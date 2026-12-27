@@ -292,6 +292,10 @@ export abstract class AbstractFileSystem implements MirrorSource {
 
     // does not check if destination exists
     async move_file(path: string, new_path: string): Promise<void> {
+        if (path === new_path) {
+            return;
+        }
+
         await this.move_file_direct(path, new_path);
         this._call_callbacks(FSEventType.MOVED_FILE, path);
     }

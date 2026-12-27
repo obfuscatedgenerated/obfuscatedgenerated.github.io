@@ -46,12 +46,17 @@ export default {
         // check for -n
         let no_overwrite = false;
         //if (args.includes("-n")) {
-            // TODO: why do programs care about flag order? should they?
+            // TODO: why do programs care about flag order? should they? TODO argparse in lib
             //// remove -n from args
             //args.splice(args.indexOf("-n"), 1);
         if (args[0] === "-n") {
             no_overwrite = true;
             args.shift();
+        }
+
+        if (args.length !== 2) {
+            term.writeln(`${PREFABS.error}Specify the source and destination.${STYLE.reset_all}`);
+            return 1;
         }
 
         // get source and destination
@@ -66,19 +71,23 @@ export default {
             return 1;
         }
 
-        const dest_is_dir = await fs.dir_exists(destination);
+        // a file moved to a directory goes inside it. move_dir does this itself for directories
+        if (!(await fs.dir_exists(source)) && await fs.dir_exists(destination)) {
+            destination = fs.join(destination, source.split("/").pop() as string);
 
-        // now handled by move_dir implementation
-        // // if destination is a directory and ending with a slash, append the basename of source to destination
-        // if (dest_is_dir && ended_with_slash) {
-        //     const basename = source.split("/").pop() as string;
-        //     destination = fs.join(destination, basename);
-        // }
+            if (await fs.dir_exists(destination)) {
+                term.writeln(`${PREFABS.error}Cannot replace a directory with a file: ${destination}${STYLE.reset_all}`);
+                return 1;
+            }
+        }
 
-        // check if destination exists if -n is passed OR we are moving a FILE (not a directory) into a DIRECTORY ending specifically with /
-        // TODO: there must be a way to adjust logic of the fs functions to make this check unnecessary or simpler. oh well.
-        const do_exists_check = no_overwrite || (dest_is_dir && !(await fs.dir_exists(source)) && ended_with_slash);
-        if (do_exists_check && await fs.exists(destination)) {
+        // the source is deleted after it is copied, so moving something onto or into itself would lose it
+        if (destination === source || destination.startsWith(`${source}/`)) {
+            term.writeln(`${PREFABS.error}Cannot move ${source} onto or into itself.${STYLE.reset_all}`);
+            return 1;
+        }
+
+        if (no_overwrite && await fs.exists(destination)) {
             term.writeln(`${PREFABS.error}File or directory already exists: ${destination}${STYLE.reset_all}`);
             return 1;
         }
