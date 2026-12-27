@@ -128,7 +128,6 @@ export interface UserspaceFileSystem {
     readonly [sync_members]?: (member: keyof typeof USERSPACE_FILESYSTEM_ANNOTATIONS) => void;
     get_unique_fs_type_name(): string;
     erase_all(): Promise<void>;
-    purge_cache(smart?: boolean): void;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
     delete_file(path: string): Promise<void>;
@@ -169,8 +168,6 @@ export declare abstract class AbstractFileSystem implements MirrorSource {
     _home: string;
     abstract get_unique_fs_type_name(): string;
     abstract erase_all(): Promise<void>;
-    purge_cache(smart?: boolean): void;
-    force_remove_from_cache(path: string): void;
     register_callback(event_type: FSEventType, callback: FSEventHandler): () => void;
     _call_callbacks(event_type: FSEventType, data: string): void;
     abstract read_file_direct(path: string, as_uint: boolean): Promise<string | Uint8Array>;

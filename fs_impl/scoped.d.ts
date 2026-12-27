@@ -3,7 +3,7 @@ import { AbstractFileSystem, type UserspaceFileSystem } from "../kernel/filesyst
  * What a {@link ScopedFileSystem} can wrap: a filesystem in the kernel, or a filesystem stub in userspace. Only the members both have are required.
  * Members only the kernel's filesystems have are used when present (events, readiness and cache control).
  */
-export type ScopedFileSystemTarget = Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "purge_cache" | "get_home"> & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback" | "force_remove_from_cache">>;
+export type ScopedFileSystemTarget = Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home"> & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback">>;
 /**
  * Options for a {@link ScopedFileSystem}.
  */
@@ -43,8 +43,6 @@ export declare class ScopedFileSystem extends AbstractFileSystem {
      */
     dispose(): void;
     erase_all(): Promise<void>;
-    purge_cache(smart?: boolean): void;
-    force_remove_from_cache(path: string): void;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
     delete_file(path: string): Promise<void>;
