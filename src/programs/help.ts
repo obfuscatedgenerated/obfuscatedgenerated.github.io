@@ -79,8 +79,8 @@ export default {
             const programs = await kernel.list_programs();
 
             // remove hidden programs
-            const visible_programs = programs.filter(({metadata, builtin}) =>
-                !metadata.hide_from_help && (builtin ? includes_builtin : includes_mounted));
+            const visible_programs = programs.filter(({metadata, builtin, supported}) =>
+                supported && !metadata.hide_from_help && (builtin ? includes_builtin : includes_mounted));
 
             // add usage suffix and styling to each program name
             const programs_fmt = visible_programs.map(({name, metadata}) => {

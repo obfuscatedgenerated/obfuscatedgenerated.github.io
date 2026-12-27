@@ -4,7 +4,7 @@
  *
  * @category Kernel
  */
-export {UserspaceKernel, UserspaceSpawnResult, ParsedCommandLine, PrivilegeRequestKind, PrivilegeAgentRequest} from "../kernel";
+export {UserspaceKernel, UserspaceSpawnResult, ParsedCommandLine, ListedProgram, PrivilegeRequestKind, PrivilegeAgentRequest} from "../kernel";
 
 /**
  * @group Userspace
@@ -72,6 +72,14 @@ export {UserspaceNetworkManager, UserspaceClientSocket, UserspaceServerSocket, P
  * @category Platform
  */
 export {UserspacePlatformAPI, PlatformCapability} from "../kernel/platform";
+
+
+/**
+ * @group Userspace
+ * @category Platform
+ */
+export {StandardCapabilities, CapabilityName, CapabilityArgs, CapabilityResult, PickFilesArgs, PlatformFile, ShareArgs, SayArgs, HapticArgs, LocationResult, BatteryResult} from "../kernel/platform_capabilities";
+
 
 /**
  * @group Userspace

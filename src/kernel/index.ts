@@ -111,6 +111,20 @@ export const USERSPACE_KERNEL_ANNOTATIONS = {
 } as const;
 
 /**
+ * A program as listed by the kernel.
+ * @property supported Whether everything the program needs is available here. It can't be spawned if not.
+ *
+ * @group Userspace
+ * @category Kernel
+ */
+export interface ListedProgram {
+    name: string;
+    metadata: ProgramMetadata;
+    builtin: boolean;
+    supported: boolean;
+}
+
+/**
  * Interface for interacting with the kernel from userspace.
  *
  * For the privileged API, see {@link Kernel}.
@@ -194,7 +208,7 @@ export interface UserspaceKernel<F extends KernelFuncs = KernelFuncs> {
      * Finds a program by name in the program directories, or by path (relative to the process's working directory) if the name contains a "/".
      */
     find_program(name: string): Promise<{code_path?: string, metadata: ProgramMetadata} | null>;
-    list_programs(): Promise<{name: string, metadata: ProgramMetadata, builtin: boolean}[]>;
+    list_programs(): Promise<ListedProgram[]>;
 
     /**
      * Runs a program's tab completion. Isolated programs complete in their own thread, so their code never loads in the caller's realm.
@@ -608,36 +622,66 @@ export class Kernel {
         }
     }
 
-    async list_programs(): Promise<{name: string, metadata: ProgramMetadata, builtin: boolean}[]> {
+    /**
+     * What a program needs that isn't available here, described for the user. Empty if it can run.
+     */
+    #get_missing_requirements(metadata: ProgramMetadata): string[] {
+        const missing: string[] = [];
+
+        // frames come from the isothread manager, and are shown in windows
+        if (metadata.space !== "kernel" && metadata.needs_dom === true) {
+            if (!this.#isothread_manager_is_real) {
+                missing.push("an isothread manager that provides frames");
+            }
+
+            if (!this.has_window_manager()) {
+                missing.push("a window manager");
+            }
+        }
+
+        // metadata is read from a file, so it may not match its type
+        if (Array.isArray(metadata.requires_capabilities)) {
+            for (const capability of metadata.requires_capabilities) {
+                if (!this.#platform?.supports(capability)) {
+                    missing.push(capability);
+                }
+            }
+        }
+
+        return missing;
+    }
+
+    async list_programs(): Promise<ListedProgram[]> {
         const fs = this.get_fs();
 
-        const programs: {name: string, metadata: ProgramMetadata, builtin: boolean}[] = [];
+        const programs: ListedProgram[] = [];
         const seen_names = new Set<string>();
 
+        // one directory at a time, as a program in an earlier one hides any of the same name in a later one
         for (const { dir, builtin } of PROGRAM_SEARCH_DIRS) {
             if (!(await fs.dir_exists(dir))) {
                 continue;
             }
 
-            const files = await fs.list_dir(dir);
+            const names = (await fs.list_dir(dir))
+                .filter((file) => file.endsWith(".json"))
+                .map((file) => file.slice(0, -".json".length))
+                .filter((name) => !seen_names.has(name));
 
-            for (const file of files) {
-                if (!file.endsWith(".json")) {
-                    continue;
-                }
-
-                const name = file.slice(0, -5); // remove .json
-                if (seen_names.has(name)) {
-                    continue;
-                }
-
+            const found = await Promise.all(names.map(async (name): Promise<ListedProgram | null> => {
                 try {
-                    const metadata = JSON.parse(await fs.read_file(`${dir}/${file}`) as string) as ProgramMetadata;
-                    programs.push({name, metadata, builtin});
-
-                    seen_names.add(name);
+                    const metadata = JSON.parse(await fs.read_file(`${dir}/${name}.json`) as string) as ProgramMetadata;
+                    return {name, metadata, builtin, supported: this.#get_missing_requirements(metadata).length === 0};
                 } catch (e) {
                     console.error(`Failed to parse metadata for program ${name} in ${dir}:`, e);
+                    return null;
+                }
+            }));
+
+            for (const program of found) {
+                if (program) {
+                    programs.push(program);
+                    seen_names.add(program.name);
                 }
             }
         }
@@ -819,6 +863,11 @@ export class Kernel {
             throw new Error(`Program ${program_metadata.name} is not compatible with OllieOS ${CURRENT_API_COMPAT}. (Add compat: "${CURRENT_API_COMPAT}" to the program object to mark it as ported.)`);
         }
 
+        const missing = this.#get_missing_requirements(program_metadata);
+        if (missing.length > 0) {
+            throw new Error(`The platform does not support the capabilities required by this program: ${missing.join(", ")}`);
+        }
+
         // select the terminal to assign to the process
         const term = term_override || this.#term;
 
@@ -837,11 +886,6 @@ export class Kernel {
                 process.kill(1);
                 throw new Error(`Program ${program_metadata.name} requires privileged access to run, but the request was denied.`);
             }
-        }
-
-        if (!this.#isothread_manager_is_real && "needs_dom" in program_metadata && program_metadata.needs_dom === true) {
-            process.kill(1);
-            throw new Error(`Program ${program_search.display_name} needs a DOM, which needs an isothread manager that provides frames.`);
         }
 
         const kernel_funcs_granted = !kernelspace && start_privileged === true;

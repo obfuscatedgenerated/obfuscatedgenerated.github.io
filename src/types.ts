@@ -4,6 +4,7 @@ import type {ProcessContext, UserspaceProcessContext} from "./kernel/processes";
 import type {AbstractShell, ParentShell} from "./abstract_shell";
 import type {sdk} from "./kernel/program_sdk";
 import type {Remote} from "./kernel/rpc";
+import {CapabilityName} from "./kernel/platform_capabilities";
 
 type EitherKernel = Kernel | UserspaceKernel;
 
@@ -205,6 +206,7 @@ export interface BaseProgram<D extends ProgramMainData<EitherKernel> = ProgramMa
     arg_descriptions: ArgDescriptions;
 
     /**
+     * @deprecated prefer require_capabilities
      * Default false, if true it will not be registered if running in node.js environments (useful for web specific or incompatible programs)
      */
     node_opt_out?: boolean;
@@ -234,6 +236,11 @@ export interface BaseProgram<D extends ProgramMainData<EitherKernel> = ProgramMa
      * The version of the program API the program is written for, e.g. "3.0.0". Programs written for an older major version than the OS's will not run. If not set, the program is considered a "1.x" legacy program.
      */
     compat?: string;
+
+    /**
+     * Platform capabilities the program can't work without. Where any are missing, it is hidden from help and can't be run.
+     */
+    requires_capabilities?: CapabilityName[];
 
     /**
      * Optional GUI properties. If set, the program may be displayed in 3rd party GUI listings, such as start menus, search, etc with the provided display name and icon, and launched with the provided args.<br/>

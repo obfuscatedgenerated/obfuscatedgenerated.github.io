@@ -44,6 +44,13 @@ export { AbstractNetworkManager, AbstractServerSocket, AbstractClientSocket, Ser
 export {AbstractPlatformAPI} from "../kernel/platform";
 
 
+/**
+ * @group Kernel (Privileged)
+ * @category Platform
+ */
+export {CapabilityImplementations} from "../kernel/platform_capabilities";
+
+
 // TODO: figure out why groups/categories dont always descend properly (manually defined groups on kernel etc) or just define it everywhere on each interface
 
 /**

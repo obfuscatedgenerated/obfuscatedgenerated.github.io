@@ -145,7 +145,7 @@ export class TabCompleter {
                 return complete_path(word.text, fs);
             }
 
-            return (await this.#kernel.list_programs()).map(({name}) => name);
+            return (await this.#kernel.list_programs()).filter(({supported}) => supported).map(({name}) => name);
         }
 
         const {command, args, unsubbed_args, raw_parts} = word.parsed;

@@ -1,29 +1,35 @@
 import {AbstractPlatformAPI, type PlatformCapability} from "../kernel/platform";
+import {CapabilityImplementations, PickFilesArgs, PlatformFile} from "../kernel/platform_capabilities";
 
-/**
- * Arguments of the "pick_files" capability. It resolves to {@link PlatformFile}[], which is empty if the user cancels.
- */
-export interface PickFilesArgs {
-    // default true
-    multiple?: boolean;
 
-    // same format as the accept attribute of a file input, e.g. "image/*,.txt"
-    accept?: string;
-}
+// neither needs privilege, as the browser asks the user which files to give, and only ever saves to their downloads
+const CAPABILITIES: CapabilityImplementations = {
+    pick_files: {
+        privileged: false,
+        call: async (args) => {
+            const {multiple, accept} = (args ?? {}) as PickFilesArgs;
 
-/**
- * A file on the user's device. Also the arguments of the "save_file" capability.
- */
-export interface PlatformFile {
-    name: string;
-    data: Uint8Array;
-}
+            if ((multiple !== undefined && typeof multiple !== "boolean") || (accept !== undefined && typeof accept !== "string")) {
+                throw new TypeError("pick_files expects multiple to be a boolean and accept to be a string");
+            }
 
-const CAPABILITIES: readonly PlatformCapability[] = [
-    // neither needs privilege, as the browser asks the user which files to give, and only ever saves to their downloads
-    {name: "pick_files", privileged: false},
-    {name: "save_file", privileged: false},
-];
+            return await pick_files({multiple, accept});
+        },
+    },
+    save_file: {
+        privileged: false,
+        call: async (args) => {
+            const {name, data} = (args ?? {}) as Partial<PlatformFile>;
+
+            if (typeof name !== "string" || name === "" || !(data instanceof Uint8Array)) {
+                throw new TypeError("save_file expects a name and its data as a Uint8Array");
+            }
+
+            save_file({name, data});
+            return true;
+        },
+    },
+};
 
 // the browser needs the url for a moment after the click to start the download
 const DOWNLOAD_URL_LIFETIME_MS = 60_000;
@@ -80,34 +86,16 @@ export class WebPlatformAPI extends AbstractPlatformAPI {
     }
 
     get_capabilities(): PlatformCapability[] {
-        return CAPABILITIES.map((capability) => ({...capability}));
+        return Object.entries(CAPABILITIES).map(([name, {privileged}]) => ({name, privileged}));
     }
 
     protected async _call_internal(capability_name: string, args: unknown): Promise<unknown> {
-        // args come from userspace, so nothing about them is assumed
-        switch (capability_name) {
-            case "pick_files": {
-                const {multiple, accept} = (args ?? {}) as PickFilesArgs;
-
-                if ((multiple !== undefined && typeof multiple !== "boolean") || (accept !== undefined && typeof accept !== "string")) {
-                    throw new TypeError("pick_files expects multiple to be a boolean and accept to be a string");
-                }
-
-                return await pick_files({multiple, accept});
-            }
-            case "save_file": {
-                const {name, data} = (args ?? {}) as Partial<PlatformFile>;
-
-                if (typeof name !== "string" || name === "" || !(data instanceof Uint8Array)) {
-                    throw new TypeError("save_file expects a name and its data as a Uint8Array");
-                }
-
-                save_file({name, data});
-                return undefined;
-            }
-            default:
-                throw new Error(`Platform capability "${capability_name}" is not available on web`);
+        const capability = Object.entries(CAPABILITIES).find(([name]) => name === capability_name)?.[1];
+        if (!capability) {
+            throw new Error(`Platform capability "${capability_name}" is not available on web`);
         }
+
+        return await capability.call(args);
     }
 
     protected async _open_url(url: URL): Promise<void> {
