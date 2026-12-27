@@ -35,7 +35,7 @@ if [ -n "${OLLIEOS_DIR:-}" ]; then
     rm -rf "$UPSTREAM_DIR"
     ln -sfn "$(cd "$OLLIEOS_DIR" && pwd)" "$UPSTREAM_DIR"
     if [ ! -d "$UPSTREAM_DIR/node_modules" ]; then
-        (cd "$UPSTREAM_DIR" && npm ci --no-audit --no-fund)
+        (cd "$UPSTREAM_DIR" && pnpm install --frozen-lockfile)
     fi
 else
     if [ ! -d "$UPSTREAM_DIR/.git" ]; then
@@ -44,13 +44,13 @@ else
     fi
     git -C "$UPSTREAM_DIR" fetch --quiet origin "$OLLIEOS_REF"
     git -C "$UPSTREAM_DIR" checkout --quiet --force FETCH_HEAD
-    (cd "$UPSTREAM_DIR" && npm ci --no-audit --no-fund)
+    (cd "$UPSTREAM_DIR" && pnpm install --frozen-lockfile)
 fi
 
 VERSION="$(node -p "require('$UPSTREAM_DIR/package.json').version")"
 
 echo "==> building upstream pages and assets (v$VERSION)"
-(cd "$UPSTREAM_DIR" && npx webpack --mode=production && npm run generate-licenses)
+(cd "$UPSTREAM_DIR" && pnpm run build)
 
 echo "==> type checking app code"
 node "$UPSTREAM_DIR/node_modules/typescript/bin/tsc" -p "$SCRIPT_DIR/web/tsconfig.json"
@@ -58,17 +58,14 @@ node "$UPSTREAM_DIR/node_modules/typescript/bin/tsc" -p "$SCRIPT_DIR/web/tsconfi
 echo "==> bundling app boot entry"
 rm -rf "$WWW_STAGING_DIR"
 mkdir -p "$WWW_STAGING_DIR"
-for page in index.html 404.html privacy.html LICENSE; do
-    [ -f "$UPSTREAM_DIR/$page" ] && cp "$UPSTREAM_DIR/$page" "$WWW_STAGING_DIR/"
+for path in index.html 404.html privacy.html LICENSE public recover_fs; do
+    cp -r "$UPSTREAM_DIR/dist/$path" "$WWW_STAGING_DIR/"
 done
-cp -r "$UPSTREAM_DIR/public" "$UPSTREAM_DIR/recover_fs" "$WWW_STAGING_DIR/"
 
 # replace upstream's scripts with the app's own build (main entry is ours, and the isothread worker are upstream's)
 rm -rf "$WWW_STAGING_DIR/public/script"
-node "$UPSTREAM_DIR/node_modules/webpack-cli/bin/cli.js" \
-    --config "$SCRIPT_DIR/web/webpack.config.js" \
-    --env output_dir="$WWW_STAGING_DIR/public/script"
-cp "$UPSTREAM_DIR/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
+node "$SCRIPT_DIR/web/build.mjs" "$WWW_STAGING_DIR"
+cp "$UPSTREAM_DIR/dist/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
 find "$WWW_STAGING_DIR" -name '*.map' -delete
 
 echo "==> compiling native code"

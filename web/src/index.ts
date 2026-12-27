@@ -54,10 +54,7 @@ async function init_spawned() {
 
 const main = async () => {
     // lazy load the loader so the boot screen shows while the os code is parsed
-    const { boot_ios } = await import(
-        /* webpackChunkName: "os" */
-        "./ios_loader"
-    );
+    const { boot_ios } = await import("./ios_loader");
 
     const success = await boot_ios(init_spawned);
     if (!success) {

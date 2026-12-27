@@ -28,6 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # should match packageManager in ollieos
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -90,6 +95,11 @@ jobs:
       IS_NEWEST: ${{ needs.check-upstream.outputs.is_newest }}
     steps:
       - uses: actions/checkout@v4
+
+      # should match packageManager in ollieos
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
 
       - uses: actions/setup-node@v4
         with:
