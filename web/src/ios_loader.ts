@@ -1,8 +1,5 @@
 // builds and boots the kernel for the ios app. mirrors upstream's os_loader, with the app's own programs registered
 // and the ios platform api passed to the kernel
-import { FitAddon } from "@xterm/addon-fit";
-import { WebLinksAddon } from "@xterm/addon-web-links";
-import { ImageAddon } from "@xterm/addon-image";
 
 import {ANSI, NEWLINE, word_wrap} from "ollieos/src/lib/ansi";
 import {Kernel, type VirtualProgram} from "ollieos/src/kernel";
@@ -57,13 +54,6 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
         await fs.write_file(PRIVILEGE_AGENT_PATH, IOS_PRIVILEGE_AGENT_NAME);
     }
 
-    // move the old localStorage reader setting into the fs, where reader and ash now keep it
-    const old_reader_setting = localStorage.getItem("reader");
-    if (old_reader_setting !== null) {
-        await fs.write_file("/etc/reader", old_reader_setting, true);
-        localStorage.removeItem("reader");
-    }
-
     const wm = new DOMWindowManager();
     const net_manager = new PorterBridgeNetworkManager();
 
@@ -72,18 +62,12 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
     const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`) : undefined;
 
     const term = new XTermTerminal({
-        screenReaderMode: false,
         cursorBlink: true,
     });
 
-    const fit = new FitAddon();
-    term.loadAddon(fit);
-    term.loadAddon(new WebLinksAddon());
-    term.loadAddon(new ImageAddon());
-
     const render = <HTMLElement>document.querySelector("#terminal");
     term.open(render);
-    fit.fit();
+    term.fit_to_parent();
 
     if (window.innerWidth < 600) {
         const wrapped = word_wrap(`${ANSI.BG.red + ANSI.FG.white}Warning: The screen that the terminal is running on is rather small!${NEWLINE + NEWLINE}Some programs may not display correctly, consider using a larger screen such as a computer or tablet.${NEWLINE + NEWLINE}An alternative interface is in the works.${ANSI.STYLE.reset_all}`, term.cols);
@@ -95,10 +79,6 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
         if (keyboard_event.code === "F1") {
             keyboard_event.preventDefault();
         }
-    });
-
-    window.addEventListener("resize", () => {
-        fit.fit();
     });
 
     const kernel = new Kernel({
