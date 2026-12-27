@@ -34,7 +34,7 @@ export class AshMemory implements AbstractShellMemory {
             return "";
         }
 
-        return this.#history[this.#history.length - 1 - this.current_history_index];
+        return this.#history[this.#history.length - this.current_history_index];
     }
 
     add_history_entry(entry: string): void {
