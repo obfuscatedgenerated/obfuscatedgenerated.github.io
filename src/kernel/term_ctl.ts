@@ -636,6 +636,14 @@ export abstract class AbstractTerminal implements MirrorSource {
         }
     }
 
+    type_text(text: string) {
+        if (this._kernel_has_panicked) {
+            return;
+        }
+
+        this._simulate_typing(text);
+    }
+
     // note that this does not recieve pasted input, use a key event handler for that
     wait_for_keypress = async (): Promise<KeyEvent> => {
         // dispose of the current key handler (block bubbling)

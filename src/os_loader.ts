@@ -103,6 +103,9 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
         document.title = title || page_title;
     });
 
+    // wire up drag n drop
+    term.attach_default_file_drop(fs);
+
     // load addons
     const fit = new FitAddon();
     term.loadAddon(fit);
@@ -130,9 +133,26 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
         }
     }
 
+    const block_drop = (e: DragEvent) => {
+        // the terminal already accepted it
+        if (e.defaultPrevented) {
+            return;
+        }
+
+        e.preventDefault();
+
+        if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = "none";
+        }
+    };
+
 
     // disable F1 help
     window.addEventListener("keydown", f1_disable);
+
+    // disable drag n drop
+    document.addEventListener("dragover", block_drop);
+    document.addEventListener("drop", block_drop);
 
     const resize_terminal = () => {
         fit.fit();
@@ -159,6 +179,8 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     // clear side effects
     window.removeEventListener("keydown", f1_disable);
     window.removeEventListener("resize", resize_terminal);
+    document.removeEventListener("dragover", block_drop);
+    document.removeEventListener("drop", block_drop);
     term.dispose();
 
     return end_reason;

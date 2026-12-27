@@ -98,6 +98,8 @@ export const kernel_funcs = {
             wind.title = `Terminal - ${title || command}`;
         });
 
+        subterm.attach_default_file_drop(kernel.get_fs());
+
         let close_exit_code = 0;
         const subproc = await kernel.spawn(process, command, command_args, undefined, false, subterm);
         subproc.completion.then(async (code) => {
