@@ -46,7 +46,7 @@ export const call_privileged_capability = async <Result>(kernel: Remote<Userspac
         const call: PrivilegedCapabilityCall = {capability_name, args};
         return await kernel.request_kernel_func("call_privileged_capability", reason, call) as Result;
     } catch (error) {
-        write_error(term, (error as Error).name === "NotAllowedError" ? "Privilege request denied." : describe_error(error));
+        write_error(term, describe_error(error));
         return null;
     }
 };

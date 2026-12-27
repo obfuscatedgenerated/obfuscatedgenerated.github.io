@@ -11,7 +11,6 @@ export * as keychain from "./keychain";
 export * as motion from "./motion";
 export * as notify from "./notify";
 export * as pick from "./pick";
-export * as save from "./save";
 export * as say from "./say";
 export * as scan from "./scan";
 export * as share from "./share";

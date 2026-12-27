@@ -1,5 +1,6 @@
 import type {Program} from "ollieos/src/types";
-import {bytes_to_base64, call_capability, file_name_from_path, require_capability, write_error} from "./platform_helpers";
+import type {ShareArgs} from "ollieos/src/kernel/platform_capabilities";
+import {call_capability, file_name_from_path, require_capability, write_error} from "./platform_helpers";
 
 export default {
     name: "share",
@@ -29,7 +30,7 @@ export default {
             return 1;
         }
 
-        let share_args: Record<string, string>;
+        let share_args: ShareArgs;
 
         if (args[0] === "-t") {
             share_args = {text: args.slice(1).join(" ")};
@@ -48,10 +49,7 @@ export default {
             }
 
             const file_bytes = await fs.read_file(file_path, true) as Uint8Array;
-            share_args = {
-                file_name: file_name_from_path(file_path),
-                file_base64: bytes_to_base64(file_bytes),
-            };
+            share_args = {file: {name: file_name_from_path(file_path), data: file_bytes}};
         }
 
         const result = await call_capability<{ completed: boolean }>(platform, term, "share", share_args);
