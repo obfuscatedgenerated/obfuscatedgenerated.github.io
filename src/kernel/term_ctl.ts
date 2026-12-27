@@ -124,6 +124,7 @@ export const USERSPACE_TERMINAL_ANNOTATIONS = {
     word_wrap,
 } as const;
 
+
 /**
  * The userspace proxy of a terminal. Programs running in an isothread receive it as {@link Remote}<UserspaceTerminal>.
  *
@@ -175,6 +176,32 @@ export interface UserspaceTerminal {
     readonly ansi_unescaped_regex: RegExp;
     /** @deprecated Import `word_wrap()` from `ollieos/lib/ansi` instead. */
     word_wrap(text: string, width: number): string;
+}
+
+const previous_word_start = (line: string, index: number): number => {
+    // skip any spaces, then the word itself
+    while (index > 0 && line[index - 1] === " ") {
+        index--;
+    }
+
+    while (index > 0 && line[index - 1] !== " ") {
+        index--;
+    }
+
+    return index;
+};
+
+const next_word_start = (line: string, index: number): number => {
+    // skip any spaces, then the word itself
+    while (index < line.length && line[index] === " ") {
+        index++;
+    }
+
+    while (index < line.length && line[index] !== " ") {
+            index++;
+    }
+
+    return index;
 }
 
 /**
@@ -279,25 +306,60 @@ export abstract class AbstractTerminal implements MirrorSource {
             }
         };
 
+        const set_line = (new_line: string, new_index: number) => {
+            // go to the start, write the new line, clear anything left over, then move the cursor back into place
+            this.write("\b".repeat(buffer.current_index) + new_line + "\x1b[K" + "\b".repeat(new_line.length - new_index));
+
+            buffer.set_current_line(new_line);
+            buffer.set_current_index(new_index);
+        };
+
+        const move_left = () => {
+            if (buffer.current_index > 0) {
+                this.write("\b");
+            }
+
+            buffer.current_index--;
+        };
+
+        const move_right = () => {
+            if (buffer.current_index < buffer.current_line.length) {
+                this.write(buffer.current_line[buffer.current_index]);
+                buffer.current_index++;
+            }
+        };
+
+        const delete_previous_word = () => {
+            const word_start = previous_word_start(buffer.current_line, buffer.current_index);
+            set_line(buffer.current_line.slice(0, word_start) + buffer.current_line.slice(buffer.current_index), word_start);
+        };
+
+        const delete_next_word = () => {
+            const word_start = next_word_start(buffer.current_line, buffer.current_index);
+            set_line(buffer.current_line.slice(0, buffer.current_index) + buffer.current_line.slice(word_start), buffer.current_index);
+        };
+
+        const move_to_previous_word = () => {
+            const word_start = previous_word_start(buffer.current_line, buffer.current_index);
+            set_line(buffer.current_line, word_start);
+        };
+
+        const move_to_next_word = () => {
+            const word_start = next_word_start(buffer.current_line, buffer.current_index);
+            set_line(buffer.current_line, word_start);
+        };
+
         let handler_dispose: (() => void) | null = null;
 
         return new Promise<string>((resolve) => {
             const handlers: { [key_string: string]: KeyEventHandler } = {
                 // arrow left - move cursor left
-                "\x1b[D": (_e, term) => {
-                    if (buffer.current_index > 0) {
-                        term.write("\b");
-                        buffer.current_index--;
-                    }
-                },
+                "\x1b[D": move_left,
+                "\x1bOD": move_left,
 
                 // arrow right - move cursor right
-                "\x1b[C": (_e, term) => {
-                    if (buffer.current_index < buffer.current_line.length) {
-                        term.write(buffer.current_line[buffer.current_index]);
-                        buffer.current_index++;
-                    }
-                },
+                "\x1b[C": move_right,
+                "\x1bOC": move_right,
 
                 // backspace - delete character
                 "\x7F": (_e, term) => {
@@ -331,8 +393,57 @@ export abstract class AbstractTerminal implements MirrorSource {
 
                     term.write("\n");
                     resolve(buffer.current_line);
-                }
-            }
+                },
+
+                // home - cursor to start
+                "\x1b[H": () => set_line(buffer.current_line, 0),
+                "\x1bOH": () => set_line(buffer.current_line, 0),
+                "\x1b[1~": () => set_line(buffer.current_line, 0),
+                "\x1b[7~": () => set_line(buffer.current_line, 0),
+
+                // ctrl+a - cursor to start
+                "\x01": () => set_line(buffer.current_line, 0),
+
+                // end - cursor to end
+                "\x1b[F": () => set_line(buffer.current_line, buffer.current_line.length),
+                "\x1bOF": () => set_line(buffer.current_line, buffer.current_line.length),
+                "\x1b[4~": () => set_line(buffer.current_line, buffer.current_line.length),
+                "\x1b[8~": () => set_line(buffer.current_line, buffer.current_line.length),
+
+                // ctrl+e - cursor to end
+                "\x05": () => set_line(buffer.current_line, buffer.current_line.length),
+
+                // ctrl+u - delete everything before the cursor
+                "\x15": () => set_line(buffer.current_line.slice(buffer.current_index), 0),
+
+                // delete - delete the character after the cursor
+                "\x1b[3~": () => set_line(
+                    buffer.current_line.slice(0, buffer.current_index) + buffer.current_line.slice(buffer.current_index + 1),
+                    buffer.current_index
+                ),
+
+                // ctrl+k - delete everything after the cursor
+                "\x0B": () => set_line(buffer.current_line.slice(0, buffer.current_index), buffer.current_index),
+
+                // ctrl+delete - delete the word after the cursor
+                "\x1b[3;5~": delete_next_word,
+
+                // alt+d - delete the word after the cursor
+                "\x1bd": delete_next_word,
+
+                // ctrl+w, ctrl+backspace - delete the word before the cursor
+                "\x17": delete_previous_word,
+                "\x08": delete_previous_word,
+                "\x1b\x7F": delete_previous_word,
+
+                // ctrl+left - move cursor to the start of the previous word
+                "\x1b[1;5D": move_to_previous_word,
+                "\x1bb": move_to_previous_word,
+
+                // ctrl+right - move cursor to the start of the next word
+                "\x1b[1;5C": move_to_next_word,
+                "\x1bf": move_to_next_word
+            };
 
             // register blocking catch all key handler which handles all keys during read_line
             handler_dispose = this.register_key_event_handler(
