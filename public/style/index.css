@@ -17,11 +17,6 @@ body {
     overflow: hidden !important;
 }
 
-#screenreader_hint {
-    position: absolute;
-    top: -50px
-}
-
 #boot_screen {
     color: white;
     font-size: 20px;
