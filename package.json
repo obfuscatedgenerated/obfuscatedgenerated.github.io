@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "fix": "eslint . --fix",
     "build:types": "tsc -p tsconfig.types.json && node bin/build_libs.mjs",
-    "build:docs": "typedoc --options typedoc.json --out dist/docs"
+    "build:docs": "typedoc --options apps/docs/typedoc.json --out dist/docs"
   },
   "repository": {
     "type": "git",

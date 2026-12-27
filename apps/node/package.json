@@ -1,5 +1,5 @@
 {
-  "name": "ollieos_node",
+  "name": "@ollieos/node",
   "version": "3.0.0",
   "description": "",
   "main": "src/index.ts",

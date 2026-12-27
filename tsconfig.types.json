@@ -10,7 +10,7 @@
   "include": [],
   "exclude": [],
   "files": [
-    "src/raw.d.ts",
+    "raw.d.ts",
     "packages/kernel/src/index.ts",
     "packages/lib/src/ansi.ts",
     "packages/lib/src/args.ts",

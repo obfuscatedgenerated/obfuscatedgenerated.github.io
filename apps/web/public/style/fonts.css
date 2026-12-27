@@ -1,0 +1,11 @@
+@font-face {
+    font-family: "Ubuntu";
+    src: url(/apps/web/public/Ubuntu-Regular.ttf),
+        url("/apps/web/publiceb/public/Ubuntu-Regular.woff");
+}
+
+@font-face {
+    font-family: "Open Sans";
+    src: url(/apps/web/public/OpenSans-Regular.ttf),
+        url("/apps/web/publiceb/public/OpenSans-Regular.woff");
+}

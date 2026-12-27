@@ -14,7 +14,7 @@ import {PorterBridgeNetworkManager} from "./network_impl/porter";
 import {XTermTerminal} from "./term_impl/xterm";
 
 import * as builtin_modules from "../packages/programs-standard/@ALL";
-import {WebIsoThreadManager} from "../packages/platform-web/src/isothread_impl/web";
+import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import {WebPlatformAPI} from "./platform_impl/web";
 import {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
 
