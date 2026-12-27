@@ -84,28 +84,15 @@ export class XTermTerminal extends AbstractTerminal {
         return this.#xterm.buffer.active.cursorY;
     }
 
-    get_custom_flag(flag: string): any {
-        if (flag === "reader_support") {
-            return this.#xterm.options.screenReaderMode;
-        }
+    get_custom_flag(_flag: string): any {
+        return undefined;
     }
 
-    set_custom_flag(flag: string, value: any) {
-        if (flag === "reader_support") {
-            this.#xterm.options.screenReaderMode = value;
-
-            // the page's hint for screen reader users is no longer needed
-            if (value) {
-                document.getElementById("screenreader_hint")?.remove();
-            }
-        }
+    set_custom_flag(_flag: string, _value: any) {
+        // there are none to set
     }
 
-    supports_custom_flag(flag: string): boolean {
-        if (flag === "reader_support") {
-            return true;
-        }
-
+    supports_custom_flag(_flag: string): boolean {
         return false;
     }
 
@@ -327,12 +314,12 @@ export class XTermTerminal extends AbstractTerminal {
         super();
 
         // programs end lines with "\n", which xterm would otherwise only move straight down for
-        this.#xterm = new Terminal({convertEol: true, ...xterm_opts, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
+        // screen reader support is always on, as it costs nothing and there is no way to tell who needs it
+        this.#xterm = new Terminal({convertEol: true, ...xterm_opts, screenReaderMode: true, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
         this.#xterm.onResize((_size) => {
             notify_mirror_change(this);
         });
 
-        // clickable links, and images in the terminal (e.g. imagine)
         this.loadAddon(new WebLinksAddon());
         this.loadAddon(new ImageAddon());
 

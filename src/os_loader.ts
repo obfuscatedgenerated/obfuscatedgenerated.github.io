@@ -78,13 +78,6 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
         stop_listening_for_changes = listen_for_changes(update_builtin_code);
     }
 
-    // move the old localStorage reader setting into the fs
-    const old_reader_setting = localStorage.getItem("reader");
-    if (old_reader_setting !== null) {
-        await fs.write_file("/etc/reader", old_reader_setting, true);
-        localStorage.removeItem("reader");
-    }
-
     // create a dom window manager
     const wm = new DOMWindowManager();
 
@@ -96,7 +89,6 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
 
     // create a terminal using the registry and filesystem
     const term = new XTermTerminal({
-        screenReaderMode: false,
         cursorBlink: true,
     });
 
@@ -108,7 +100,6 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
 
     // wire up drag n drop
     term.attach_default_file_drop(fs);
-
 
     // open the terminal
     const render = <HTMLElement>document.querySelector("#terminal");

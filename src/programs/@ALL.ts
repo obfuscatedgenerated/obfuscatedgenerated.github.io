@@ -17,7 +17,6 @@ export * as webget from "./webget";
 export * as cat from "./cat";
 export * as hex from "./hex";
 export * as mefetch from "./mefetch";
-export * as reader from "./reader";
 export * as selfdestruct from "./selfdestruct";
 export * as imagine from "./imagine";
 export * as ascmagine from "./ascmagine";

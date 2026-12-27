@@ -60,11 +60,6 @@ export default {
         await create_script(absolute_rc, rc_content);
 
         if (flags.login) {
-            // enable screen reader mode if saved by the reader command
-            if (await fs.exists("/etc/reader") && await fs.read_file("/etc/reader") === "true") {
-                await shell.execute("reader -s on");
-            }
-
             // run .ash_profile, checking it exists again just in case (because why not)
             if (!flags.no_scripts && await fs.exists(absolute_profile)) {
                 await shell.run_script(absolute_profile);
