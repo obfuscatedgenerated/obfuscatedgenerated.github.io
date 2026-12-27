@@ -1,6 +1,7 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
-import {helper_completion_options} from "./core/ash/tab_completion";
+
+import {helper_completion_options} from "../lib/completion_helpers";
 
 // TODO: when edit is done, add a flag to edit the file in the editor
 

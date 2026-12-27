@@ -1,6 +1,7 @@
 import type { KernelFuncs, Program } from "../types";
 import {ANSI} from "../lib/ansi";
-import {helper_completion_directories} from "./core/ash/tab_completion";
+
+import {helper_completion_directories} from "../lib/completion_helpers";
 
 // the userspace filesystem refuses kernel protected paths, so this uses the kernel's own, after the user has allowed it
 export const kernel_funcs = {

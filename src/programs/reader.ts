@@ -1,6 +1,7 @@
 import {ANSI} from "../lib/ansi";
 import type { Program } from "../types";
-import {helper_completion_options} from "./core/ash/tab_completion";
+
+import {helper_completion_options} from "../lib/completion_helpers";
 
 // created at module load so the files preload, like the old sound registry did at boot
 // guarded because Audio doesn't exist outside the browser (e.g. the node port)

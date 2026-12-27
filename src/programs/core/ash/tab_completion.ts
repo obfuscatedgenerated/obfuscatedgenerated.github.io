@@ -1,12 +1,11 @@
 import type {UserspaceKernel} from "../../../kernel";
-import type {UserspaceFileSystem} from "../../../kernel/filesystem";
 import type {ReadLineBuffer, UserspaceTerminal} from "../../../kernel/term_ctl";
 import type {Remote} from "../../../kernel/rpc";
-import type {CompletionData} from "../../../types";
 import type {AshShell} from "./core";
 
 import {ANSI, NEWLINE} from "../../../lib/ansi";
 import {type LineParseResultCommand, parse_line} from "./parser";
+import {complete_path} from "../../../lib/completion_helpers";
 
 const {PREFABS, STYLE} = ANSI;
 
@@ -63,33 +62,6 @@ const find_word = (line: string, cursor: number): Word | null => {
     }
 
     return {raw, text, quote, index, start: cursor - raw.length, parsed};
-};
-
-// directories end in a slash, which is how the shell tells them from files
-const complete_path = async (partial: string, fs: Remote<UserspaceFileSystem>, dirs_only = false): Promise<string[]> => {
-    const split_at = partial.lastIndexOf("/") + 1;
-    const typed_dir = partial.slice(0, split_at);
-    const prefix = partial.slice(split_at);
-
-    // absolute("") is the root, not the current directory
-    const dir = typed_dir === "" ? fs.get_cwd() : fs.absolute(typed_dir);
-
-    let names: string[];
-    try {
-        names = await fs.list_dir(dir);
-    } catch {
-        // missing, protected, or not a directory
-        return [];
-    }
-
-    const show_hidden = prefix.startsWith(".");
-    const matches = names.filter((name) => name.startsWith(prefix) && (show_hidden || !name.startsWith(".")));
-
-    const are_dirs = await Promise.all(matches.map((name) => fs.dir_exists(fs.join(dir, name))));
-
-    return matches
-        .map((name, match_index) => typed_dir + name + (are_dirs[match_index] ? "/" : ""))
-        .filter((path) => !dirs_only || path.endsWith("/"));
 };
 
 const find_common_prefix = (options: string[]): string => {
@@ -220,41 +192,3 @@ export class TabCompleter {
         term.write(line + "\b".repeat(line.length - buffer.current_index));
     }
 }
-
-/**
- * Completes files and directories, as the shell does when a completion returns null. Useful for offering paths alongside other options.
- */
-export const helper_completion_paths = (data: CompletionData): Promise<string[]> =>
-    complete_path(data.current_partial, data.kernel.get_fs());
-
-/**
- * Completes directories only.
- */
-export const helper_completion_directories = (data: CompletionData): Promise<string[]> =>
-    complete_path(data.current_partial, data.kernel.get_fs(), true);
-
-export const helper_completion_options = (options: string[]) => {
-    return async function* (data: CompletionData): AsyncGenerator<string> {
-        const {current_partial} = data;
-        for (const option of options) {
-            if (option.startsWith(current_partial)) {
-                yield option;
-            }
-        }
-    };
-}
-
-export const helper_completion_options_ordered = (options: string[][]) => {
-    return async function* (data: CompletionData): AsyncGenerator<string> {
-        const {current_partial, raw_parts} = data;
-        const index = raw_parts.length - 1;
-        const options_at_index = options[index] || [];
-        for (const option of options_at_index) {
-            if (option.startsWith(current_partial)) {
-                yield option;
-            }
-        }
-    };
-}
-
-// TODO: make these helpers available to 3rd party programs

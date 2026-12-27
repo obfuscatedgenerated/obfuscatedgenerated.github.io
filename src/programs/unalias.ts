@@ -1,5 +1,6 @@
 import type { Program } from "../types";
-import {helper_completion_options} from "./core/ash/tab_completion";
+
+import {helper_completion_options} from "../lib/completion_helpers";
 
 export default {
     name: "unalias",

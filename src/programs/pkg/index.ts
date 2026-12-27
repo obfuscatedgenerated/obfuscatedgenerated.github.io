@@ -8,7 +8,6 @@ import type {UserspaceFileSystem} from "../../kernel/filesystem";
 import {list_subcommand} from "./list";
 import {info_subcommand} from "./info";
 import {browse_subcommand} from "./browse";
-import {helper_completion_options} from "../core/ash/tab_completion";
 import {migrate_subcommand} from "./migrate";
 import {MIGRATION_PATH} from "../../lib/pkg_migration";
 import {kernel_funcs} from "./batch";
@@ -18,6 +17,7 @@ export {kernel_funcs};
 import type {UserspaceKernel, UserspaceSpawnResult} from "../../kernel";
 import type {ParentShell} from "../../abstract_shell";
 import type {Remote} from "../../kernel/rpc";
+import {helper_completion_options} from "../../lib/completion_helpers";
 
 
 const REPO_URL = "https://ollieg.codes/pkg_repo";

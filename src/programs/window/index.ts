@@ -7,8 +7,8 @@ import {show_subcommand} from "./show";
 import {hide_subcommand} from "./hide";
 import {close_subcommand} from "./close";
 import {center_subcommand} from "./center";
-import {helper_completion_options} from "../core/ash/tab_completion";
 import {kernel_funcs} from "./kernel_funcs";
+import {helper_completion_options} from "../../lib/completion_helpers";
 
 export {kernel_funcs};
 
