@@ -31,17 +31,26 @@ export default {
         const absolute_profile = fs.absolute("~/.ash_profile");
         const absolute_rc = fs.absolute("~/.ashrc");
 
+        // the shell works without these files, so being unable to write them (e.g. the disk is full) doesn't stop it starting
+        const create_script = async (path: string, content: string) => {
+            if (await fs.exists(path)) {
+                return;
+            }
+
+            try {
+                await fs.write_file(path, content);
+            } catch (e) {
+                console.error(`Failed to create ${path}:`, e);
+            }
+        };
+
         // create .ash_profile file if it doesn't exist
         const profile_content = "# ash configuration file\n# This file is run at login.\n\ncat /etc/motd.txt\necho \"OllieOS v$VERSION ($ENV)\"\n";
-        if (!(await fs.exists(absolute_profile))) {
-            await fs.write_file(absolute_profile, profile_content);
-        }
+        await create_script(absolute_profile, profile_content);
 
         // create .ashrc file if it doesn't exist
         const rc_content = "# ash configuration file\n# This file is run when a shell is created.\n\n";
-        if (!(await fs.exists(absolute_rc))) {
-            await fs.write_file(absolute_rc, rc_content);
-        }
+        await create_script(absolute_rc, rc_content);
 
         if (args.includes("--login")) {
             // remove --login from args
