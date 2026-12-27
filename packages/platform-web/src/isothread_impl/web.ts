@@ -2,8 +2,8 @@ import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothr
 import type {FoundProgram} from "@ollieos/kernel/index";
 import type {ProcessContext} from "@ollieos/kernel/processes";
 import type {KernelEndpoint} from "@ollieos/kernel/rpc";
-import {WebWorkerIsoThreadManager} from "../web_worker";
-import {WebFrameIsoThreadManager} from "../web_frame";
+import {WebWorkerIsoThreadManager} from "./web_worker";
+import {WebFrameIsoThreadManager} from "./web_frame";
 
 /**
  * Isothreads for the web: programs run in a worker unless they declare needs_dom, in which case they run in a frame.

@@ -1,8 +1,8 @@
 import {endpoint_from_message_port} from "@ollieos/kernel/rpc/message_port_endpoint";
 import {run_program} from "@ollieos/kernel/isothreads/run_program";
-import type {ProgramEndpoint} from "../../../packages/kernel/src/rpc/shim";
-import type {RPCKernelToProgramMessage, RPCProgramToKernelMessage} from "../../../packages/kernel/src/rpc/protocol";
-import {serialise_error} from "../../../packages/kernel/src/rpc/marshal";
+import type {ProgramEndpoint} from "@ollieos/kernel/rpc/shim";
+import type {RPCKernelToProgramMessage, RPCProgramToKernelMessage} from "@ollieos/kernel/rpc/protocol";
+import {serialise_error} from "@ollieos/kernel/rpc/marshal";
 import type {ThreadEntry} from "@ollieos/kernel/isothreads";
 
 // local functions only exist where the module defining them was imported, so every module that calls define_local must be imported here
