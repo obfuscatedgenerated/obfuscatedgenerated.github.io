@@ -93,6 +93,8 @@ export default {
 
         const read_line_key_handlers = make_read_line_key_handlers(shell, kernel);
 
+        await shell.memory.load_history().catch((e) => console.error("Failed to load shell history:", e));
+
         while (running) {
             await shell.insert_prompt(true);
 
@@ -108,7 +110,7 @@ export default {
             }
 
             shell.memory.add_history_entry(input);
-            await shell.execute(input);
+            await shell.execute(input.trim());
         }
 
         return final_code;

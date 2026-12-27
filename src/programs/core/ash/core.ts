@@ -16,7 +16,7 @@ export class AshShell extends AbstractShell {
     readonly #term: Remote<UserspaceTerminal>;
     readonly #process: Remote<UserspaceProcessContext>;
 
-    readonly #memory = new AshMemory();
+    readonly #memory: AshMemory;
 
     #prompt_suffix = "$ ";
 
@@ -26,6 +26,8 @@ export class AshShell extends AbstractShell {
         this.#term = term;
         this.#kernel = kernel;
         this.#process = process;
+
+        this.#memory = new AshMemory(kernel.get_fs());
     }
 
     get name(): string {
