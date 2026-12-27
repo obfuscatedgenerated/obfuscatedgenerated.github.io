@@ -2,6 +2,7 @@ import type {Program} from "../../types";
 import type {KeyEvent} from "../../kernel/term_ctl";
 import type {UserspaceClientSocket} from "../../kernel/network";
 import type {SpawnResult} from "../../kernel";
+import {parse_line} from "../core/ash/parser";
 
 interface SSHMessageBase {
     type: string;
@@ -1354,7 +1355,10 @@ export default {
                                     channel.terminal = new SSHTerminal(message.recipient_channel);
                                 }
 
-                                const command = (message as ChannelExecRequestMessage).command;
+                                // TODO: bit of a smell to import from ash
+                                const command_line = (message as ChannelExecRequestMessage).command;
+                                const parsed = parse_line(command_line);
+                                const command = parsed?.type === "command" ? parsed : command_line;
 
                                 // spawn the exec process
                                 // TODO: when piping exists then pipe channel data to process stdin
