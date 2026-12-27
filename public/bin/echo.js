@@ -1,1 +1,2 @@
-var e={d:(t,r)=>{for(var n in r)e.o(r,n)&&!e.o(t,n)&&Object.defineProperty(t,n,{enumerable:!0,get:r[n]})},o:(e,t)=>Object.prototype.hasOwnProperty.call(e,t)},t={};e.d(t,{A:()=>r});const r={name:"echo",description:"Echos a string to the terminal.",usage_suffix:"string",arg_descriptions:{"Arguments:":{string:"The string to echo."}},compat:"3.0.0",completion:async()=>[],main:async e=>{const{args:t,term:r}=e,n=t.join(" ");return r.writeln(n),0}};var n=t.A;export{n as default};
+var UPNG;
+var s={name:"echo",description:"Echos a string to the terminal.",usage_suffix:"string",arg_descriptions:{"Arguments:":{string:"The string to echo."}},compat:"3.0.0",completion:async()=>[],main:async t=>{let{args:r,term:e}=t,n=r.join(" ");return e.writeln(n),0}};export{s as default};

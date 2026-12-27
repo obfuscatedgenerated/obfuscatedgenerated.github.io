@@ -1,1 +1,17 @@
-var e={d:(r,n)=>{for(var a in n)e.o(n,a)&&!e.o(r,a)&&Object.defineProperty(r,a,{enumerable:!0,get:n[a]})},o:(e,r)=>Object.prototype.hasOwnProperty.call(e,r)},r={};e.d(r,{A:()=>n});const n={name:"fingerd",description:"Finger user information service",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",hide_from_help:!0,completion:async()=>[],main:async e=>{const{term:r,process:n,kernel:a,shell:t}=e;if(!a.has_network_manager())return r.writeln(`${r.ansi.PREFABS.error}No network manager found. This program requires a network manager to function.${r.ansi.STYLE.reset_all}`),1;const o=a.get_fs(),i=async()=>{(await n.network_listen(79)).add_event_listener("connection",(async e=>{e.add_event_listener("data",(async r=>{if(""===(new TextDecoder).decode(r).trim().replace(/\/W/gi,""))return await e.send("Users logged in:\r\n- root\r\n"),void await e.close();let n="Login: root \t\t\t Name: Unknown\r\n";n+=`Directory: /home \t\t Shell: ${t?t.name:"None"}\r\n\r\n`,await o.exists("/home/.project")?n+=`\r\nProject:\r\n${(await o.read_file("/home/.project")).replace(/\r?\n/g,"\r\n")}\r\n`:n+="No project.\r\n",await o.exists("/home/.plan")?n+=`\r\nPlan:\r\n${(await o.read_file("/home/.plan")).replace(/\r?\n/g,"\r\n")}\r\n`:n+="No plan.\r\n",await e.send(n),await e.close()}))}))},s=a.get_network_manager();return await s.is_up()&&await i(),n.network_add_manager_listener("state_change",(e=>{e&&i()})),n.detach(),0}};var a=r.A;export{a as default};
+var UPNG;
+var d={name:"fingerd",description:"Finger user information service",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",hide_from_help:!0,completion:async()=>[],main:async m=>{let{term:a,process:t,kernel:o,shell:i}=m;if(!o.has_network_manager())return a.writeln(`${a.ansi.PREFABS.error}No network manager found. This program requires a network manager to function.${a.ansi.STYLE.reset_all}`),1;let n=o.get_fs(),c=async()=>{(await t.network_listen(79)).add_event_listener("connection",async r=>{r.add_event_listener("data",async g=>{if(new TextDecoder().decode(g).trim().replace(/\/W/gi,"")===""){await r.send(`Users logged in:\r
+- root\r
+`),await r.close();return}let e=`Login: root 			 Name: Unknown\r
+`;if(e+=`Directory: /home 		 Shell: ${i?i.name:"None"}\r
+\r
+`,await n.exists("/home/.project")){let s=await n.read_file("/home/.project");e+=`\r
+Project:\r
+${s.replace(/\r?\n/g,`\r
+`)}\r
+`}else e+=`No project.\r
+`;if(await n.exists("/home/.plan")){let s=await n.read_file("/home/.plan");e+=`\r
+Plan:\r
+${s.replace(/\r?\n/g,`\r
+`)}\r
+`}else e+=`No plan.\r
+`;await r.send(e),await r.close()})})};return await o.get_network_manager().is_up()&&await c(),t.network_add_manager_listener("state_change",l=>{l&&c()}),t.detach(),0}};export{d as default};

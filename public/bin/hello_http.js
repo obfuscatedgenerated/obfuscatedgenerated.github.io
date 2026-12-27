@@ -1,1 +1,51 @@
-var e={d:(n,t)=>{for(var r in t)e.o(t,r)&&!e.o(n,r)&&Object.defineProperty(n,r,{enumerable:!0,get:t[r]})},o:(e,n)=>Object.prototype.hasOwnProperty.call(e,n)},n={};e.d(n,{A:()=>t});const t={name:"hello_http",description:"Exposes an HTTP server on port 8080 that responds with 'Hello, World!' to any request.",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",gui:{display_name:"Hello, HTTP!",starts_in_terminal_window:!0},completion:async()=>[],main:async e=>{const{term:n,process:t,kernel:r}=e;if(!r.has_network_manager())return n.writeln(`${n.ansi.PREFABS.error}No network manager found. This program requires a network manager to function.${n.ansi.STYLE.reset_all}`),1;const o=r.get_network_manager();return await o.is_up(!0)?((await t.network_listen(8080)).add_event_listener("connection",(e=>{e.add_event_listener("data",(e=>{const t=new TextDecoder;n.writeln("Received HTTP request:"),n.writeln(t.decode(e))}));const t=(a=r.get_env_info(),i=o.get_unique_manager_type_name(),`<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Hello, World!</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            background-color: #111;\n            color: #eee;\n            padding: 2rem;\n        }\n        \n        hr {\n            margin: 2rem 0;\n        }\n        \n        header {\n            display: flex;\n            align-items: center;\n            gap: 2rem;\n        }\n        \n        header img {\n            width: 10rem;\n        }\n    </style>\n</head>\n<body>\n    <header>\n        <img src="https://ollieg.codes/public/logo.png" alt="OllieOS Logo" />\n    \n        <div>\n            <h1>Hello, World!</h1>\n            <b>This page was served from OllieOS!</b>\n        </div>\n    </header>\n    \n    <hr />\n    \n    <p>Environment: ${a.env}</p>\n    <p>Kernel Version: ${a.version}</p>\n    <p>Network Manager: ${i}</p>\n</body>\n</html>`);var a,i;const s=(new TextEncoder).encode(t),l=s.length;e.send(`HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${l}\r\n\r\n`),e.send(s),e.close()})),n.writeln("HTTP server started on port 8080. Press any key to stop the server."),await n.wait_for_keypress(),0):(n.writeln(`${n.ansi.PREFABS.error}Network is down!${n.ansi.STYLE.reset_all}`),1)}};var r=n.A;export{r as default};
+var UPNG;
+var c=(r,e)=>`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello, World!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: #eee;
+            padding: 2rem;
+        }
+        
+        hr {
+            margin: 2rem 0;
+        }
+        
+        header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        header img {
+            width: 10rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="https://ollieg.codes/public/logo.png" alt="OllieOS Logo" />
+    
+        <div>
+            <h1>Hello, World!</h1>
+            <b>This page was served from OllieOS!</b>
+        </div>
+    </header>
+    
+    <hr />
+    
+    <p>Environment: ${r.env}</p>
+    <p>Kernel Version: ${r.version}</p>
+    <p>Network Manager: ${e}</p>
+</body>
+</html>`,h={name:"hello_http",description:"Exposes an HTTP server on port 8080 that responds with 'Hello, World!' to any request.",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",gui:{display_name:"Hello, HTTP!",starts_in_terminal_window:!0},completion:async()=>[],main:async r=>{let{term:e,process:s,kernel:n}=r;if(!n.has_network_manager())return e.writeln(`${e.ansi.PREFABS.error}No network manager found. This program requires a network manager to function.${e.ansi.STYLE.reset_all}`),1;let o=n.get_network_manager();return await o.is_up(!0)?((await s.network_listen(8080)).add_event_listener("connection",t=>{t.add_event_listener("data",d=>{let m=new TextDecoder;e.writeln("Received HTTP request:"),e.writeln(m.decode(d))});let i=c(n.get_env_info(),o.get_unique_manager_type_name()),a=new TextEncoder().encode(i),l=a.length;t.send(`HTTP/1.1 200 OK\r
+Content-Type: text/html\r
+Content-Length: ${l}\r
+\r
+`),t.send(a),t.close()}),e.writeln("HTTP server started on port 8080. Press any key to stop the server."),await e.wait_for_keypress(),0):(e.writeln(`${e.ansi.PREFABS.error}Network is down!${e.ansi.STYLE.reset_all}`),1)}};export{h as default};
