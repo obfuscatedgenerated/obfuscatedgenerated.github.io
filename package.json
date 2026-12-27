@@ -10,7 +10,7 @@
     "test": "playwright test",
     "lint": "eslint .",
     "fix": "eslint . --fix",
-    "build:types": "tsc src/raw.d.ts src/kernel/index.ts --emitDeclarationOnly --declaration --outDir types --target esnext --moduleResolution node --module esnext -allowSyntheticDefaultImports && tsc src/lib/ansi.ts src/lib/web_storage.ts src/lib/completion_helpers.ts src/lib/keys.ts --outDir types/lib --target es2020 --module esnext --moduleResolution node --declaration",
+    "build:types": "tsc -p tsconfig.types.json && node bin/build_libs.mjs",
     "build:docs": "typedoc --options typedoc.json --out dist/docs"
   },
   "repository": {
