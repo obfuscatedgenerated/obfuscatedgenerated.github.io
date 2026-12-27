@@ -26,6 +26,9 @@ importers:
       html-to-text:
         specifier: ^10.0.1
         version: 10.0.1
+      htmlparser2:
+        specifier: ^10.1.0
+        version: 10.1.0
       imgToAscii:
         specifier: github:obfuscatedgenerated/imgToAscii
         version: imgtoascii@https://codeload.github.com/obfuscatedgenerated/imgToAscii/tar.gz/786ec5757e553a57ece9505ae767d45471af771a
