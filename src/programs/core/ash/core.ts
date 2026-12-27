@@ -20,9 +20,6 @@ export class AshShell extends AbstractShell {
 
     #prompt_suffix = "$ ";
 
-    // TODO: find a better place/way to handle this, maybe tab completion should be a class that stores its own state
-    _discard_cached_matches = false;
-
     constructor(term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>) {
         super();
 

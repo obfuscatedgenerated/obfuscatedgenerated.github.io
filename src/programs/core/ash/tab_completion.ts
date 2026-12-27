@@ -1,174 +1,237 @@
 import type {UserspaceKernel} from "../../../kernel";
-import type {ReadLineBuffer, AbstractTerminal, UserspaceTerminal} from "../../../kernel/term_ctl";
-import type {CompletionData} from "../../../types";
-
-import {parse_line} from "./parser";
-import {AbstractShell} from "../../../abstract_shell";
+import type {UserspaceFileSystem} from "../../../kernel/filesystem";
+import type {ReadLineBuffer, UserspaceTerminal} from "../../../kernel/term_ctl";
 import type {Remote} from "../../../kernel/rpc";
+import type {CompletionData} from "../../../types";
+import type {AshShell} from "./core";
 
-// TODO this is really poor OOP
-let cached_matches: string[] = [];
-let current_cached_match_index = 0;
+import {ANSI, NEWLINE} from "../../../lib/ansi";
+import {type LineParseResultCommand, parse_line} from "./parser";
 
-const complete_command = async (buffer: ReadLineBuffer, discard_cached_matches: boolean, kernel: Remote<UserspaceKernel>) => {
-    // get the program registry
-    const programs = await kernel.list_programs();
+const {PREFABS, STYLE} = ANSI;
 
-    // check for existing matches
-    let match: string;
-    if (!discard_cached_matches && cached_matches.length > 0) {
-        // if the current line hasn't changed, just get the next match
-        current_cached_match_index = (current_cached_match_index + 1) % cached_matches.length;
-        match = cached_matches[current_cached_match_index] || "";
-    } else {
-        // if the current line has changed, refresh the matches
-        cached_matches = programs.filter(({name}) => name.startsWith(buffer.current_line)).map(({name}) => name);
-        current_cached_match_index = 0;
+/**
+ * The argument (or command) being completed, up to the cursor.
+ */
+interface Word {
+    // as typed, including any quotes
+    raw: string;
 
-        // get the first match
-        match = cached_matches[current_cached_match_index] || "";
+    // without its surrounding quotes
+    text: string;
 
-        // mark as unmodified
-        discard_cached_matches = false;
-    }
+    // the quote it starts with, or empty
+    quote: string;
 
-    return {match, discard_cached_matches};
+    // 0 is the command
+    index: number;
+
+    // where raw starts in the line
+    start: number;
+
+    parsed: LineParseResultCommand;
 }
 
-const get_completeable_arguments = async (buffer: ReadLineBuffer, term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, shell?: AbstractShell) => {
-    // parse the line
-
-    const parsed_line = parse_line(buffer.current_line);
-    if (!parsed_line) {
-        console.warn("Tab completion for invalid lines is not yet implemented");
+const find_word = (line: string, cursor: number): Word | null => {
+    const typed = line.slice(0, cursor).trimStart();
+    if (typed.length === 0) {
         return null;
     }
 
-    if (parsed_line.type !== "command") {
-        console.warn("Tab completion for non-command lines is not yet implemented");
+    // the parser needs quotes in pairs, so close an open one while parsing
+    const quotes = typed.match(/["']/g) ?? [];
+    const added_quote = quotes.length % 2 === 1 ? quotes[quotes.length - 1] : "";
+
+    const parsed = parse_line(typed + added_quote);
+    if (!parsed || parsed.type !== "command") {
         return null;
     }
 
-    // destructure parsed line
-    const {command, args, unsubbed_args, raw_parts} = parsed_line;
+    const index = parsed.raw_parts.length - 1;
 
-    const completion_data = {
-        term,
-        kernel,
-        shell,
-        command,
-        args,
-        raw_parts: raw_parts,
-        unsubbed_args,
-        current_partial: raw_parts[raw_parts.length - 1] || "",
-        arg_index: raw_parts.length - 2, // -1 for current arg, -1 for program name
-    };
-
-    // the kernel runs the completion, in the program's own isothread if it has one
-    const completion_result = await kernel.complete(command, completion_data);
-
-    if (completion_result === null) {
-        // TODO fall back to file path completion
-        console.warn(`Tab completion for command "${command}" with no completions is not yet implemented`);
-        return null;
+    let raw = parsed.raw_parts[index];
+    if (added_quote) {
+        raw = raw.slice(0, -1);
+        parsed.raw_parts[index] = raw;
     }
 
-    return completion_result;
-}
+    const quote = raw.startsWith("\"") || raw.startsWith("'") ? raw[0] : "";
 
-const complete_argument = async (buffer: ReadLineBuffer, discard_cached_matches: boolean, kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTerminal>, shell?: AbstractShell) => {
-    // get the completeable arguments
-    const completeable_arguments = await get_completeable_arguments(buffer, term, kernel, shell);
-    if (!completeable_arguments) {
-        return {match: "", discard_cached_matches};
+    let text = raw.slice(quote.length);
+    if (quote && text.endsWith(quote)) {
+        text = text.slice(0, -1);
     }
 
-    // check for existing matches
-    let match: string;
-    if (!discard_cached_matches && cached_matches.length > 0) {
-        // if the current line hasn't changed, just get the next match
-        current_cached_match_index = (current_cached_match_index + 1) % cached_matches.length;
-        match = cached_matches[current_cached_match_index] || "";
-    } else {
-        // if the current line has changed, refresh the matches
-        cached_matches = completeable_arguments.filter((arg) => arg.startsWith(buffer.current_line.split(" ").pop() || ""));
-        current_cached_match_index = 0;
+    return {raw, text, quote, index, start: cursor - raw.length, parsed};
+};
 
-        // get the first match
-        match = cached_matches[current_cached_match_index] || "";
+// directories end in a slash, which is how the shell tells them from files
+const complete_path = async (partial: string, fs: Remote<UserspaceFileSystem>, dirs_only = false): Promise<string[]> => {
+    const split_at = partial.lastIndexOf("/") + 1;
+    const typed_dir = partial.slice(0, split_at);
+    const prefix = partial.slice(split_at);
 
-        // mark as unmodified
-        discard_cached_matches = false;
+    // absolute("") is the root, not the current directory
+    const dir = typed_dir === "" ? fs.get_cwd() : fs.absolute(typed_dir);
+
+    let names: string[];
+    try {
+        names = await fs.list_dir(dir);
+    } catch {
+        // missing, protected, or not a directory
+        return [];
     }
 
-    return {match, discard_cached_matches};
-}
+    const show_hidden = prefix.startsWith(".");
+    const matches = names.filter((name) => name.startsWith(prefix) && (show_hidden || !name.startsWith(".")));
 
-const fill_completed_command = (term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, match: string) => {
-    // erase the current line
-    term.write("\b \b".repeat(buffer.current_index));
+    const are_dirs = await Promise.all(matches.map((name) => fs.dir_exists(fs.join(dir, name))));
 
-    // write the match
-    term.write(match);
+    return matches
+        .map((name, match_index) => typed_dir + name + (are_dirs[match_index] ? "/" : ""))
+        .filter((path) => !dirs_only || path.endsWith("/"));
+};
 
-    // NOTE: above is done rather than filling what is remaining because if tab is hit again, the next match will be written
+const find_common_prefix = (options: string[]): string => {
+    let common = options[0];
 
-    // update current line and index
-    buffer.set_current_line(match);
-    buffer.set_current_index(match.length);
-}
-
-const fill_completed_argument = (term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, match: string) => {
-    // get the current line parts
-    const parts = buffer.current_line.split(" ");
-    const current_arg_partial = parts.pop() || "";
-
-    // erase the current argument partial
-    term.write("\b \b".repeat(current_arg_partial.length));
-
-    // write the match
-    term.write(match);
-
-    // NOTE: above is done rather than filling what is remaining because if tab is hit again, the next match will be written
-
-    // update current line and index
-    parts.push(match);
-    buffer.set_current_line(parts.join(" "));
-    buffer.set_current_index(buffer.current_line.length);
-}
-
-// TODO: how does this work? would be good to make it linked to the terminal instance. what is discard_cached_matches even for?
-export const tab_complete = async (buffer: ReadLineBuffer, term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, shell?: AbstractShell, discard_cached_matches = false): Promise<boolean | null> => {
-    // if the current line is empty, do nothing
-    if (buffer.current_line.length === 0) {
-        return null;
-    }
-
-    // if the current line has no spaces, tab complete the command
-    if (!buffer.current_line.includes(" ")) {
-        const {match, discard_cached_matches: updated_discard} = await complete_command(buffer, discard_cached_matches, kernel);
-        discard_cached_matches = updated_discard;
-
-        // if there is a match, tab complete
-        if (match) {
-            fill_completed_command(term, buffer, match);
-        }
-    } else {
-        // otherwise, tab complete the argument
-        const {match, discard_cached_matches: updated_discard} = await complete_argument(buffer, discard_cached_matches, kernel, term, shell);
-        discard_cached_matches = updated_discard;
-
-        // if there is a match, tab complete
-        if (match) {
-            fill_completed_argument(term, buffer, match);
+    for (const option of options) {
+        while (!option.startsWith(common)) {
+            common = common.slice(0, -1);
         }
     }
 
-    return discard_cached_matches;
+    return common;
+};
+
+const format_options = (options: string[], max_width: number): string => {
+    const lines: string[] = [];
+    let line = "";
+    let line_width = 0;
+
+    for (const option of options) {
+        if (line_width > 0 && line_width + option.length > max_width) {
+            lines.push(line);
+            line = "";
+            line_width = 0;
+        }
+
+        line += `${option.endsWith("/") ? PREFABS.dir_name : ""}${option}${STYLE.reset_all}  `;
+        line_width += option.length + 2;
+    }
+
+    lines.push(line);
+    return lines.join(NEWLINE);
+};
+
+export class TabCompleter {
+    readonly #kernel: Remote<UserspaceKernel>;
+    readonly #shell: AshShell;
+
+    // where the last tab left the line, so pressing it again without typing can be noticed
+    #last_line = "";
+    #last_cursor = -1;
+
+    constructor(kernel: Remote<UserspaceKernel>, shell: AshShell) {
+        this.#kernel = kernel;
+        this.#shell = shell;
+    }
+
+    async complete(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer): Promise<void> {
+        const word = find_word(buffer.current_line, buffer.current_index);
+        if (!word) {
+            return;
+        }
+
+        const options = (await this.#get_options(word, term)).filter((option) => option.startsWith(word.text));
+        if (options.length === 0) {
+            return;
+        }
+
+        const common = find_common_prefix(options);
+
+        if (options.length === 1) {
+            this.#replace_word(term, buffer, word, options[0], true);
+        } else if (common.length > word.text.length) {
+            this.#replace_word(term, buffer, word, common, false);
+        } else if (buffer.current_line === this.#last_line && buffer.current_index === this.#last_cursor) {
+            // the directory is already on the line, so only list what comes after it
+            const typed_dir_length = word.text.lastIndexOf("/") + 1;
+            await this.#list_options(term, buffer, options.map((option) => option.slice(typed_dir_length)));
+        }
+
+        this.#last_line = buffer.current_line;
+        this.#last_cursor = buffer.current_index;
+    }
+
+    async #get_options(word: Word, term: Remote<UserspaceTerminal>): Promise<string[]> {
+        const fs = this.#kernel.get_fs();
+
+        if (word.index === 0) {
+            // a command with a slash is a program run by path
+            if (word.text.includes("/")) {
+                return complete_path(word.text, fs);
+            }
+
+            return (await this.#kernel.list_programs()).map(({name}) => name);
+        }
+
+        const {command, args, unsubbed_args, raw_parts} = word.parsed;
+
+        const program_options = await this.#kernel.complete(command, {
+            term,
+            kernel: this.#kernel,
+            shell: this.#shell,
+            args,
+            unsubbed_args,
+            raw_parts,
+            current_partial: word.text,
+            arg_index: word.index - 1,
+        });
+
+        // null means the program leaves it to the shell, while an empty list means there is nothing to complete
+        return program_options ?? complete_path(word.text, fs);
+    }
+
+    #replace_word(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, word: Word, new_text: string, finished: boolean) {
+        const line = buffer.current_line;
+        const rest = line.slice(buffer.current_index);
+
+        const quote = word.quote || (/[ $]/.test(new_text) ? "'" : "");
+        let replacement = quote + new_text;
+
+        // a directory is left open, so the next tab can go into it
+        if (finished && !new_text.endsWith("/")) {
+            replacement += quote + (rest.startsWith(" ") ? "" : " ");
+        }
+
+        // go back to the start of the word, write over it and the rest of the line, then return to the end of the word
+        term.write("\b".repeat(word.raw.length) + replacement + rest + "\b".repeat(rest.length));
+
+        buffer.set_current_line(line.slice(0, word.start) + replacement + rest);
+        buffer.set_current_index(word.start + replacement.length);
+    }
+
+    async #list_options(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, options: string[]) {
+        const line = buffer.current_line;
+
+        term.write(NEWLINE + format_options(options, term.cols) + NEWLINE);
+        await this.#shell.insert_prompt(false);
+        term.write(line + "\b".repeat(line.length - buffer.current_index));
+    }
 }
 
-// TODO: the discard cache arg is janky. come up with a better solution. should also be using generators directly instead of arrays for completions
-// TODO: would be much better as a class that maintains its own state and remembers term, kernel etc.
+/**
+ * Completes files and directories, as the shell does when a completion returns null. Useful for offering paths alongside other options.
+ */
+export const helper_completion_paths = (data: CompletionData): Promise<string[]> =>
+    complete_path(data.current_partial, data.kernel.get_fs());
+
+/**
+ * Completes directories only.
+ */
+export const helper_completion_directories = (data: CompletionData): Promise<string[]> =>
+    complete_path(data.current_partial, data.kernel.get_fs(), true);
 
 export const helper_completion_options = (options: string[]) => {
     return async function* (data: CompletionData): AsyncGenerator<string> {

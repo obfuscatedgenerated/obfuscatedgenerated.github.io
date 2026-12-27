@@ -2,7 +2,7 @@ import type {Program} from "../../../types";
 import {NEWLINE} from "../../../lib/ansi";
 
 import {AshShell} from "./core";
-import {make_read_line_key_handlers, make_read_line_printable_handler} from "./key_handlers";
+import {make_read_line_key_handlers} from "./key_handlers";
 
 export default {
     name: "ash",
@@ -91,12 +91,11 @@ export default {
         });
 
         const read_line_key_handlers = make_read_line_key_handlers(shell, kernel);
-        const read_line_printable_handler = make_read_line_printable_handler(shell);
 
         while (running) {
             await shell.insert_prompt(true);
 
-            const input = await term.read_line(read_line_key_handlers, read_line_printable_handler);
+            const input = await term.read_line(read_line_key_handlers);
             if (!input.trim()) {
                 continue;
             }

@@ -1,5 +1,6 @@
 import {ANSI} from "../lib/ansi";
 import type { Program } from "../types";
+import {helper_completion_directories} from "./core/ash/tab_completion";
 
 export default {
     name: "cd",
@@ -9,6 +10,7 @@ export default {
         path: "Path to directory to change to. If no path is given, change to home directory."
     },
     compat: "3.0.0",
+    completion: async (data) => data.arg_index === 0 ? helper_completion_directories(data) : [],
     main: async (data) => {
         // extract from data to make code less verbose
         const { term } = data;
