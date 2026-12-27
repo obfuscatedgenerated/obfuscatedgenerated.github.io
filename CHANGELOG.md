@@ -2,6 +2,14 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.6.0 Tab completion of file paths
+
+File paths can now be tab completed, closing one of the biggest usability gaps. Tab completion helpers are also now available to 3rd party programs.
+
+Removal of FS kernel-level caching, caching layer implemented directly in localstorageFS instead.
+
+FS bug fixes.
+
 ## 3.5.0: Virtualisation
 
 The kernel now has a hypervisor subsystem which uses isothreads to run a fully isolated OllieOS instance.
