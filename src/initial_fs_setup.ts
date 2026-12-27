@@ -572,7 +572,10 @@ const setup_bin = async (fs: AbstractFileSystem, builtin_programs: Record<string
 
 const setup_tmp = async (fs: AbstractFileSystem) => {
     // TODO: opening another tab will wipe all /tmp. solve this later when adding mounts + tmpfs (in memory)
-    await fs.delete_dir("/tmp", true);
+    if (await fs.dir_exists("/tmp")) {
+        await fs.delete_dir("/tmp", true);
+    }
+
     await fs.make_dir("/tmp");
 };
 
