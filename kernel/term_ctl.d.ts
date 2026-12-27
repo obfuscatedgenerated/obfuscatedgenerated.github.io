@@ -116,7 +116,7 @@ export interface UserspaceTerminal {
     supports_custom_flag(flag: string): boolean;
     /** @deprecated Import `ANSI` from `ollieos/lib/ansi` instead. */
     readonly ansi: typeof ANSI;
-    /** @deprecated Import `NEWLINE` from `ollieos/lib/ansi` instead. */
+    /** @deprecated Use "\n", as every terminal starts a new line for it. */
     readonly newline: string;
     /** @deprecated Import `non_printable_regex()` from `ollieos/lib/ansi` instead. */
     readonly non_printable_regex: RegExp;
@@ -195,7 +195,7 @@ export declare abstract class AbstractTerminal implements MirrorSource {
             secret: string;
         }>;
     }>;
-    /** @deprecated Import `NEWLINE` from `ollieos/lib/ansi` instead. */
+    /** @deprecated Use "\n", as every terminal starts a new line for it. */
     get newline(): string;
     /** @deprecated Import `non_printable_regex()` from `ollieos/lib/ansi` instead. Returns a fresh regex on each access. */
     get non_printable_regex(): RegExp;
@@ -203,6 +203,9 @@ export declare abstract class AbstractTerminal implements MirrorSource {
     get ansi_escape_regex(): RegExp;
     /** @deprecated Import `ansi_unescaped_regex()` from `ollieos/lib/ansi` instead. Returns a fresh regex on each access. */
     get ansi_unescaped_regex(): RegExp;
+    /**
+     * Writes to the terminal. Implementations must start a new line, from its beginning, for both "\n" and "\r\n".
+     */
     abstract write(data: string | Uint8Array, callback?: () => void): void;
     abstract writeln(data: string | Uint8Array, callback?: () => void): void;
     abstract clear(): void;

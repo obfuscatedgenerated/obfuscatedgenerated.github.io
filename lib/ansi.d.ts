@@ -6,6 +6,9 @@
  *
  * @module
  */
+/**
+ * @deprecated Use "\n". Every terminal starts a new line for it, and it is what files use. Protocols that need "\r\n" should write it out.
+ */
 export declare const NEWLINE = "\r\n";
 export declare const ANSI: Readonly<{
     FG: Readonly<{
