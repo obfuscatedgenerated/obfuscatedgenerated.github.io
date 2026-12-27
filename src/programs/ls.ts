@@ -62,11 +62,14 @@ export default {
             dir = dir.filter((file) => !file.startsWith("."));
         }
 
+        // checked together, as each one is a round trip to the kernel
+        const are_dirs = await Promise.all(dir.map((file) => fs.dir_exists(fs.join(path, file))));
+
         // fit as many files as possible on one line, with a space between each, otherwise wrap
         const max_width = term.cols;
         let line = "";
 
-        for (const file of dir) {
+        for (const [file_index, file] of dir.entries()) {
             // check if file will fit on current line
             const real_length = line.replace(ansi_escape_regex(), "").replace(ansi_unescaped_regex(), "").length;
             if (real_length + file.length + 1 > max_width) {
@@ -76,11 +79,8 @@ export default {
             }
 
             // add to line
-            if (await fs.dir_exists(fs.join(path, file))) {
-                line += `${PREFABS.dir_name}${file}${STYLE.reset_all} `;
-            } else {
-                line += `${PREFABS.file_path}${file}${STYLE.reset_all} `;
-            }
+            const colour = are_dirs[file_index] ? PREFABS.dir_name : PREFABS.file_path;
+            line += `${colour}${file}${STYLE.reset_all} `;
         }
 
         // write last line
