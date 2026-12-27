@@ -321,12 +321,9 @@ export class LocalStorageFS extends AbstractFileSystem {
         const parts = path === this._root ? [""] : path.split("/");
         const file_name = parts[parts.length - 1];
 
-        // get directory for each part inside the previous one
+        // get directory for each part inside the previous one, making any that are missing like the other filesystems do
         for (const part of parts.slice(0, -1)) {
-            if (!current_dir[part]) {
-                throw new PathNotFoundError(path);
-            }
-
+            current_dir[part] ??= {};
             current_dir = current_dir[part];
         }
 

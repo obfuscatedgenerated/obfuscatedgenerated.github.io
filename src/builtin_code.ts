@@ -104,5 +104,10 @@ export const sync_builtin_code = async (fs: AbstractFileSystem, builtin_programs
         }
     }
 
-    await fs.write_file(BUILTIN_MANIFEST_PATH, JSON.stringify(stored, null, 2), true);
+    try {
+        await fs.write_file(BUILTIN_MANIFEST_PATH, JSON.stringify(stored, null, 2), true);
+    } catch (e) {
+        // e.g. the disk is full. the os still boots, and the next boot fetches the code again
+        console.error("Failed to save the manifest of builtins:", e);
+    }
 };

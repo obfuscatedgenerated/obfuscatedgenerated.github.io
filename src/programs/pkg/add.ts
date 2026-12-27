@@ -117,7 +117,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
                 continue;
             } else {
                 // uninstall old version
-                term.writeln(`${FG.yellow}Uninstalling old ${pkg_name}@${pkg_version}...${STYLE.reset_all}`);
+                term.writeln(`${FG.yellow}Uninstalling old ${pkg_name}@${installed_version}...${STYLE.reset_all}`);
 
                 const remove_data = {kernel, term, process: data.process, args: ["remove", pkg_name], unsubbed_args: ["remove", pkg_name], raw_parts: [...data.raw_parts, "remove", pkg_name], sdk};
                 const remove_exit_code = await remove_subcommand(remove_data, batch);

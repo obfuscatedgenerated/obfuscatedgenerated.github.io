@@ -1,7 +1,7 @@
 import {ANSI} from "../../lib/ansi";
 import type {KernelFuncData} from "../../types";
 import type {UserspaceKernel} from "../../kernel";
-import type {UserspaceFileSystem} from "../../kernel/filesystem";
+import type {AbstractFileSystem, UserspaceFileSystem} from "../../kernel/filesystem";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import type {Remote} from "../../kernel/rpc";
 import {BIN_DIR, graph_query, is_valid_pkg_file_path, is_valid_pkg_name, LIB_DIR, PROGRAMS_MANIFEST} from "./index";
@@ -143,6 +143,19 @@ const is_valid_program_name = (name: unknown): name is string =>
     // these names would collide with the files pkg writes into the package dir
     !["pkg", "meta", PROGRAMS_MANIFEST.replace(/\.json$/, "")].includes(name);
 
+// adds every file in a directory to the map, by its absolute path
+const read_dir_into = async (fs: AbstractFileSystem, dir: string, files: Map<string, Uint8Array>) => {
+    for (const entry of await fs.list_dir(dir)) {
+        const entry_path = fs.join(dir, entry);
+
+        if (await fs.dir_exists(entry_path)) {
+            await read_dir_into(fs, entry_path, files);
+        } else {
+            files.set(entry_path, await fs.read_file(entry_path, true) as Uint8Array);
+        }
+    }
+};
+
 export const kernel_funcs = {
     // the only part of pkg that runs in kernel space. userspace can't write BIN_DIR, as programs there can be started with privilege by name, or LIB_DIR, as those programs trust what their package ships
     apply_changes: async ({kernel}: KernelFuncData, input: InstallChanges) => {
@@ -222,36 +235,74 @@ export const kernel_funcs = {
             }
         }
 
-        if (!(await fs.dir_exists(BIN_DIR))) {
-            await fs.make_dir(BIN_DIR);
+        // everything this can touch is kept in memory, so it can be put back if a change fails (e.g. the disk is full)
+        const program_files = [...new Set([...remove, ...Object.keys(input.install)])].flatMap((name) => [`${BIN_DIR}/${name}.js`, `${BIN_DIR}/${name}.json`]);
+        const package_dirs = [...new Set([...remove_packages, ...Object.keys(input.install_packages)])].map((pkg) => `${LIB_DIR}/${pkg}`);
+
+        const old_files = new Map<string, Uint8Array>();
+        for (const file of program_files) {
+            if (await fs.exists(file)) {
+                old_files.set(file, await fs.read_file(file, true) as Uint8Array);
+            }
         }
 
-        for (const name of remove) {
-            for (const file of [`${name}.js`, `${name}.json`]) {
-                if (await fs.exists(`${BIN_DIR}/${file}`)) {
-                    await fs.delete_file(`${BIN_DIR}/${file}`);
+        for (const dir of package_dirs) {
+            if (await fs.dir_exists(dir)) {
+                await read_dir_into(fs, dir, old_files);
+            }
+        }
+
+        try {
+            if (!(await fs.dir_exists(BIN_DIR))) {
+                await fs.make_dir(BIN_DIR);
+            }
+
+            for (const name of remove) {
+                for (const file of [`${name}.js`, `${name}.json`]) {
+                    if (await fs.exists(`${BIN_DIR}/${file}`)) {
+                        await fs.delete_file(`${BIN_DIR}/${file}`);
+                    }
                 }
             }
-        }
 
-        for (const pkg of remove_packages) {
-            if (await fs.dir_exists(`${LIB_DIR}/${pkg}`)) {
-                await fs.delete_dir(`${LIB_DIR}/${pkg}`, true);
+            for (const pkg of remove_packages) {
+                if (await fs.dir_exists(`${LIB_DIR}/${pkg}`)) {
+                    await fs.delete_dir(`${LIB_DIR}/${pkg}`, true);
+                }
             }
-        }
 
-        for (const [pkg, files] of install_packages) {
-            const pkg_dir = `${LIB_DIR}/${pkg}`;
-            await fs.make_dir(pkg_dir);
+            for (const [pkg, files] of install_packages) {
+                const pkg_dir = `${LIB_DIR}/${pkg}`;
+                await fs.make_dir(pkg_dir);
 
-            for (const [file, contents] of Object.entries(files)) {
-                await fs.write_file(`${pkg_dir}/${file}`, contents, true);
+                for (const [file, contents] of Object.entries(files)) {
+                    await fs.write_file(`${pkg_dir}/${file}`, contents, true);
+                }
             }
-        }
 
-        for (const [name, files] of install) {
-            await fs.write_file(`${BIN_DIR}/${name}.js`, files.js, true);
-            await fs.write_file(`${BIN_DIR}/${name}.json`, files.json, true);
+            for (const [name, files] of install) {
+                await fs.write_file(`${BIN_DIR}/${name}.js`, files.js, true);
+                await fs.write_file(`${BIN_DIR}/${name}.json`, files.json, true);
+            }
+        } catch (e) {
+            // the new files go first, so there is always space for the old ones
+            for (const file of program_files) {
+                if (await fs.exists(file)) {
+                    await fs.delete_file(file);
+                }
+            }
+
+            for (const dir of package_dirs) {
+                if (await fs.dir_exists(dir)) {
+                    await fs.delete_dir(dir, true);
+                }
+            }
+
+            for (const [file, contents] of old_files) {
+                await fs.write_file(file, contents, true);
+            }
+
+            throw e;
         }
     },
 };

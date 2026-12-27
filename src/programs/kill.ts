@@ -45,7 +45,12 @@ export default {
             return 1;
         }
 
-        await pm.kill(pid, 143); // SIGTERM
+        const killed = await pm.kill(pid, 143); // SIGTERM
+        if (!killed) {
+            term.writeln(`${PREFABS.error}No process found with PID ${pid}.${STYLE.reset_all}`);
+            return 1;
+        }
+
         return 0;
     }
 } satisfies Program;

@@ -47,10 +47,10 @@ export default {
                     final_value = final_value.slice(1, -1);
                 }
 
-                shell.memory.set_alias(name, final_value);
+                await shell.memory.set_alias(name, final_value);
             } else {
                 // display alias
-                const value = shell.memory.get_alias(arg);
+                const value = await shell.memory.get_alias(arg);
                 if (value) {
                     term.writeln(`alias ${arg}='${value}'`);
                 } else {

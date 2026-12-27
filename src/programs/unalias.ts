@@ -39,7 +39,7 @@ export default {
         }
 
         for (const arg of data.args) {
-            const success = shell.memory.unset_alias(arg);
+            const success = await shell.memory.unset_alias(arg);
             if (!success) {
                 term.writeln(`${PREFABS.error}unalias: ${arg}: not found${STYLE.reset_all}`);
             }

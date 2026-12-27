@@ -8,3 +8,5 @@ index.html
 /types/
 /docs/
 /public/bin/
+/test-results/
+/playwright-report/
