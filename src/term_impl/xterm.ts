@@ -1,4 +1,7 @@
 import {AbstractTerminal, KeyEvent} from "../kernel/term_ctl";
+import {FitAddon} from "@xterm/addon-fit";
+import {ImageAddon} from "@xterm/addon-image";
+import {WebLinksAddon} from "@xterm/addon-web-links";
 import {IDisposable, ITerminalAddon, ITerminalOptions, Terminal} from "@xterm/xterm";
 
 import xterm_css from "@xterm/xterm/css/xterm.css?raw";
@@ -29,6 +32,7 @@ export class XTermTerminal extends AbstractTerminal {
     #disposable_onkey: IDisposable;
 
     #files_dropped_listener: ((files: File[]) => void) | null = null;
+    #fit_observer: ResizeObserver | null = null;
 
     get css(): string {
         return xterm_css;
@@ -242,7 +246,28 @@ export class XTermTerminal extends AbstractTerminal {
     }
 
     dispose() {
+        this.#fit_observer?.disconnect();
         this.#xterm.dispose();
+    }
+
+    /**
+     * Keeps the terminal the same size as the element it was opened in. Call this after open().
+     */
+    fit_to_parent() {
+        const parent = this.#xterm.element!.parentElement!;
+        const fit = new FitAddon();
+        this.loadAddon(fit);
+
+        const fit_if_visible = () => {
+            // a hidden window has no size
+            if (parent.clientWidth > 0 && parent.clientHeight > 0) {
+                fit.fit();
+            }
+        };
+
+        this.#fit_observer = new ResizeObserver(fit_if_visible);
+        this.#fit_observer.observe(parent);
+        fit_if_visible();
     }
 
     /**
@@ -306,6 +331,10 @@ export class XTermTerminal extends AbstractTerminal {
         this.#xterm.onResize((_size) => {
             notify_mirror_change(this);
         });
+
+        // clickable links, and images in the terminal (e.g. imagine)
+        this.loadAddon(new WebLinksAddon());
+        this.loadAddon(new ImageAddon());
 
         this.resume_input_processing();
     }

@@ -63,6 +63,10 @@ export const kernel_funcs = {
         wind.x = "10vw";
         wind.y = "10vh";
 
+        // about 80x24, if there is space
+        wind.width = "min(755px, 90vw)";
+        wind.height = "min(460px, 80vh)";
+
         const terminal_root = document.createElement("div");
         terminal_root.style.width = "100%";
         terminal_root.style.height = "100%";
@@ -88,7 +92,17 @@ export const kernel_funcs = {
         xterm_style.textContent = subterm.css;
         wind.dom.appendChild(xterm_style);
 
-        subterm.open(terminal_root);
+        // fitting doesn't allow for padding on the element the terminal is in, so give it one without any
+        const terminal_host = document.createElement("div");
+        terminal_host.style.width = "100%";
+        terminal_host.style.height = "100%";
+        terminal_root.appendChild(terminal_host);
+
+        subterm.open(terminal_host);
+
+        // shown before anything runs, so the command starts with the right size
+        wind.show();
+        subterm.fit_to_parent();
 
         // spawn the command in the subterm
         wind.title = `Terminal - ${command}`;
@@ -137,7 +151,6 @@ export const kernel_funcs = {
             process.kill(close_exit_code);
         });
 
-        wind.show();
         subterm.focus();
     },
 } satisfies KernelFuncs;

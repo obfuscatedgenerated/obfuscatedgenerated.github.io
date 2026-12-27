@@ -1,7 +1,3 @@
-import { FitAddon } from "@xterm/addon-fit";
-import { WebLinksAddon } from "@xterm/addon-web-links";
-import { ImageAddon } from "@xterm/addon-image";
-
 import {ANSI, word_wrap} from "./lib/ansi";
 
 import {Kernel, VirtualProgram} from "./kernel";
@@ -113,19 +109,11 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     // wire up drag n drop
     term.attach_default_file_drop(fs);
 
-    // load addons
-    const fit = new FitAddon();
-    term.loadAddon(fit);
-
-    term.loadAddon(new WebLinksAddon());
-
-    term.loadAddon(new ImageAddon());
-
 
     // open the terminal
     const render = <HTMLElement>document.querySelector("#terminal");
     term.open(render);
-    fit.fit();
+    term.fit_to_parent();
 
 
     // if this is a small screen, show a message
@@ -161,13 +149,6 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     document.addEventListener("dragover", block_drop);
     document.addEventListener("drop", block_drop);
 
-    const resize_terminal = () => {
-        fit.fit();
-    }
-
-    // on resize, resize the terminal
-    window.addEventListener("resize", resize_terminal);
-
     // create the kernel
     const kernel = new Kernel({
         term,
@@ -186,7 +167,6 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     // clear side effects
     stop_listening_for_changes?.();
     window.removeEventListener("keydown", f1_disable);
-    window.removeEventListener("resize", resize_terminal);
     document.removeEventListener("dragover", block_drop);
     document.removeEventListener("drop", block_drop);
     term.dispose();
