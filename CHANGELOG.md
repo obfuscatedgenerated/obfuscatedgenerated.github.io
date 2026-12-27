@@ -2,6 +2,16 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.9.0: Better prompt
+
+Command history is now saved between sessions. Start a command with a space to keep it out of history.
+
+The prompt supports Ctrl+C, Home, End, Delete, and the usual shortcuts for moving and deleting by word or line. These also work over SSH and telnet.
+
+Added `ollieos/lib/keys` to help programs that read key combos normalise them.
+
+(Also fixed the OS not booting if /tmp wasn't already present, oops!)
+
 ## 3.8.0: Drag and drop
 
 Files can be dragged from your device onto any terminal. They are copied to `/tmp/drop` and their paths are inserted into your current command line.
