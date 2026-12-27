@@ -15,9 +15,9 @@ export declare class XTermTerminal extends AbstractTerminal {
     get rows(): number;
     get cursor_x(): number;
     get cursor_y(): number;
-    get_custom_flag(flag: string): any;
-    set_custom_flag(flag: string, value: any): void;
-    supports_custom_flag(flag: string): boolean;
+    get_custom_flag(_flag: string): any;
+    set_custom_flag(_flag: string, _value: any): void;
+    supports_custom_flag(_flag: string): boolean;
     get input_enabled(): boolean;
     set input_enabled(enabled: boolean);
     pause_input_processing(): void;
@@ -29,6 +29,10 @@ export declare class XTermTerminal extends AbstractTerminal {
     open(parent: HTMLElement): void;
     focus(): void;
     dispose(): void;
+    /**
+     * Keeps the terminal the same size as the element it was opened in. Call this after open().
+     */
+    fit_to_parent(): void;
     /**
      * Listens for the title programs set through terminal escapes. Empty when they clear it.
      * Returns a callback to remove the listener.
