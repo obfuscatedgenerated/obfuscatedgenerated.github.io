@@ -1,6 +1,6 @@
 {
   "name": "ollieos",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "packageManager": "pnpm@11.9.0",
   "description": "",
   "main": "server.js",
