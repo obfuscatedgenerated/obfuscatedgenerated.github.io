@@ -93,7 +93,7 @@ export default {
             running = false;
         });
 
-        const read_line_key_handlers = make_read_line_key_handlers(shell, kernel);
+        const read_line_key_handlers = make_read_line_key_handlers(shell, kernel, process);
 
         await shell.memory.load_history().catch((e) => console.error("Failed to load shell history:", e));
 

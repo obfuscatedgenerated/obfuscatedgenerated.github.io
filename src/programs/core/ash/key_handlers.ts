@@ -5,8 +5,9 @@ import type {UserspaceKernel} from "../../../kernel";
 import {TabCompleter} from "./tab_completion";
 import type {Remote} from "../../../kernel/rpc";
 import {KEYS} from "../../../lib/keys";
+import {UserspaceProcessContext} from "../../../kernel/processes";
 
-export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<UserspaceKernel>): { [key: string]: UserspaceReadLineKeyHandler } => {
+export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>): { [key: string]: UserspaceReadLineKeyHandler } => {
     const tab_completer = new TabCompleter(kernel, shell);
 
     return {
@@ -69,6 +70,13 @@ export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<User
             shell.memory.current_history_index = 0;
 
             await shell.insert_prompt(true);
-        }
+        },
+
+        // ctrl d - log out if nothing is typed
+        [KEYS.ctrl_d]: (_e, _term, buffer) => {
+            if (buffer.current_line === "") {
+                process.kill(0);
+            }
+        },
     }
 };

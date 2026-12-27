@@ -444,7 +444,10 @@ export abstract class AbstractTerminal implements MirrorSource {
 
                 // ctrl+right - move cursor to the start of the next word
                 [KEYS.ctrl_right]: move_to_next_word,
-                [KEYS.alt_f]: move_to_next_word
+                [KEYS.alt_f]: move_to_next_word,
+
+                // ctrl+l - clear the screen, keeping the current line
+                [KEYS.ctrl_l]: () => this.clear(),
             };
 
             // register blocking catch all key handler which handles all keys during read_line

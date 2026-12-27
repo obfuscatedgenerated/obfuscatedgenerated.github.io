@@ -31,6 +31,8 @@ export const KEYS = {
     ctrl_s: "\x13",
     ctrl_u: "\x15",
     ctrl_w: "\x17",
+    ctrl_d: "\x04",
+    ctrl_l: "\x0c",
     ctrl_backspace: "\b",
     ctrl_delete: "\x1b[3;5~",
     ctrl_left: "\x1b[1;5D",
