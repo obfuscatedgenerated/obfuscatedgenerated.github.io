@@ -570,11 +570,18 @@ const setup_bin = async (fs: AbstractFileSystem, builtin_programs: Record<string
     }
 };
 
+const setup_tmp = async (fs: AbstractFileSystem) => {
+    // TODO: opening another tab will wipe all /tmp. solve this later when adding mounts + tmpfs (in memory)
+    await fs.delete_dir("/tmp", true);
+    await fs.make_dir("/tmp");
+};
+
 /**
  * Sets up what any OllieOS system needs to boot and run its programs: /boot/init, /etc/boot_target, program icons, and /bin from the given builtins.
  * @param builtin_programs The builtins to describe in /bin, or null to leave /bin alone (e.g. when its files are copied from elsewhere, as for a guest).
  */
 export const base_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program> | null) => {
+    await setup_tmp(fs);
     await setup_boot(fs);
 
     if (builtin_programs) {
