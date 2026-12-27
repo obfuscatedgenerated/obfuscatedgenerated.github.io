@@ -27,6 +27,7 @@ const KEYS = {
     backspace: ["\x7f", "\b"],
     tab: ["\t"],
     ctrl_s: ["\x13"],
+    ctrl_c: ["\x03"],
 };
 
 const is_high_surrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;
@@ -509,6 +510,31 @@ export default {
             }
         }
 
+        // keys are queued as they arrive, so none are lost while an earlier one is being handled
+        const pending_keys: string[] = [];
+        let wake: (() => void) | null = null;
+
+        const receive_key = (key: string) => {
+            pending_keys.push(key);
+            wake?.();
+        };
+
+        const next_key = async (): Promise<string> => {
+            while (pending_keys.length === 0) {
+                await new Promise<void>((resolve) => {
+                    wake = resolve;
+                });
+                wake = null;
+            }
+
+            return pending_keys.shift() as string;
+        };
+
+        const unregister_key_handler = await term.register_key_event_handler((event) => receive_key(event.key), {block: true});
+
+        // ctrl+c would otherwise kill the editor along with any unsaved changes
+        const pop_interrupt_handler = await term.push_interrupt_handler(() => receive_key("\x03"));
+
         term.write(ENTER_ALT_BUFFER);
         editor.render();
 
@@ -517,14 +543,14 @@ export default {
 
         try {
             while (running) {
-                const { key } = await term.wait_for_keypress();
+                const key = await next_key();
 
                 // clear the status message on any keypress, actions below may set a new one
                 const was_confirming_discard = editor.confirming_discard;
                 editor.confirming_discard = false;
                 editor.status_message = "";
 
-                if (key_matches(key, KEYS.escape)) {
+                if (key_matches(key, KEYS.escape) || key_matches(key, KEYS.ctrl_c)) {
                     if (editor.modified && !was_confirming_discard) {
                         editor.confirming_discard = true;
                         editor.status_message = "Unsaved changes! Press ESC again to discard, or F1 to save & exit.";
@@ -577,11 +603,15 @@ export default {
                     editor.insert_text(printable);
                 }
 
-                if (running) {
+                // drawing once for everything typed so far keeps pasting fast
+                if (running && pending_keys.length === 0) {
                     editor.render();
                 }
             }
         } finally {
+            unregister_key_handler();
+            pop_interrupt_handler();
+
             // always restore the main screen, even if something throws
             term.write(LEAVE_ALT_BUFFER + SHOW_CURSOR);
         }
