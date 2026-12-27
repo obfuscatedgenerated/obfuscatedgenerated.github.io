@@ -1,5 +1,5 @@
-import type {Program} from "../../../src/types";
-import type {PlatformFile} from "../../../src/kernel/platform_capabilities";
+import type {Program} from "@ollieos/kernel/types";
+import type {PlatformFile} from "@ollieos/kernel/platform_capabilities";
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
 import {helper_completion_directories} from "@ollieos/lib/completion_helpers";

@@ -1,4 +1,4 @@
-import type { Program } from "../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 import {ANSI, strip_ansi} from "@ollieos/lib/ansi";
 
 import { default as img2ascii } from "imgToAscii";

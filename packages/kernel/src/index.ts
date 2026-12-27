@@ -12,7 +12,7 @@ import {
     UserspaceProcessManager,
     UserspaceSpawnedProcessContext
 } from "./processes";
-import {AbstractShell, create_shell_rpc_proxy, unwrap_shell, ParentShell} from "../abstract_shell";
+import {AbstractShell, create_shell_rpc_proxy, unwrap_shell, ParentShell} from "./abstract_shell";
 import {
     CompletionData,
     CompletionRequest,
@@ -24,7 +24,7 @@ import {
     ProgramMetadata, RequestKernelFunc,
     ThreadData,
     ThreadFuncs
-} from "../types";
+} from "./types";
 
 import {type AbstractTerminal} from "./term_ctl";
 
@@ -36,7 +36,7 @@ import {collect_completions} from "@ollieos/lib/completions";
 import {LEGACY_PACKAGE_BACKUP_ROOT, MIGRATION_PATH, type MigrationState} from "@ollieos/lib/pkg_migration";
 import {AbstractIsoThreadManager} from "./isothreads";
 import {import_module_source} from "@ollieos/lib/module_source";
-import {LoopbackIsoThreadManager} from "../isothread_impl/loopback";
+import {LoopbackIsoThreadManager} from "./isothreads/loopback";
 import {type DiskInfo, type GuestSpec, Hypervisor, type UserspaceGuest} from "./hypervisor";
 
 const CURRENT_API_COMPAT = "3.0.0";

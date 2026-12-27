@@ -1,13 +1,13 @@
-import {AbstractIsoThreadManager, type ThreadEntry} from "../kernel/isothreads";
-import type {FoundProgram} from "../kernel";
+import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothreads";
+import type {FoundProgram} from "@ollieos/kernel/index";
 import {
     type KernelEndpoint,
     type RPCKernelToProgramMessage,
     type RPCProgramToKernelMessage,
-} from "../kernel/rpc";
-import {type ProgramEndpoint} from "../kernel/rpc/shim";
-import {endpoint_from_message_port} from "./util/message_port_endpoint";
-import {run_program} from "./util/run_program";
+} from "@ollieos/kernel/rpc";
+import {type ProgramEndpoint} from "../rpc/shim";
+import {endpoint_from_message_port} from "../rpc/message_port_endpoint";
+import {run_program} from "./run_program";
 
 /**
  * Runs programs in-realm, but still through the RPC session and shim. Not isolated at all: useful for debugging the RPC layer and as a fallback where workers aren't available.

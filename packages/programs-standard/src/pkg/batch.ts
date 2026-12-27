@@ -1,9 +1,9 @@
 import {ANSI} from "@ollieos/lib/ansi";
-import type {KernelFuncData} from "../../../../src/types";
-import type {UserspaceKernel} from "../../../../src/kernel";
-import type {AbstractFileSystem, UserspaceFileSystem} from "../../../../src/kernel/filesystem";
-import type {UserspaceTerminal} from "../../../../src/kernel/term_ctl";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {KernelFuncData} from "@ollieos/kernel/types";
+import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {AbstractFileSystem, UserspaceFileSystem} from "@ollieos/kernel/filesystem";
+import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {Remote} from "@ollieos/kernel/rpc";
 import {BIN_DIR, graph_query, is_valid_pkg_file_path, is_valid_pkg_name, LIB_DIR, PROGRAMS_MANIFEST} from "./index";
 
 // extract from ANSI to make code less verbose

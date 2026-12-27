@@ -3,7 +3,7 @@ import {
     MoveDestinationDirectoryNotEmptyError,
     NonRecursiveDirectoryError,
     PathNotFoundError
-} from "../kernel/filesystem";
+} from "@ollieos/kernel/filesystem";
 
 export class OPFSFileSystem extends AbstractFileSystem {
     private _opfs_handle: FileSystemDirectoryHandle | null = null;

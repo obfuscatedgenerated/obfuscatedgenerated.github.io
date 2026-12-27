@@ -1,6 +1,6 @@
-import type {UserspaceKernel} from "../../../../src/kernel";
-import type {ReadLineBuffer, UserspaceTerminal} from "../../../../src/kernel/term_ctl";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {ReadLineBuffer, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {Remote} from "@ollieos/kernel/rpc";
 import type {AshShell} from "./core";
 
 import {ANSI} from "@ollieos/lib/ansi";

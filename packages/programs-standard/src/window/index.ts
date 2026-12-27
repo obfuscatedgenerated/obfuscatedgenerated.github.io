@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {show_help} from "@ollieos/lib/args";
-import type {Program} from "../../../../src/types";
+import type {Program} from "@ollieos/kernel/types";
 
 import {info_subcommand} from "./info";
 import {list_subcommand} from "./list";

@@ -1,6 +1,6 @@
 import {ANSI, ansi_escape_regex, ansi_unescaped_regex} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import type { Program } from "../../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 export default {
     name: "ls",

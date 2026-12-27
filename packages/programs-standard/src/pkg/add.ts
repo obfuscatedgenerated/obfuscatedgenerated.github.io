@@ -1,7 +1,7 @@
 import {graph_query, is_valid_pkg_file_path, is_valid_pkg_name, is_valid_pkg_version, json_convert_dep_sets_to_arrs, PROGRAMS_MANIFEST, repo_query, triggers} from "./index";
 
 import {ANSI} from "@ollieos/lib/ansi";
-import {ProgramMainData} from "../../../../src/types"
+import {ProgramMainData} from "@ollieos/kernel/types"
 import {remove_subcommand} from "./remove";
 import {apply_pkg_batch, bin_name_taken, create_pkg_batch, type PkgBatch} from "./batch";
 

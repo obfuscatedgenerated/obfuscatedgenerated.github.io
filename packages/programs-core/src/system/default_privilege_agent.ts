@@ -1,5 +1,5 @@
-import type { Program } from "../../../../src/types";
-import type {PrivilegeAgentRequest, PrivilegeRequestKind} from "../../../../src/kernel";
+import type { Program } from "@ollieos/kernel/types";
+import type {PrivilegeAgentRequest, PrivilegeRequestKind} from "@ollieos/kernel/index";
 
 import {ANSI} from "@ollieos/lib/ansi";
 

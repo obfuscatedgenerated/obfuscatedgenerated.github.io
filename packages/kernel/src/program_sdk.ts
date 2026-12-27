@@ -1,4 +1,4 @@
-import {AbstractShell} from "../abstract_shell";
+import {AbstractShell} from "./abstract_shell";
 //import {AbstractFileSystem} from "./filesystem";
 import {
     AbstractClientSocket,
@@ -27,6 +27,6 @@ export const sdk = Object.freeze({
     //DOMWindowManager
 
     lazy: {
-        XTermTerminal: () => import("../term_impl/xterm").then(m => m.XTermTerminal),
+        XTermTerminal: () => import("../../../src/term_impl/xterm").then(m => m.XTermTerminal),
     }
 });

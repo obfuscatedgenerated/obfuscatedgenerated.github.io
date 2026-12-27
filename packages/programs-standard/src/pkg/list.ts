@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import { ProgramMainData } from "../../../../src/types"
+import { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query} from "./index";
 
 // extract from ANSI to make code less verbose

@@ -1,6 +1,6 @@
 import { Terminal } from "@xterm/xterm";
-import { AbstractTerminal, type KeyEvent } from "ollieos/src/kernel/term_ctl";
-import { notify_mirror_change } from "ollieos/src/kernel/rpc";
+import { AbstractTerminal, type KeyEvent } from "@ollieos/kernel/term_ctl";
+import { notify_mirror_change } from "@ollieos/kernel/rpc";
 
 /**
  * A terminal that draws to the real one (stdout). An in-memory xterm is written to as well, to keep track of the size and cursor.

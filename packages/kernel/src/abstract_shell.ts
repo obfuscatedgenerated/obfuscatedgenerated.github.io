@@ -1,6 +1,6 @@
 // TODO: as these are just interfaces, where do they belong? not particularly part of the kernel but feels odd to have them loose. maybe part of a types directory with types.ts?
 
-import {finalise_userspace_proxy, is_userspace_proxy, type Remote, type sync_members, to_rpc_value} from "./kernel/rpc";
+import {finalise_userspace_proxy, is_userspace_proxy, type Remote, type sync_members, to_rpc_value} from "@ollieos/kernel/rpc";
 
 /**
  * The memory part of a {@link ShellHandle}. The history index is a getter and setter pair, as a property can't call back into the shell.

@@ -1,14 +1,14 @@
-import {AbstractShell} from "../../../../src/abstract_shell";
-import type {UserspaceKernel, UserspaceSpawnResult} from "../../../../src/kernel";
-import {UserspaceProcessContext} from "../../../../src/kernel/processes";
+import {AbstractShell} from "@ollieos/kernel/abstract_shell";
+import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel/index";
+import {UserspaceProcessContext} from "@ollieos/kernel/processes";
 
-import {type UserspaceTerminal} from "../../../../src/kernel/term_ctl";
+import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import {ANSI} from "@ollieos/lib/ansi";
 import {show_help, split_args} from "@ollieos/lib/args";
 
 import {AshMemory} from "./memory";
 import {parse_line} from "./parser";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {Remote} from "@ollieos/kernel/rpc";
 
 const {PREFABS, FG, STYLE} = ANSI;
 

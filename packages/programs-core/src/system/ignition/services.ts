@@ -1,5 +1,5 @@
-import type {Kernel, SpawnResult} from "../../../../../src/kernel";
-import type {ProcessContext} from "../../../../../src/kernel/processes";
+import type {Kernel, SpawnResult} from "@ollieos/kernel/index";
+import type {ProcessContext} from "@ollieos/kernel/processes";
 
 const SERVICES_DIR = "/etc/services/";
 const PRIVILEGED_SERVICES_DIR = "/etc/services/privileged/";

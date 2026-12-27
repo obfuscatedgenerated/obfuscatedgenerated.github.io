@@ -1,6 +1,6 @@
-import type {Program} from "../../../../src/types";
-import type {KeyEvent} from "../../../../src/kernel/term_ctl";
-import type {UserspaceClientSocket} from "../../../../src/kernel/network";
+import type {Program} from "@ollieos/kernel/types";
+import type {KeyEvent} from "@ollieos/kernel/term_ctl";
+import type {UserspaceClientSocket} from "@ollieos/kernel/network";
 
 export default {
     name: "telnetd",

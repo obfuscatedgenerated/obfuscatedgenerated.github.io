@@ -1,5 +1,5 @@
 import {parse_args} from "@ollieos/lib/args";
-import type {Program} from "../../../../src/types";
+import type {Program} from "@ollieos/kernel/types";
 
 import {AshShell} from "./core";
 import {make_read_line_key_handlers} from "./key_handlers";

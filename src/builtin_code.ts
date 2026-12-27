@@ -1,5 +1,5 @@
-import type {AbstractFileSystem} from "./kernel/filesystem";
-import type {Program} from "./types";
+import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
+import type {Program} from "@ollieos/kernel/types";
 
 /**
  * Where the code of builtins comes from, so each platform can supply it its own way (the web fetches it, others could read it from disk).

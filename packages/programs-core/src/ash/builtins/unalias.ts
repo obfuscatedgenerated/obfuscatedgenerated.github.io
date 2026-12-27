@@ -1,4 +1,4 @@
-import type { Program } from "../../../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 

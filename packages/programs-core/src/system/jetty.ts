@@ -1,6 +1,6 @@
-import type {Program} from "../../../../src/types";
-import type {UserspaceSpawnedProcessContext} from "../../../../src/kernel/processes";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {Program} from "@ollieos/kernel/types";
+import type {UserspaceSpawnedProcessContext} from "@ollieos/kernel/processes";
+import type {Remote} from "@ollieos/kernel/rpc";
 import {ANSI} from "@ollieos/lib/ansi";
 
 export default {

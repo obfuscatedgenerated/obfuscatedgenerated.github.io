@@ -1,7 +1,7 @@
-import type { Program } from "../../../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 import {ServiceManager} from "./services";
-import type {ProcessContext} from "../../../../../src/kernel/processes";
+import type {ProcessContext} from "@ollieos/kernel/processes";
 
 import {ANSI} from "@ollieos/lib/ansi";
 

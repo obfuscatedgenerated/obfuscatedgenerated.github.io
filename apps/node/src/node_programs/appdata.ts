@@ -1,4 +1,4 @@
-import type { Program } from "ollieos/src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 import { appdata } from "../util";
 import open from "open";

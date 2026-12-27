@@ -22,7 +22,7 @@ import {
     type UnmarshalHooks,
 } from "./marshal";
 import {get_local} from "@ollieos/lib/locals";
-import type {ProgramMainData} from "../../types";
+import type {ProgramMainData} from "../types";
 
 export type ProgramEndpoint = RPCEndpoint<RPCProgramToKernelMessage, RPCKernelToProgramMessage>;
 

@@ -4,19 +4,19 @@
  *
  * @category Kernel
  */
-export {type UserspaceKernel, type UserspaceSpawnResult, type ParsedCommandLine, type ListedProgram, type PrivilegeRequestKind, type PrivilegeAgentRequest} from "../kernel";
+export {type UserspaceKernel, type UserspaceSpawnResult, type ParsedCommandLine, type ListedProgram, type PrivilegeRequestKind, type PrivilegeAgentRequest} from "@ollieos/kernel/index";
 
 /**
  * @group Userspace
  * @category Kernel
  */
-export {type Remote, type RemoteProxy} from "../kernel/rpc";
+export {type Remote, type RemoteProxy} from "@ollieos/kernel/rpc";
 
 /**
  * @group Userspace
  * @category Terminal
  */
-export {type UserspaceTerminal, type UserspaceKeyEvent, type UserspaceKeyEventHandler, type UserspaceKeyHandlerProps, type ReadLineBuffer, type UserspaceReadLineKeyHandler} from "../kernel/term_ctl";
+export {type UserspaceTerminal, type UserspaceKeyEvent, type UserspaceKeyEventHandler, type UserspaceKeyHandlerProps, type ReadLineBuffer, type UserspaceReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 /**
  * @group Userspace
@@ -31,7 +31,7 @@ export {
     NonRecursiveDirectoryError,
     ReadOnlyError,
     ProtectedFileReadError
-} from "../kernel/filesystem";
+} from "@ollieos/kernel/filesystem";
 
 /**
  * @group Userspace
@@ -47,42 +47,42 @@ export {
     type IPCMessage,
     type IPCChannelListener,
     type IPCServiceOnConnectionCallback,
-} from "../kernel/processes";
+} from "@ollieos/kernel/processes";
 
 /**
  * @group Userspace
  * @category Windowing
  */
-export {type UserspaceWindowManager, type UserspaceWindow, type UserspaceOtherWindow, type WindowEvent, type UserspaceAccessibleCompositionLayer, type ScreenSize} from "../kernel/windowing";
+export {type UserspaceWindowManager, type UserspaceWindow, type UserspaceOtherWindow, type WindowEvent, type UserspaceAccessibleCompositionLayer, type ScreenSize} from "@ollieos/kernel/windowing";
 
 /**
  * @group Userspace
  * @category Shells
  */
-export {AbstractShell, AbstractShellMemory, type ParentShell, type ParentShellMemory} from "../abstract_shell";
+export {AbstractShell, AbstractShellMemory, type ParentShell, type ParentShellMemory} from "@ollieos/kernel/abstract_shell";
 
 /**
  * @group Userspace
  * @category Networking
  */
-export {type UserspaceNetworkManager, type UserspaceClientSocket, type UserspaceServerSocket, PortInUseError, SocketReadyState, type SocketCloseListener, type SocketDataListener, type UserspaceSocketConnectionListener, type NetworkStateChangeListener} from "../kernel/network";
+export {type UserspaceNetworkManager, type UserspaceClientSocket, type UserspaceServerSocket, PortInUseError, SocketReadyState, type SocketCloseListener, type SocketDataListener, type UserspaceSocketConnectionListener, type NetworkStateChangeListener} from "@ollieos/kernel/network";
 
 /**
  * @group Userspace
  * @category Platform
  */
-export {type UserspacePlatformAPI, type PlatformCapability} from "../kernel/platform";
+export {type UserspacePlatformAPI, type PlatformCapability} from "@ollieos/kernel/platform";
 
 
 /**
  * @group Userspace
  * @category Platform
  */
-export {type StandardCapabilities, type CapabilityName, type CapabilityArgs, type CapabilityResult, type PickFilesArgs, type PlatformFile, type ShareArgs, type SayArgs, type HapticArgs, type LocationResult, type BatteryResult} from "../kernel/platform_capabilities";
+export {type StandardCapabilities, type CapabilityName, type CapabilityArgs, type CapabilityResult, type PickFilesArgs, type PlatformFile, type ShareArgs, type SayArgs, type HapticArgs, type LocationResult, type BatteryResult} from "@ollieos/kernel/platform_capabilities";
 
 
 /**
  * @group Userspace
  * @category Hypervisor
  */
-export {type GuestSpec, type GuestInstall, type GuestRunOptions, type UserspaceGuest, type DiskInfo} from "../kernel/hypervisor";
+export {type GuestSpec, type GuestInstall, type GuestRunOptions, type UserspaceGuest, type DiskInfo} from "@ollieos/kernel/hypervisor";

@@ -10,7 +10,7 @@ export {
     type ProgramMainData,
     type ArgDescriptions,
     type ProgramGUIProps
-} from "../types";
+} from "@ollieos/kernel/types";
 
 /**
  * @group Program Types
@@ -20,7 +20,7 @@ export {
     type CompletionGenerator,
     type CompletionData,
     type CompletionRequest,
-} from "../types";
+} from "@ollieos/kernel/types";
 
 /**
  * @group Program Types
@@ -31,7 +31,7 @@ export {
     type KernelFuncs,
     type KernelFuncData,
     type RequestKernelFunc,
-} from "../types";
+} from "@ollieos/kernel/types";
 
 /**
  * @group Program Types
@@ -42,7 +42,7 @@ export {
     type ThreadFuncs,
     type ThreadData,
     type RunThread,
-} from "../types";
+} from "@ollieos/kernel/types";
 
 /**
  * @group Program Types
@@ -51,4 +51,4 @@ export {
 export {
     type ProgramSections,
     type UserspaceProgramMainData,
-} from "../types";
+} from "@ollieos/kernel/types";

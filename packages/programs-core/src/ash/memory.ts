@@ -1,6 +1,6 @@
-import type {AbstractShellMemory} from "../../../../src/abstract_shell";
-import {AbstractFileSystem, UserspaceFileSystem} from "../../../../src/kernel/filesystem";
-import {Remote} from "../../../../src/kernel/rpc";
+import type {AbstractShellMemory} from "@ollieos/kernel/abstract_shell";
+import {AbstractFileSystem, UserspaceFileSystem} from "@ollieos/kernel/filesystem";
+import {Remote} from "@ollieos/kernel/rpc";
 
 const HISTORY_FILE = "~/.ash_history";
 const HISTORY_MAX_ENTRIES = 1000;

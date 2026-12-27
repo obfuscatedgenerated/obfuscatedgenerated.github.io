@@ -4,7 +4,7 @@
  * @module
  */
 
-import type {ProgramMainData} from "../../../src/types";
+import type {ProgramMainData} from "@ollieos/kernel/types";
 import {ANSI} from "./ansi";
 
 /**

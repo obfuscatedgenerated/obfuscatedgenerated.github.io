@@ -1,4 +1,4 @@
-import {RPCEndpoint} from "../../kernel/rpc";
+import {RPCEndpoint} from "@ollieos/kernel/rpc";
 
 export const endpoint_from_message_port = <Outgoing, Incoming>(port: MessagePort): RPCEndpoint<Outgoing, Incoming> => ({
     send: (message) => port.postMessage(message),

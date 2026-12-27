@@ -1,5 +1,5 @@
-import {AbstractWindow, AbstractWindowManager, type ScreenSize, WindowCompositionLayer, WindowEvent} from "../kernel/windowing";
-import {notify_mirror_change} from "../kernel/rpc";
+import {AbstractWindow, AbstractWindowManager, type ScreenSize, WindowCompositionLayer, WindowEvent} from "@ollieos/kernel/windowing";
+import {notify_mirror_change} from "@ollieos/kernel/rpc";
 
 interface LayerZRange {
     min_z: number;

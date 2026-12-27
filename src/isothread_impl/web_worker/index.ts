@@ -1,8 +1,8 @@
-import {AbstractIsoThreadManager, type ThreadEntry} from "../../kernel/isothreads";
-import type {FoundProgram} from "../../kernel";
-import type {ProcessContext} from "../../kernel/processes";
-import {type KernelEndpoint, type RPCKernelToProgramMessage, type RPCProgramToKernelMessage, serialise_error} from "../../kernel/rpc";
-import {endpoint_from_message_port} from "../util/message_port_endpoint";
+import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothreads";
+import type {FoundProgram} from "@ollieos/kernel/index";
+import type {ProcessContext} from "@ollieos/kernel/processes";
+import {type KernelEndpoint, type RPCKernelToProgramMessage, type RPCProgramToKernelMessage, serialise_error} from "@ollieos/kernel/rpc";
+import {endpoint_from_message_port} from "@ollieos/kernel/rpc/message_port_endpoint";
 import {fetch_entry_source} from "../util/entry_source";
 import {HOST_SRCDOC} from "./host";
 

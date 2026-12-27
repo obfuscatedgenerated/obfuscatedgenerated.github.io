@@ -1,4 +1,4 @@
-import {AbstractFileSystem, NonRecursiveDirectoryError, PathNotFoundError} from "ollieos/src/kernel/filesystem";
+import {AbstractFileSystem, NonRecursiveDirectoryError, PathNotFoundError} from "@ollieos/kernel/filesystem";
 
 import fs from "node:fs";
 import nodepath from "node:path";

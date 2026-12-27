@@ -1,7 +1,7 @@
-import type {Program, ProgramMainData} from "../../../src/types";
-import {type UserspaceTerminal} from "../../../src/kernel/term_ctl";
+import type {Program, ProgramMainData} from "@ollieos/kernel/types";
+import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import {ANSI} from "@ollieos/lib/ansi";
-import type {Remote} from "../../../src/kernel/rpc";
+import type {Remote} from "@ollieos/kernel/rpc";
 
 
 const wait_block = (term: Remote<UserspaceTerminal>) => {

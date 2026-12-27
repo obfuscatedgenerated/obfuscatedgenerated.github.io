@@ -1,4 +1,4 @@
-import {AbstractFileSystem, FSEventType, PathNotFoundError, type UserspaceFileSystem} from "../kernel/filesystem";
+import {AbstractFileSystem, FSEventType, PathNotFoundError, type UserspaceFileSystem} from "@ollieos/kernel/filesystem";
 
 /**
  * What a {@link ScopedFileSystem} can wrap: a filesystem in the kernel, or a filesystem stub in userspace. Only the members both have are required.

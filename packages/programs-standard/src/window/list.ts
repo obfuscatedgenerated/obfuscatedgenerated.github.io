@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import { ProgramMainData } from "../../../../src/types"
+import { ProgramMainData } from "@ollieos/kernel/types"
 
 // extract from ANSI to make code less verbose
 const { STYLE, FG } = ANSI;

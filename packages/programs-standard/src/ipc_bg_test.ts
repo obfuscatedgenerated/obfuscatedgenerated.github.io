@@ -1,4 +1,4 @@
-import type { Program } from "../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 export default {
     name: "ipc_bg_test",

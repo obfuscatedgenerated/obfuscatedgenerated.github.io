@@ -1,7 +1,7 @@
-import {FoundProgram} from "./index";
-import {ProcessContext} from "./processes";
+import {FoundProgram} from "../index";
+import {ProcessContext} from "../processes";
 import {CompletionData, ProgramMainData, ThreadData} from "../types";
-import {deserialise_error, finalise_userspace_proxy, KernelEndpoint, RPCSession} from "./rpc";
+import {deserialise_error, finalise_userspace_proxy, KernelEndpoint, RPCSession} from "../rpc";
 
 // exit code a thread reports when it was killed rather than exiting itself (same as SIGKILL)
 const TERMINATED_EXIT_CODE = 137;

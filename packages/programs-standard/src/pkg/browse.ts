@@ -1,11 +1,11 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {KEYS, normalise_key} from "@ollieos/lib/keys";
-import type {UserspaceTerminal} from "../../../../src/kernel/term_ctl";
-import { ProgramMainData } from "../../../../src/types"
+import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query, repo_query} from "./index";
-import type {UserspaceKernel} from "../../../../src/kernel";
-import type {ParentShell} from "../../../../src/abstract_shell";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {ParentShell} from "@ollieos/kernel/abstract_shell";
+import type {Remote} from "@ollieos/kernel/rpc";
 
 // extract from ANSI to make code less verbose
 const { STYLE, FG, CURSOR } = ANSI;

@@ -1,11 +1,11 @@
-import type {UserspaceReadLineKeyHandler} from "../../../../src/kernel/term_ctl";
+import type {UserspaceReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 import type {AshShell} from "./core";
-import type {UserspaceKernel} from "../../../../src/kernel";
+import type {UserspaceKernel} from "@ollieos/kernel/index";
 import {TabCompleter} from "./tab_completion";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {Remote} from "@ollieos/kernel/rpc";
 import {KEYS} from "@ollieos/lib/keys";
-import {UserspaceProcessContext} from "../../../../src/kernel/processes";
+import {UserspaceProcessContext} from "@ollieos/kernel/processes";
 
 export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>): { [key: string]: UserspaceReadLineKeyHandler } => {
     const tab_completer = new TabCompleter(kernel, shell);

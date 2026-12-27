@@ -1,7 +1,7 @@
-import {type ProgramEndpoint, type ProgramMain, RPCShim} from "../../kernel/rpc/shim";
-import {serialise_error} from "../../kernel/rpc";
-import type {ThreadEntry} from "../../kernel/isothreads";
-import type {CompletionData, ThreadData} from "../../types";
+import {type ProgramEndpoint, type ProgramMain, RPCShim} from "../rpc/shim";
+import {serialise_error} from "@ollieos/kernel/rpc";
+import type {ThreadEntry} from "@ollieos/kernel/isothreads";
+import type {CompletionData, ThreadData} from "@ollieos/kernel/types";
 import {import_module_source} from "@ollieos/lib/module_source";
 import {collect_completions} from "@ollieos/lib/completions";
 

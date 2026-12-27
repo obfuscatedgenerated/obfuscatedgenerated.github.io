@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {show_help} from "@ollieos/lib/args";
-import type {Program} from "../../../../../src/types";
+import type {Program} from "@ollieos/kernel/types";
 
 import {service_subcommand} from "./service";
 import {reload_services_subcommand} from "./reload_services";

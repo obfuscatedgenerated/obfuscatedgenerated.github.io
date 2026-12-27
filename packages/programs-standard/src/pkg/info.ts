@@ -1,9 +1,9 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import type {UserspaceTerminal} from "../../../../src/kernel/term_ctl";
-import type { ProgramMainData } from "../../../../src/types"
+import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query, is_valid_pkg_name, is_valid_pkg_version, repo_query} from "./index";
-import type {Remote} from "../../../../src/kernel/rpc";
+import type {Remote} from "@ollieos/kernel/rpc";
 
 // extract from ANSI to make code less verbose
 const { STYLE, PREFABS } = ANSI;

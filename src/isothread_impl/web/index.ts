@@ -1,7 +1,7 @@
-import {AbstractIsoThreadManager, type ThreadEntry} from "../../kernel/isothreads";
-import type {FoundProgram} from "../../kernel";
-import type {ProcessContext} from "../../kernel/processes";
-import type {KernelEndpoint} from "../../kernel/rpc";
+import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothreads";
+import type {FoundProgram} from "@ollieos/kernel/index";
+import type {ProcessContext} from "@ollieos/kernel/processes";
+import type {KernelEndpoint} from "@ollieos/kernel/rpc";
 import {WebWorkerIsoThreadManager} from "../web_worker";
 import {WebFrameIsoThreadManager} from "../web_frame";
 

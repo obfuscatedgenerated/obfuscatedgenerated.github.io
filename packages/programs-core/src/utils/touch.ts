@@ -1,4 +1,4 @@
-import type {KernelFuncs, Program} from "../../../../src/types";
+import type {KernelFuncs, Program} from "@ollieos/kernel/types";
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
 

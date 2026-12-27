@@ -1,5 +1,5 @@
 import {parse_args} from "@ollieos/lib/args";
-import type {Program} from "../../../src/types";
+import type {Program} from "@ollieos/kernel/types";
 
 export default {
     name: "finger",

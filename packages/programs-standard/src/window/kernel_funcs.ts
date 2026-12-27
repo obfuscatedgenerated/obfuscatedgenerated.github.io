@@ -1,4 +1,4 @@
-import type {KernelFuncs} from "../../../../src/types";
+import type {KernelFuncs} from "@ollieos/kernel/types";
 
 export type WindowAction = "show" | "hide" | "close" | "center";
 export type WindowActionResult = "done" | "not_found" | "already_visible" | "already_hidden" | "invalid";

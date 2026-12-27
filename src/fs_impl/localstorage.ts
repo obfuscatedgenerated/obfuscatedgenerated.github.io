@@ -1,4 +1,4 @@
-import { AbstractFileSystem, FSEventType, NonRecursiveDirectoryError, PathNotFoundError } from "../kernel/filesystem";
+import { AbstractFileSystem, FSEventType, NonRecursiveDirectoryError, PathNotFoundError } from "@ollieos/kernel/filesystem";
 
 // btoa needs a binary string, and passing every byte as an argument at once overflows the stack on large files
 const BASE64_CHUNK_SIZE = 0x8000;

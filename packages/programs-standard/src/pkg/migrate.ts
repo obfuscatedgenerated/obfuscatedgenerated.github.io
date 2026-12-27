@@ -1,5 +1,5 @@
 import {ANSI} from "@ollieos/lib/ansi";
-import type {ProgramMainData} from "../../../../src/types";
+import type {ProgramMainData} from "@ollieos/kernel/types";
 import {MIGRATION_PATH, type MigrationState} from "@ollieos/lib/pkg_migration";
 import {graph_query} from "./index";
 import {add_subcommand} from "./add";

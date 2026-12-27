@@ -1,5 +1,5 @@
-import {AbstractPlatformAPI, type PlatformCapability} from "../kernel/platform";
-import {CapabilityImplementations, PickFilesArgs, PlatformFile} from "../kernel/platform_capabilities";
+import {AbstractPlatformAPI, type PlatformCapability} from "@ollieos/kernel/platform";
+import {CapabilityImplementations, PickFilesArgs, PlatformFile} from "@ollieos/kernel/platform_capabilities";
 
 
 // neither needs privilege, as the browser asks the user which files to give, and only ever saves to their downloads

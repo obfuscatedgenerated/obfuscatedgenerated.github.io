@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import type { Program } from "../../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 

@@ -1,5 +1,5 @@
-import {AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, SocketReadyState} from "../kernel/network";
-import {notify_mirror_change} from "../kernel/rpc";
+import {AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, SocketReadyState} from "@ollieos/kernel/network";
+import {notify_mirror_change} from "@ollieos/kernel/rpc";
 
 interface BaseMessage {
     type: string;

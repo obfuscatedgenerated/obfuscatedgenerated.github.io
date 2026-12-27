@@ -11,7 +11,7 @@
   "exclude": [],
   "files": [
     "src/raw.d.ts",
-    "src/kernel/index.ts",
+    "packages/kernel/src/index.ts",
     "packages/lib/src/ansi.ts",
     "packages/lib/src/args.ts",
     "packages/lib/src/completion_helpers.ts",

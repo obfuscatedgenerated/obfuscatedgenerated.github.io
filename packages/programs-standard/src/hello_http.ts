@@ -1,4 +1,4 @@
-import type { Program } from "../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 const generate_html = (env_info: {version: string, env: string}, network_manager_name: string) => {
     return `<!DOCTYPE html>

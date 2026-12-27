@@ -3,16 +3,16 @@ import {set_location_url_opener} from "./browser_polyfills";
 // TODO: custom global interface
 (globalThis as any).OLLIEOS_NODE = true;
 
-import type { KernelFuncs, Program, ThreadFuncs } from "ollieos/src/types";
+import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
 import * as builtin_modules from "ollieos/src/programs/@ALL";
 import * as node_modules from "./node_programs/@ALL";
 
-import { Kernel, type VirtualProgram } from "ollieos/src/kernel";
+import { Kernel, type VirtualProgram } from "@ollieos/kernel/index";
 import { ANSI } from "ollieos/src/lib/ansi";
 
 import { RealFS } from "./real_fs";
-import { initial_fs_setup } from "ollieos/src/initial_fs_setup";
+import { initial_fs_setup } from "@ollieos/kernel/initial_fs_setup";
 
 import { NodeTerminal } from "./node_terminal";
 import { NodePlatformAPI } from "./node_platform";

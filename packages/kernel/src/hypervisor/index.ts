@@ -1,14 +1,14 @@
-import type {EndReason, Kernel} from "./index";
-import {AbstractFileSystem, type UserspaceFileSystem} from "./filesystem";
-import type {AbstractIsoThreadManager} from "./isothreads";
-import type {ProcessContext} from "./processes";
-import type {AbstractTerminal} from "./term_ctl";
-import type {AbstractWindowManager} from "./windowing";
-import type {AbstractNetworkManager} from "./network";
-import type {AbstractPlatformAPI} from "./platform";
-import {finalise_userspace_proxy, type sync_members} from "./rpc";
-import {ScopedFileSystem} from "../fs_impl/scoped";
-import {BridgedTerminal} from "../term_impl/bridged";
+import type {EndReason, Kernel} from "../index";
+import {AbstractFileSystem, type UserspaceFileSystem} from "../filesystem";
+import type {AbstractIsoThreadManager} from "../isothreads";
+import type {ProcessContext} from "../processes";
+import type {AbstractTerminal} from "../term_ctl";
+import type {AbstractWindowManager} from "../windowing";
+import type {AbstractNetworkManager} from "../network";
+import type {AbstractPlatformAPI} from "../platform";
+import {finalise_userspace_proxy, type sync_members} from "../rpc";
+import {ScopedFileSystem} from "./scoped_fs";
+import {BridgedTerminal} from "./bridged_term";
 import {base_fs_setup} from "../initial_fs_setup";
 
 /**

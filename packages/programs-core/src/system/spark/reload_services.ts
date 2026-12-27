@@ -1,5 +1,5 @@
 import {ANSI} from "@ollieos/lib/ansi";
-import {ProgramMainData} from "../../../../../src/types"
+import {ProgramMainData} from "@ollieos/kernel/types"
 
 import type {IgnitionIPCReply} from "../ignition";
 

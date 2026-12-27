@@ -1,10 +1,10 @@
-import type {Kernel, UserspaceKernel} from "./kernel";
-import type {AbstractTerminal, UserspaceTerminal} from "./kernel/term_ctl";
-import type {ProcessContext, UserspaceProcessContext} from "./kernel/processes";
+import type {Kernel, UserspaceKernel} from "@ollieos/kernel/index";
+import type {AbstractTerminal, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {ProcessContext, UserspaceProcessContext} from "@ollieos/kernel/processes";
 import type {AbstractShell, ParentShell} from "./abstract_shell";
-import type {sdk} from "./kernel/program_sdk";
-import type {Remote} from "./kernel/rpc";
-import {CapabilityName} from "./kernel/platform_capabilities";
+import type {sdk} from "@ollieos/kernel/program_sdk";
+import type {Remote} from "@ollieos/kernel/rpc";
+import {CapabilityName} from "@ollieos/kernel/platform_capabilities";
 
 type EitherKernel = Kernel | UserspaceKernel;
 

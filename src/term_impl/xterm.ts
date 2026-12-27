@@ -1,12 +1,12 @@
-import {AbstractTerminal, KeyEvent} from "../kernel/term_ctl";
+import {AbstractTerminal, KeyEvent} from "@ollieos/kernel/term_ctl";
 import {FitAddon} from "@xterm/addon-fit";
 import {ImageAddon} from "@xterm/addon-image";
 import {WebLinksAddon} from "@xterm/addon-web-links";
 import {IDisposable, ITerminalAddon, ITerminalOptions, Terminal} from "@xterm/xterm";
 
 import xterm_css from "@xterm/xterm/css/xterm.css?raw";
-import {notify_mirror_change} from "../kernel/rpc";
-import {AbstractFileSystem} from "../kernel/filesystem";
+import {notify_mirror_change} from "@ollieos/kernel/rpc";
+import {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 
 
 // quotes would break the shell's parsing, and control characters would act as keys (e.g. a newline as enter)

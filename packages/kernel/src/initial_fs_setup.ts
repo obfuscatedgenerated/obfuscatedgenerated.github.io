@@ -1,4 +1,4 @@
-import { AbstractFileSystem } from "./kernel/filesystem";
+import { AbstractFileSystem } from "@ollieos/kernel/filesystem";
 import {ANSI} from "@ollieos/lib/ansi";
 
 import {Program} from "./types";

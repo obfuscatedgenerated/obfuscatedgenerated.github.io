@@ -1,6 +1,6 @@
 import {ANSI, ansi_escape_regex} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import type { Program, ArgDescriptions } from "../../../../src/types";
+import type { Program, ArgDescriptions } from "@ollieos/kernel/types";
 
 
 // deferred to prevent double printing of header if program has to re-execute itself

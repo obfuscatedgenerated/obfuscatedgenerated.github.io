@@ -1,5 +1,5 @@
 import {ANSI} from "@ollieos/lib/ansi";
-import type { Program } from "../../../../src/types";
+import type { Program } from "@ollieos/kernel/types";
 
 export default {
     name: "pwd",

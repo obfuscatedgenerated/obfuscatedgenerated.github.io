@@ -1,4 +1,4 @@
-import { AbstractPlatformAPI, type PlatformCapability } from "ollieos/src/kernel/platform";
+import { AbstractPlatformAPI, type PlatformCapability } from "@ollieos/kernel/platform";
 import open from "open";
 
 // how long shutdown waits for an opener to hand off, as we don't know what it is opening or how it behaves

@@ -1,4 +1,4 @@
-import {AbstractTerminal, type KeyEvent} from "../kernel/term_ctl";
+import {AbstractTerminal, type KeyEvent} from "@ollieos/kernel/term_ctl";
 import {KEYS} from "@ollieos/lib/keys";
 
 /**
