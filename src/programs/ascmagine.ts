@@ -1,5 +1,6 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 import { default as img2ascii } from "imgToAscii";
 
@@ -17,12 +18,13 @@ const convert_to_ascii = async (url: string, size: number): Promise<string> => {
 export default {
     name: "ascmagine",
     description: "Views images as ANSI/ASCII art.",
-    usage_suffix: "path [-w width] [-u]",
+    usage_suffix: "[-h] path [-w width] [-u]",
     arg_descriptions: {
         "Arguments:": {
             "path": "The path to the image to view."
         },
         "Options:": {
+            "-h": "Print this help message.",
             "-w": "The width of the image in COLUMNS. Defaults to the width of the terminal.",
             "-u": "Path is an web URL instead of a local filesystem path."
         }
@@ -31,16 +33,24 @@ export default {
     // TODO: completion
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS, FG } = ANSI;
+
+        const {flags, positionals, exit_code} = await parse_args(data, {
+            width: {flag: "-w", takes_value: true},
+            is_web_url: "-u",
+        });
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
         // get fs
         const fs = kernel.get_fs();
 
         // get the path to the image
-        const path = args[0];
+        const path = positionals[0];
 
         if (!path) {
             term.writeln(`${PREFABS.error}No path specified.${STYLE.reset_all}`);
@@ -48,11 +58,10 @@ export default {
         }
 
         // get the width of the image specified or the terminal width
-        const width_arg = args.includes("-w") ? parseInt(args[args.indexOf("-w") + 1]) : undefined;
-        const is_web_url = args.includes("-u");
+        const width_arg = flags.width === undefined ? undefined : parseInt(flags.width);
 
         let url: string;
-        if (!is_web_url) {
+        if (!flags.is_web_url) {
             // process the path
             url = fs.absolute(path);
             if (!(await fs.exists(url))) {

@@ -1,4 +1,5 @@
 import {ANSI} from "../../lib/ansi";
+import {parse_args} from "../../lib/args";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import type { ProgramMainData } from "../../types"
 import {graph_query, is_valid_pkg_name, is_valid_pkg_version, repo_query} from "./index";
@@ -47,21 +48,19 @@ export const info_subcommand = async (data: ProgramMainData) => {
     // remove subcommand name
     args.shift();
 
-    // check for presence of -r flag
-    let always_fetch = false;
-    if (args[0] === "-r") {
-        always_fetch = true;
-        args.shift();
+    const {flags, positionals, exit_code} = await parse_args(data, {always_fetch: "-r"});
+    if (exit_code !== null) {
+        return exit_code;
     }
 
     // check for package name
-    if (args.length === 0) {
+    if (positionals.length === 0) {
         term.writeln(`${PREFABS.error}Missing package name.`);
         term.writeln(`Try 'pkg -h' for more information.${STYLE.reset_all}`);
         return 1;
     }
 
-    const pkg_at_version = args[0];
+    const pkg_at_version = positionals[0];
 
     // if in the format of pkg@version, split it up
     const pkg_split = pkg_at_version.split("@");
@@ -84,7 +83,7 @@ export const info_subcommand = async (data: ProgramMainData) => {
     // note that version doesnt really matter other than as a test whether the version exists and installed locally, as pkg.json is shared across versions
     if (!pkg_version) {
         const installed_pkg = graph_query.get_pkg_version(pkg_name);
-        if (installed_pkg && !always_fetch) {
+        if (installed_pkg && !flags.always_fetch) {
             pkg_version = installed_pkg;
         } else {
             const pkg_json = await repo_query.get_pkg_json(pkg_name);
@@ -103,7 +102,7 @@ export const info_subcommand = async (data: ProgramMainData) => {
 
     const fs = kernel.get_fs();
 
-    if (!always_fetch && requested_version_installed) {
+    if (!flags.always_fetch && requested_version_installed) {
         const pkg_json_path = graph_query.get_file_path_in_pkg_dir(fs, pkg_name, "pkg.json");
 
         if (!fs.exists(pkg_json_path)) {

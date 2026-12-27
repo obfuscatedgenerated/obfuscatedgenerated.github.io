@@ -1,14 +1,16 @@
 import type {Program} from "../types";
 import type {PlatformFile} from "../kernel/platform_capabilities";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import {helper_completion_directories} from "../lib/completion_helpers";
 
 export default {
     name: "upload",
     description: "Copies files from your device into OllieOS.",
-    usage_suffix: "[-f] [directory]",
+    usage_suffix: "[-h] [-f] [directory]",
     arg_descriptions: {
         "Flags:": {
+            "-h": "Print this help message.",
             "-f": "Overwrite files that already exist."
         },
         "Arguments:": {
@@ -20,7 +22,7 @@ export default {
     completion: helper_completion_directories,
     main: async (data) => {
         // extract from data to make code less verbose
-        const {kernel, term, args} = data;
+        const {kernel, term} = data;
 
         // extract from ANSI to make code less verbose
         const {PREFABS, STYLE} = ANSI;
@@ -29,16 +31,18 @@ export default {
             term.writeln(`${PREFABS.error}${message}${STYLE.reset_all}`);
         };
 
-        const overwrite = args.includes("-f");
-        const directories = args.filter((arg) => arg !== "-f");
+        const {flags, positionals, exit_code} = await parse_args(data, {overwrite: "-f"});
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
-        if (directories.length > 1) {
+        if (positionals.length > 1) {
             print_error("Specify only one directory.");
             return 1;
         }
 
         const fs = kernel.get_fs();
-        const directory = directories.length === 1 ? fs.absolute(directories[0]) : fs.get_cwd();
+        const directory = positionals.length === 1 ? fs.absolute(positionals[0]) : fs.get_cwd();
 
         if (!(await fs.dir_exists(directory))) {
             print_error(`No such directory: ${directory}`);
@@ -67,20 +71,20 @@ export default {
             return 1;
         }
 
-        let exit_code = 0;
+        let had_problem = false;
 
         for (const file of files) {
             const destination = fs.join(directory, file.name);
 
             if (await fs.dir_exists(destination)) {
                 print_error(`Skipped, as there is a directory with that name: ${destination}`);
-                exit_code = 1;
+                had_problem = true;
                 continue;
             }
 
-            if (!overwrite && await fs.exists(destination)) {
+            if (!flags.overwrite && await fs.exists(destination)) {
                 print_error(`Skipped, as it already exists (use -f to overwrite): ${destination}`);
-                exit_code = 1;
+                had_problem = true;
                 continue;
             }
 
@@ -89,10 +93,10 @@ export default {
                 term.writeln(`Uploaded ${PREFABS.file_path}${destination}${STYLE.reset_all}`);
             } catch (e) {
                 print_error(`Failed to write ${destination}: ${(e as Error).message}`);
-                exit_code = 1;
+                had_problem = true;
             }
         }
 
-        return exit_code;
+        return had_problem ? 1 : 0;
     }
 } satisfies Program;

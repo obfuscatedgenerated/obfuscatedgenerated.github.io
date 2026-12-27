@@ -13,6 +13,7 @@
     "src/raw.d.ts",
     "src/kernel/index.ts",
     "src/lib/ansi.ts",
+    "src/lib/args.ts",
     "src/lib/completion_helpers.ts",
     "src/lib/keys.ts",
     "src/lib/web_storage.ts"

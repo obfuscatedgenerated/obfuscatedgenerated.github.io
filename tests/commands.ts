@@ -14,6 +14,7 @@ export const COMMANDS: { [name: string]: Step[] } = {
         ["ls one", ["two"]],
         ["mkdir a/b", ["No such directory: /home/work/a"]],
         ["cd nowhere", ["No such directory: nowhere"]],
+        ["cd -x", ["Unknown flag: -x"]],
     ],
     "moving files": [
         ["touch a.txt", []],
@@ -24,7 +25,9 @@ export const COMMANDS: { [name: string]: Step[] } = {
         ["ls one", ["b.txt two"]],
         ["touch b.txt", []],
         ["mv -n b.txt one", ["File or directory already exists: /home/work/one/b.txt"]],
+        ["mv b.txt one -n", ["File or directory already exists: /home/work/one/b.txt"]],
         ["mv b.txt", ["Specify the source and destination."]],
+        ["mv --force b.txt one", ["Unknown flag: --force"]],
     ],
     "moving directories": [
         ["mv one three", []],
@@ -42,9 +45,10 @@ export const COMMANDS: { [name: string]: Step[] } = {
     "deleting": [
         ["rm three", ["Directory is not empty. Refusing to delete without -rf flag."]],
         ["rm cat", []],
-        ["rm -rf three", []],
+        ["rm three -fr", []],
         ["ls", ["b.txt"]],
         ["cat three/b.txt", ["File not found: /home/work/three/b.txt"]],
+        ["cat -- -x", ["File not found: /home/work/-x"]],
     ],
     "the shell": [
         ["echo 'two  spaces'", ["two  spaces"]],

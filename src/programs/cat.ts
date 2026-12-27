@@ -1,28 +1,37 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 export default {
     name: "cat",
     description: "Reads files and prints their contents to the terminal.",
-    usage_suffix: "[filepaths...]",
+    usage_suffix: "[-h] [filepaths...]",
     arg_descriptions: {
         "Arguments:": {
             "filepaths": "The paths of the files to read."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
         }
     },
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE } = ANSI;
+
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
         // get filesystem
         const fs = kernel.get_fs();
 
         // get each file's content and print it to the terminal
-        for (const filepath of args) {
+        for (const filepath of positionals) {
             const abs_path = fs.absolute(filepath);
 
             // check if the file exists and is a file

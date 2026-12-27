@@ -1,5 +1,6 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import {
     ARCHIVE_FORMATS,
     type ArchiveEntry,
@@ -8,15 +9,25 @@ import {
     format_size,
     glob_to_regex,
     matches_any,
-    parse_args,
     parse_format_name,
     read_archive,
     safe_path_parts,
     savings_percent,
 } from "../lib/archive";
 
-const BOOLEAN_FLAGS = "hltpojq";
-const VALUE_FLAGS = "dfx";
+const FLAGS = {
+    list: "-l",
+    test: "-t",
+    print: "-p",
+    overwrite: "-o",
+    junk_paths: "-j",
+    quiet: "-q",
+    destination: {flag: "-d", takes_value: true},
+    format: {flag: "-f", takes_value: true},
+    excludes: {flag: "-x", takes_value: true, repeat: true},
+} as const;
+
+const FLAG_NAMES = ["-h", "-l", "-t", "-p", "-o", "-j", "-q", "-d", "-f", "-x"];
 
 const text_decoder = new TextDecoder();
 
@@ -59,7 +70,7 @@ export default {
         }
 
         if (data.current_partial.startsWith("-")) {
-            return [...BOOLEAN_FLAGS, ...VALUE_FLAGS].map((flag) => `-${flag}`).filter((flag) => flag.startsWith(data.current_partial));
+            return FLAG_NAMES.filter((flag) => flag.startsWith(data.current_partial));
         }
 
         // file paths otherwise
@@ -67,47 +78,33 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE, FG } = ANSI;
 
         const fs = kernel.get_fs();
 
-        let parsed;
-        try {
-            parsed = parse_args(args, BOOLEAN_FLAGS, VALUE_FLAGS);
-        } catch (e) {
-            term.writeln(`${PREFABS.error}${(e as Error).message}${STYLE.reset_all}`);
-            return 1;
-        }
-
-        const { flags, values, positional } = parsed;
-
-        if (flags.has("h")) {
-            const spawn_result = await kernel.spawn("help", ["unzip"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
+        const {flags, positionals, exit_code} = await parse_args(data, FLAGS);
+        if (exit_code !== null) {
             return exit_code;
         }
 
-        const modes = ["l", "t", "p"].filter((mode) => flags.has(mode));
+        const modes = [flags.list, flags.test, flags.print].filter((is_used) => is_used);
         if (modes.length > 1) {
             term.writeln(`${PREFABS.error}Choose only one of -l, -t and -p.${STYLE.reset_all}`);
             return 1;
         }
 
-        if (positional.length === 0) {
+        if (positionals.length === 0) {
             term.writeln(`${PREFABS.error}An archive path is required. Run unzip -h for usage.${STYLE.reset_all}`);
             return 1;
         }
 
-        const [archive_arg, ...member_args] = positional;
+        const [archive_arg, ...member_args] = positionals;
         const includes = member_args.map(glob_to_regex);
-        const excludes = (values.get("x") ?? []).map(glob_to_regex);
-        const overwrite = flags.has("o");
-        const junk_paths = flags.has("j");
-        const quiet = flags.has("q");
+        const excludes = flags.excludes.map(glob_to_regex);
+        const {overwrite, junk_paths, quiet} = flags;
 
         const archive_path = fs.absolute(archive_arg);
 
@@ -126,11 +123,10 @@ export default {
             const content = await fs.read_file(archive_path, true) as Uint8Array;
 
             let format: ArchiveFormat | null;
-            const format_arg = values.get("f")?.at(-1);
-            if (format_arg !== undefined) {
-                format = parse_format_name(format_arg);
+            if (flags.format !== undefined) {
+                format = parse_format_name(flags.format);
                 if (format === null) {
-                    term.writeln(`${PREFABS.error}Unknown format: ${format_arg}. Choose from ${ARCHIVE_FORMATS.join(", ")}.${STYLE.reset_all}`);
+                    term.writeln(`${PREFABS.error}Unknown format: ${flags.format}. Choose from ${ARCHIVE_FORMATS.join(", ")}.${STYLE.reset_all}`);
                     return 1;
                 }
             } else {
@@ -160,7 +156,7 @@ export default {
             return 1;
         }
 
-        if (flags.has("l")) {
+        if (flags.list) {
             term.writeln(`${FG.blue}${"Size".padStart(10)}  ${"Packed".padStart(10)}  ${"Saved".padStart(5)}  ${"Method".padEnd(8)}  ${"Modified".padEnd(16)}  Name${STYLE.reset_all}`);
 
             let total_size = 0;
@@ -177,7 +173,7 @@ export default {
             return 0;
         }
 
-        if (flags.has("t")) {
+        if (flags.test) {
             let failures = 0;
             for (const entry of selected) {
                 if (entry.is_dir) {
@@ -206,7 +202,7 @@ export default {
             return 0;
         }
 
-        if (flags.has("p")) {
+        if (flags.print) {
             for (const entry of selected) {
                 if (entry.is_dir) {
                     continue;
@@ -222,7 +218,7 @@ export default {
             return 0;
         }
 
-        const destination = values.has("d") ? fs.absolute(values.get("d")!.at(-1)!) : fs.get_cwd();
+        const destination = flags.destination === undefined ? fs.get_cwd() : fs.absolute(flags.destination);
 
         try {
             if (!(await fs.dir_exists(destination))) {

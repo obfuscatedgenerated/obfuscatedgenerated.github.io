@@ -1,4 +1,5 @@
 import {ANSI} from "../../lib/ansi";
+import {show_help} from "../../lib/args";
 import type {Program} from "../../types";
 
 import {service_subcommand} from "./service";
@@ -38,7 +39,7 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const {args, term, kernel, shell} = data;
+        const {args, term} = data;
 
         if (args.length === 0) {
             term.writeln(`${PREFABS.error}Missing subcommand.`)
@@ -47,10 +48,7 @@ export default {
         }
 
         if (args.includes("-h")) {
-            const spawn_result = await kernel.spawn("help", ["spark"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
-            return exit_code;
+            return await show_help(data);
         }
 
         switch (args[0]) {

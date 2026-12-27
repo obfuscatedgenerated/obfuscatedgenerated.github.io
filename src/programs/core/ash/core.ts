@@ -4,6 +4,7 @@ import {UserspaceProcessContext} from "../../../kernel/processes";
 
 import {type UserspaceTerminal} from "../../../kernel/term_ctl";
 import {ANSI} from "../../../lib/ansi";
+import {show_help, split_args} from "../../../lib/args";
 
 import {AshMemory} from "./memory";
 import {parse_line} from "./parser";
@@ -39,23 +40,34 @@ export class AshShell extends AbstractShell {
     }
 
     async #builtin_cd(args: string[]): Promise<number> {
+        const {flags, positionals, error} = split_args(args, {help: ["-h", "--help"]});
+
+        if (flags.help) {
+            return await show_help({kernel: this.#kernel, process: this.#process}, "cd");
+        }
+
+        if (error !== null) {
+            this.#term.writeln(`${PREFABS.error}${error}${STYLE.reset_all}`);
+            return 1;
+        }
+
         // get filesystem
         const fs = this.#kernel.get_fs();
 
         // if no arguments, go to home directory
-        if (args.length === 0) {
+        if (positionals.length === 0) {
             this.#process.cwd = fs.get_home();
             return 0;
         }
 
         // if more than one argument, print error
-        if (args.length > 1) {
+        if (positionals.length > 1) {
             this.#term.writeln(`${PREFABS.error}Too many arguments${STYLE.reset_all}`);
             return 1;
         }
 
         // check if path is a directory and exists
-        const path = args[0];
+        const path = positionals[0];
         const absolute_path = fs.absolute(path);
 
         if (!(await fs.dir_exists(absolute_path))) {

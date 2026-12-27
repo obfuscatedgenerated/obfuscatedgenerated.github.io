@@ -1,4 +1,5 @@
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program } from "../types";
 
 import {helper_completion_options} from "../lib/completion_helpers";
@@ -6,9 +7,10 @@ import {helper_completion_options} from "../lib/completion_helpers";
 export default {
     name: "ps",
     description: "Display currently running processes.",
-    usage_suffix: "[-p PID]",
+    usage_suffix: "[-h] [-p PID]",
     arg_descriptions: {
-        "Arguments:": {
+        "Flags:": {
+            "-h": "Print this help message.",
             "-p PID": "Display information about the process with the given PID. If omitted, displays all running processes."
         }
     },
@@ -32,11 +34,16 @@ export default {
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS } = ANSI;
 
+        const {flags, exit_code} = await parse_args(data, {pid: {flag: "-p", takes_value: true}});
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
         // get process manager
         const pm = kernel.get_process_manager();
 
-        if (data.args[0] === "-p") {
-            const pid = parseInt(data.args[1]);
+        if (flags.pid !== undefined) {
+            const pid = parseInt(flags.pid);
             if (isNaN(pid)) {
                 term.writeln(`${PREFABS.error}Invalid PID provided.${STYLE.reset_all}`);
                 return 1;

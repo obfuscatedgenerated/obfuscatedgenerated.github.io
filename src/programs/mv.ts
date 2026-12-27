@@ -1,5 +1,6 @@
 import type { KernelFuncs, Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 // the userspace filesystem refuses kernel protected paths, so this uses the kernel's own, after the user has allowed it
 export const kernel_funcs = {
@@ -24,18 +25,19 @@ export const kernel_funcs = {
 export default {
     name: "mv",
     description: "Moves files and directories.",
-    usage_suffix: "[-n] source destination",
+    usage_suffix: "[-h] [-n] source destination",
     arg_descriptions: {
         "Arguments:": {
             "source": "The file or directory to move.",
             "destination": "The new location for the file or directory.",
+            "-h": "Print this help message.",
             "-n": "Do not overwrite an existing file."
         }
     },
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE } = ANSI;
@@ -43,25 +45,19 @@ export default {
         // get fs
         const fs = kernel.get_fs();
 
-        // check for -n
-        let no_overwrite = false;
-        //if (args.includes("-n")) {
-            // TODO: why do programs care about flag order? should they? TODO argparse in lib
-            //// remove -n from args
-            //args.splice(args.indexOf("-n"), 1);
-        if (args[0] === "-n") {
-            no_overwrite = true;
-            args.shift();
+        const {flags, positionals, exit_code} = await parse_args(data, {no_overwrite: "-n"});
+        if (exit_code !== null) {
+            return exit_code;
         }
 
-        if (args.length !== 2) {
+        if (positionals.length !== 2) {
             term.writeln(`${PREFABS.error}Specify the source and destination.${STYLE.reset_all}`);
             return 1;
         }
 
         // get source and destination
-        const source = fs.absolute(args[0]);
-        const raw_destination = args[1];
+        const source = fs.absolute(positionals[0]);
+        const raw_destination = positionals[1];
         const ended_with_slash = raw_destination.endsWith("/");
         let destination = fs.absolute(raw_destination);
 
@@ -87,7 +83,7 @@ export default {
             return 1;
         }
 
-        if (no_overwrite && await fs.exists(destination)) {
+        if (flags.no_overwrite && await fs.exists(destination)) {
             term.writeln(`${PREFABS.error}File or directory already exists: ${destination}${STYLE.reset_all}`);
             return 1;
         }

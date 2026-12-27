@@ -2,6 +2,12 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.10.0: Argument parsing
+
+Programs now parse arguments properly, so ordering doesn't matter, and flags can be combined. For example, `program -abc` is equivalent to `program -a -b -c`.
+
+3rd party programs can use `ollieos/lib/args` to parse arguments in the same way.
+
 ## 3.9.0: Better prompt
 
 Command history is now saved between sessions. Start a command with a space to keep it out of history.

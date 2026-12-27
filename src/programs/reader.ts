@@ -1,4 +1,5 @@
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program } from "../types";
 
 import {helper_completion_options} from "../lib/completion_helpers";
@@ -49,45 +50,34 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE } = ANSI;
+
+        const {flags, exit_code} = await parse_args(data, {query: "-q", set: {flag: "-s", takes_value: true}});
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
         if (!await term.supports_custom_flag("reader_support")) {
             term.writeln(`${PREFABS.error}Your terminal does not support configuring screen reader mode. Either it supports it by default, or it does not support it at all.${STYLE.reset_all}`);
             return 1;
         }
 
-        switch (args[0]) {
-            case "-h": {
-                const spawn_result = await kernel.spawn("help", ["reader"], shell);
-                const exit_code = await spawn_result.completion;
-                spawn_result.process.kill(exit_code);
-                return exit_code;
-            }
-            case "-q":
-                // query screen reader mode
-                term.writeln(`Screen reader mode is currently ${await term.get_custom_flag("reader_support") ? "on" : "off"}.`);
-                return 0;
-            case "-s":
-                // set screen reader mode
-                switch (args[1]) {
-                    case "on":
-                        term.set_custom_flag("reader_support", true);
-                        break;
-                    case "off":
-                        term.set_custom_flag("reader_support", false);
-                        break;
-                    default:
-                        term.writeln("Invalid argument. Expected \"on\" or \"off\".");
-                        return 1;
-                }
-                break;
-            default:
-                // toggle screen reader mode
-                term.set_custom_flag("reader_support", !await term.get_custom_flag("reader_support"));
+        if (flags.query) {
+            term.writeln(`Screen reader mode is currently ${await term.get_custom_flag("reader_support") ? "on" : "off"}.`);
+            return 0;
         }
+
+        if (flags.set !== undefined && flags.set !== "on" && flags.set !== "off") {
+            term.writeln("Invalid argument. Expected \"on\" or \"off\".");
+            return 1;
+        }
+
+        // toggle it unless told what to set it to
+        const enable = flags.set === undefined ? !await term.get_custom_flag("reader_support") : flags.set === "on";
+        term.set_custom_flag("reader_support", enable);
 
         const state = await term.get_custom_flag("reader_support") ? "on" : "off";
         play_reader_sound(state);

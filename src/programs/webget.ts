@@ -1,10 +1,11 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 export default {
     name: "webget",
     description: "Downloads a file from the World Wide Web.",
-    usage_suffix: "url filepath [-o] [-X method] [-H header] [-B body]",
+    usage_suffix: "[-h] url filepath [-o] [-X method] [-H header] [-B body]",
     arg_descriptions: {
         "Arguments:": {
             "url": "The URL to download from.",
@@ -28,7 +29,7 @@ export default {
         // TODO: replace filename with using piping and send content to stdout
 
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE, FG } = ANSI;
@@ -36,21 +37,23 @@ export default {
         // get filesystem
         const fs = kernel.get_fs();
 
-        if (args[0] === "-h") {
-            const spawn_result = await kernel.spawn("help", ["webget"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
+        const {flags, positionals, exit_code} = await parse_args(data, {
+            overwrite: "-o",
+            method: {flag: "-X", takes_value: true},
+            headers: {flag: "-H", takes_value: true, repeat: true},
+            body: {flag: "-B", takes_value: true},
+        });
+        if (exit_code !== null) {
             return exit_code;
         }
 
+        const [url, file_path] = positionals;
+
         // check if the user provided a URL
-        if (args.length === 0) {
+        if (url === undefined) {
             term.writeln(`${PREFABS.error}A URL is required.${STYLE.reset_all}`);
             return 1;
         }
-
-        // parse url
-        const url = args.shift()!;
 
         // validate url
         try {
@@ -64,77 +67,25 @@ export default {
             return 1;
         }
 
-        let file_path = "";
-        let overwrite = false;
-        let method = "GET";
-        const headers: Map<string, string> = new Map();
-        let body: string | null = null;
+        const headers: Record<string, string> = {};
+        for (const header of flags.headers) {
+            const split = header.split(": ");
 
-        for (let arg_idx = 0; arg_idx < args.length; arg_idx++) {
-            const arg = args[arg_idx];
-
-            switch (arg) {
-                case "-X": {
-                    // consume next argument
-                    const next_arg = args[arg_idx + 1];
-
-                    if (next_arg === undefined) {
-                        term.writeln(`${PREFABS.error}Expected a method after -X.${STYLE.reset_all}`);
-                        return 1;
-                    }
-
-                    method = next_arg;
-                    args.splice(arg_idx + 1, 1);
-                }
-                    break;
-                case "-H": {
-                    // consume next argument
-                    const header = args[arg_idx + 1];
-
-                    if (header === undefined) {
-                        term.writeln(`${PREFABS.error}Expected a header after -H.${STYLE.reset_all}`);
-                        return 1;
-                    }
-
-                    const split = header.split(": ");
-
-                    if (split.length !== 2 || split[0].includes(" ")) {
-                        term.writeln(`${PREFABS.error}Invalid header. Expected a header in the format "Header-Name: Header-Value".${STYLE.reset_all}`);
-                        return 1;
-                    }
-
-                    headers.set(split[0], split[1]);
-                    args.splice(arg_idx + 1, 1);
-                }
-                    break;
-                case "-B": {
-                    // consume next argument
-                    const next_arg = args[arg_idx + 1];
-
-                    if (next_arg === undefined) {
-                        term.writeln(`${PREFABS.error}Expected a body after -B.${STYLE.reset_all}`);
-                        return 1;
-                    }
-
-                    body = next_arg;
-                    args.splice(arg_idx + 1, 1);
-                }
-                    break;
-                case "-o":
-                    overwrite = true;
-                    break;
-                default:
-                    if (file_path === "") {
-                        file_path = arg;
-                    } else {
-                        term.writeln(`${PREFABS.error}Unexpected string argument.${STYLE.reset_all}`);
-                        return 1;
-                    }
+            if (split.length !== 2 || split[0].includes(" ")) {
+                term.writeln(`${PREFABS.error}Invalid header. Expected a header in the format "Header-Name: Header-Value".${STYLE.reset_all}`);
+                return 1;
             }
+
+            headers[split[0]] = split[1];
+        }
+
+        if (positionals.length > 2) {
+            term.writeln(`${PREFABS.error}Unexpected string argument.${STYLE.reset_all}`);
+            return 1;
         }
 
         // check if the user provided a filename and i it is not a directory
-        if (file_path === "") {
+        if (file_path === undefined) {
             term.writeln(`${PREFABS.error}A file path is required.${STYLE.reset_all}`);
             return 1;
         }
@@ -148,13 +99,13 @@ export default {
         const abs_path = fs.absolute(file_path);
         const exists = await fs.exists(abs_path);
 
-        if (exists && !overwrite) {
+        if (exists && !flags.overwrite) {
             term.writeln(`${PREFABS.error}File already exists.${STYLE.reset_all}`);
             return 1;
         }
 
         // if overwriting, run initial check of readonly status
-        if (overwrite) {
+        if (flags.overwrite) {
             if (exists && await fs.is_readonly(abs_path)) {
                 term.writeln(`${PREFABS.error}File is readonly.${STYLE.reset_all}`);
                 return 1;
@@ -173,13 +124,7 @@ export default {
         term.writeln(`${FG.green}Downloading file...${STYLE.reset_all}`);
 
         try {
-            // convert headers to object
-            const headers_obj: Record<string, string> = {};
-            headers.forEach((value, key) => {
-                headers_obj[key] = value;
-            });
-
-            response = await fetch(url, { method, headers: headers_obj, body });
+            response = await fetch(url, { method: flags.method ?? "GET", headers, body: flags.body });
         } catch (e) {
             term.writeln(`${PREFABS.error}Failed to fetch file.${STYLE.reset_all}`);
             term.writeln(`${PREFABS.error}${"message" in e ? e.message : e}${STYLE.reset_all}`);
@@ -189,7 +134,7 @@ export default {
             await fs.set_readonly(abs_path, false);
 
             //  if this wasn't an overwrite, delete the file that was created
-            if (!overwrite) {
+            if (!flags.overwrite) {
                 await fs.delete_file(abs_path);
             }
 
@@ -210,7 +155,7 @@ export default {
             await fs.set_readonly(abs_path, false);
 
             //  if this wasn't an overwrite, delete the file that was created
-            if (!overwrite) {
+            if (!flags.overwrite) {
                 await fs.delete_file(abs_path);
             }
 

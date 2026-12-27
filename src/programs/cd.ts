@@ -6,9 +6,14 @@ import {helper_completion_directories} from "../lib/completion_helpers";
 export default {
     name: "cd",
     description: "Change directory.",
-    usage_suffix: "[path]",
+    usage_suffix: "[-h] [path]",
     arg_descriptions: {
-        path: "Path to directory to change to. If no path is given, change to home directory."
+        "Arguments:": {
+            "path": "Path to directory to change to. If no path is given, change to home directory."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
+        }
     },
     compat: "3.0.0",
     completion: async (data) => data.arg_index === 0 ? helper_completion_directories(data) : [],

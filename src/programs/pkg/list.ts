@@ -1,4 +1,5 @@
 import {ANSI} from "../../lib/ansi";
+import {parse_args} from "../../lib/args";
 import { ProgramMainData } from "../../types"
 import {graph_query} from "./index";
 
@@ -11,16 +12,14 @@ export const list_subcommand = async (data: ProgramMainData) => {
     // remove subcommand name
     args.shift();
 
-    // check for presence of -t flag
-    let only_top_level = false;
-    if (args[0] === "-t") {
-        only_top_level = true;
-        args.shift();
+    const {flags, exit_code} = await parse_args(data, {only_top_level: "-t"});
+    if (exit_code !== null) {
+        return exit_code;
     }
 
     term.write("\n");
 
-    const pkg_names = graph_query.list_pkgs(only_top_level);
+    const pkg_names = graph_query.list_pkgs(flags.only_top_level);
 
     // print each package, marking top level packages in green, dependencies in white, and unused dependencies in gray
     for (const pkg_name of pkg_names) {

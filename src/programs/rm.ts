@@ -1,5 +1,6 @@
 import type { KernelFuncs, Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 // errors lose their class crossing from the kernel, so they are recognised by name or message
 const is_error_like = (error: unknown, name: string, message_prefix: string) =>
@@ -35,20 +36,21 @@ export const kernel_funcs = {
 export default {
     name: "rm",
     description: "Deletes a file or directory.",
-    usage_suffix: "[-rf | -f] path",
+    usage_suffix: "[-h] [-r] [-f] path",
     arg_descriptions: {
         "Arguments:": {
             "path": "The path to the file or directory to delete."
         },
         "Flags:": {
-            "-rf": "Recursively and forcibly delete directories (ignoring if directory has content, treated as -f if a file is passed).",
-            "-f": "Forcibly delete files (ignoring readonly state, NOT treated as -rf if a directory is passed)."
+            "-h": "Print this help message.",
+            "-r": "Delete directories that have content.",
+            "-f": "Delete readonly files. Use -rf for directories that contain them."
         }
     },
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE } = ANSI;
@@ -56,27 +58,18 @@ export default {
         // get fs
         const fs = kernel.get_fs();
 
-        // determine if -rf OR -f was passed
-        let rimraf = false;
-        let force = false;
-
-        if (args[0] === "-rf") {
-            rimraf = true;
-            force = true;
-            args.shift();
-        } else if (args[0] === "-f") {
-            force = true;
-            args.shift();
+        const {flags, positionals, exit_code} = await parse_args(data, {recursive: "-r", force: "-f"});
+        if (exit_code !== null) {
+            return exit_code;
         }
 
-        // check if there is only one argument after parsing flag
-        if (args.length !== 1) {
+        if (positionals.length !== 1) {
             term.writeln(`${PREFABS.error}Invalid arguments.${STYLE.reset_all}`);
             return 1;
         }
 
         // get path
-        const path = args[0];
+        const path = positionals[0];
         const abs_path = fs.absolute(path);
 
         // check if path exists
@@ -91,12 +84,12 @@ export default {
         try {
             // protected paths are deleted through the kernel, asking the user first
             if (await fs.is_protected(abs_path)) {
-                await kernel.request_kernel_func("delete_protected", `Delete the protected path ${abs_path}`, {path: abs_path, recursive: rimraf, force});
+                await kernel.request_kernel_func("delete_protected", `Delete the protected path ${abs_path}`, {path: abs_path, recursive: flags.recursive, force: flags.force});
                 return 0;
             }
 
             if (is_dir) {
-                await fs.delete_dir(abs_path, rimraf);
+                await fs.delete_dir(abs_path, flags.recursive);
                 return 0;
             }
         } catch (e) {
@@ -124,7 +117,7 @@ export default {
         }
 
         // a file: if not forcing, check if it's readonly
-        if (!force && await fs.is_readonly(abs_path)) {
+        if (!flags.force && await fs.is_readonly(abs_path)) {
             term.writeln(`${PREFABS.error}File is readonly. Refusing to delete without -f flag.${STYLE.reset_all}`);
             return 1;
         }

@@ -1,5 +1,6 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import {
     ARCHIVE_FORMATS,
     ArchiveError,
@@ -10,14 +11,23 @@ import {
     format_size,
     glob_to_regex,
     matches_any,
-    parse_args,
     parse_format_name,
     savings_percent,
     write_archive,
 } from "../lib/archive";
 
-const BOOLEAN_FLAGS = "hrj0nq";
-const VALUE_FLAGS = "fox";
+const FLAGS = {
+    recursive: "-r",
+    junk_paths: "-j",
+    store_only: "-0",
+    no_overwrite: "-n",
+    quiet: "-q",
+    format: {flag: "-f", takes_value: true},
+    output: {flag: "-o", takes_value: true},
+    excludes: {flag: "-x", takes_value: true, repeat: true},
+} as const;
+
+const FLAG_NAMES = ["-h", "-r", "-j", "-0", "-n", "-q", "-f", "-o", "-x"];
 
 export default {
     name: "zip",
@@ -48,7 +58,7 @@ export default {
         }
 
         if (data.current_partial.startsWith("-")) {
-            return [...BOOLEAN_FLAGS, ...VALUE_FLAGS].map((flag) => `-${flag}`).filter((flag) => flag.startsWith(data.current_partial));
+            return FLAG_NAMES.filter((flag) => flag.startsWith(data.current_partial));
         }
 
         // file paths otherwise
@@ -56,55 +66,37 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE, FG } = ANSI;
 
         const fs = kernel.get_fs();
 
-        let parsed;
-        try {
-            parsed = parse_args(args, BOOLEAN_FLAGS, VALUE_FLAGS);
-        } catch (e) {
-            term.writeln(`${PREFABS.error}${(e as Error).message}${STYLE.reset_all}`);
-            return 1;
-        }
-
-        const { flags, values, positional } = parsed;
-
-        if (flags.has("h")) {
-            const spawn_result = await kernel.spawn("help", ["zip"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
+        const {flags, positionals, exit_code} = await parse_args(data, FLAGS);
+        if (exit_code !== null) {
             return exit_code;
         }
 
-        if (positional.length === 0) {
+        if (positionals.length === 0) {
             term.writeln(`${PREFABS.error}At least one path to add is required. Run zip -h for usage.${STYLE.reset_all}`);
             return 1;
         }
 
-        const recursive = flags.has("r");
-        const junk_paths = flags.has("j");
-        const store_only = flags.has("0");
-        const no_overwrite = flags.has("n");
-        const quiet = flags.has("q");
-        const excludes = (values.get("x") ?? []).map(glob_to_regex);
-        const output_arg = values.get("o")?.at(-1);
-        const format_arg = values.get("f")?.at(-1);
+        const {recursive, junk_paths, store_only, no_overwrite, quiet} = flags;
+        const excludes = flags.excludes.map(glob_to_regex);
 
         // work out the format: explicit, then from the output's extension, then zip
         let format: ArchiveFormat = "zip";
-        if (format_arg !== undefined) {
-            const named = parse_format_name(format_arg);
+        if (flags.format !== undefined) {
+            const named = parse_format_name(flags.format);
             if (named === null) {
-                term.writeln(`${PREFABS.error}Unknown format: ${format_arg}. Choose from ${ARCHIVE_FORMATS.join(", ")}.${STYLE.reset_all}`);
+                term.writeln(`${PREFABS.error}Unknown format: ${flags.format}. Choose from ${ARCHIVE_FORMATS.join(", ")}.${STYLE.reset_all}`);
                 return 1;
             }
             format = named;
-        } else if (output_arg !== undefined) {
-            format = format_from_name(output_arg) ?? "zip";
+        } else if (flags.output !== undefined) {
+            format = format_from_name(flags.output) ?? "zip";
         }
 
         if (store_only && format !== "zip") {
@@ -114,10 +106,10 @@ export default {
 
         // name the output after the first path when not given
         let output_path: string;
-        if (output_arg !== undefined) {
-            output_path = fs.absolute(output_arg);
+        if (flags.output !== undefined) {
+            output_path = fs.absolute(flags.output);
         } else {
-            const first_name = fs.absolute(positional[0]).replace(/\/+$/, "").split("/").pop() || "archive";
+            const first_name = fs.absolute(positionals[0]).replace(/\/+$/, "").split("/").pop() || "archive";
             output_path = fs.join(fs.get_cwd(), first_name + FORMAT_EXTENSIONS[format]);
         }
 
@@ -198,7 +190,7 @@ export default {
             }
         };
 
-        for (const arg of positional) {
+        for (const arg of positionals) {
             const absolute_path = fs.absolute(arg);
 
             if (!(await fs.exists(absolute_path))) {

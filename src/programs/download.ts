@@ -1,20 +1,24 @@
 import type {Program} from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 export default {
     name: "download",
     description: "Saves a file from OllieOS to your device.",
-    usage_suffix: "path",
+    usage_suffix: "[-h] path",
     arg_descriptions: {
         "Arguments:": {
             "path": "The file to save."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
         }
     },
     compat: "3.0.0",
     requires_capabilities: ["save_file"],
     main: async (data) => {
         // extract from data to make code less verbose
-        const {kernel, term, args} = data;
+        const {kernel, term} = data;
 
         // extract from ANSI to make code less verbose
         const {PREFABS, STYLE} = ANSI;
@@ -23,13 +27,18 @@ export default {
             term.writeln(`${PREFABS.error}${message}${STYLE.reset_all}`);
         };
 
-        if (args.length !== 1) {
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
+        if (positionals.length !== 1) {
             print_error("Specify one file.");
             return 1;
         }
 
         const fs = kernel.get_fs();
-        const path = fs.absolute(args[0]);
+        const path = fs.absolute(positionals[0]);
 
         if (await fs.dir_exists(path)) {
             print_error(`Is a directory: ${path}`);

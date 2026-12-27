@@ -1,6 +1,7 @@
 import type { KernelFuncs, Program } from "../types";
 import {type UserspaceTerminal} from "../kernel/term_ctl";
 import {ANSI, is_printable} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import {KEYS, normalise_key} from "../lib/keys";
 import type {Remote} from "../kernel/rpc";
 
@@ -407,26 +408,37 @@ export const kernel_funcs = {
 export default {
     name: "edit",
     description: "Edits the specified file.",
-    usage_suffix: "path",
-    arg_descriptions: {},
+    usage_suffix: "[-h] path",
+    arg_descriptions: {
+        "Arguments:": {
+            "path": "The file to edit. It is created when you save if it doesn't exist."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
+        }
+    },
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS, FG } = ANSI;
 
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
         // get filesystem
         const fs = kernel.get_fs();
 
-        // parse argument
-        if (args.length !== 1) {
+        if (positionals.length !== 1) {
             term.writeln(`${PREFABS.error}A single argument, the path, is required.${STYLE.reset_all}`);
             return 1;
         }
 
-        const path = fs.absolute(args[0]);
+        const path = fs.absolute(positionals[0]);
 
         if (await fs.dir_exists(path)) {
             term.writeln(`${PREFABS.error}Cannot edit a directory: ${path}${STYLE.reset_all}`);

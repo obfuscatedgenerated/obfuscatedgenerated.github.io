@@ -1,5 +1,6 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 import {helper_completion_options} from "../lib/completion_helpers";
 
@@ -13,13 +14,16 @@ const format_date = (iso: string | null): string => iso === null ? "never" : new
 export default {
     name: "vm",
     description: "Runs virtual machines in this terminal, each with its own disk, running the same programs as this system.",
-    usage_suffix: "[subcommand] [name]",
+    usage_suffix: "[-h] [subcommand] [name]",
     arg_descriptions: {
         "Subcommands:": {
             "run": `Boots the machine on a disk, creating the disk if it doesn't exist: ${PREFABS.program_name}vm${STYLE.reset_all + STYLE.italic} run <name>${STYLE.reset_all}`,
             "list": `Lists the disks: ${PREFABS.program_name}vm${STYLE.reset_all + STYLE.italic} list${STYLE.reset_all}`,
             "rm": `Deletes a disk and everything on it: ${PREFABS.program_name}vm${STYLE.reset_all + STYLE.italic} rm <name>${STYLE.reset_all}`,
         },
+        "Flags:": {
+            "-h": "Print this help message."
+        }
     },
     compat: "3.0.0",
     completion: async (data) => {
@@ -30,16 +34,21 @@ export default {
         return [];
     },
     main: async (data) => {
-        const { kernel, term, args } = data;
+        const { kernel, term } = data;
 
-        const [subcommand, name] = args;
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
+        const [subcommand, name] = positionals;
 
         if (!SUBCOMMANDS.includes(subcommand)) {
             term.writeln(`${PREFABS.error}Expected a subcommand: ${SUBCOMMANDS.join(", ")}. See 'help vm'.${STYLE.reset_all}`);
             return 1;
         }
 
-        if (subcommand !== "list" && (name === undefined || args.length !== 2)) {
+        if (subcommand !== "list" && (name === undefined || positionals.length !== 2)) {
             term.writeln(`${PREFABS.error}Expected a disk name: vm ${subcommand} <name>${STYLE.reset_all}`);
             return 1;
         }

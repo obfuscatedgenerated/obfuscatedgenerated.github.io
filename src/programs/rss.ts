@@ -1,6 +1,7 @@
 import type { Program } from "../types";
 
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 import { convert as convert_html_to_text } from "html-to-text";
 import { parseDocument } from "htmlparser2";
@@ -100,47 +101,30 @@ export default {
     // TODO: completion
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE, FG } = ANSI;
 
-        if (args.includes("-h")) {
-            const spawn_result = await kernel.spawn("help", ["rss"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
+        const {flags, positionals, exit_code} = await parse_args(data, {
+            max_items: {flag: "-m", takes_value: true},
+            no_content: "-x",
+        });
+        if (exit_code !== null) {
             return exit_code;
         }
 
         let max_items: number | undefined = undefined;
-        if (args.includes("-m")) {
-            // get the index of the flag
-            const index = args.indexOf("-m");
+        if (flags.max_items !== undefined) {
+            max_items = parseInt(flags.max_items);
 
-            // get the value after the flag
-            const value = args[index + 1];
-
-            // check if the value is valid
-            if (!value || isNaN(parseInt(value)) || parseInt(value) < 0) {
+            if (isNaN(max_items) || max_items < 0) {
                 term.writeln(`${PREFABS.error}Invalid value for -m flag. Expected a positive integer.${STYLE.reset_all}`);
                 return 1;
             }
-
-            // set the max items
-            max_items = parseInt(value);
-
-            // remove the flag and value from the args
-            args.splice(index, 2);
         }
 
-        const no_content = args.includes("-x");
-
-
-        // check if the user provided a URL
-        let url = "https://blog.ollieg.codes/rss/feed.xml";
-        if (args.length !== 0) {
-            url = args.shift()!;
-        }
+        const url = positionals[0] ?? "https://blog.ollieg.codes/rss/feed.xml";
 
         // validate url
         try {
@@ -234,7 +218,7 @@ export default {
 
 
             let description = "";
-            if (!no_content) {
+            if (!flags.no_content) {
                 description = get_field(item, DocType.ITEM, "description") ?? "";
 
                 // if the description is html, attempt to convert it to plaintext
@@ -335,7 +319,7 @@ export default {
             term.writeln(`${FG.yellow}${date}${STYLE.reset_all}`);
             term.write("\n");
 
-            if (!no_content) {
+            if (!flags.no_content) {
                 term.writeln(`${description}`);
                 term.write("\n");
             }

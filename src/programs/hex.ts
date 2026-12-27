@@ -1,5 +1,6 @@
 import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 import {helper_completion_options} from "../lib/completion_helpers";
 
@@ -35,7 +36,7 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const { shell, kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE, FG } = ANSI;
@@ -43,21 +44,19 @@ export default {
         // get filesystem
         const fs = kernel.get_fs();
 
+        const {flags, positionals, exit_code} = await parse_args(data, {print_indexes: "-i"});
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
         // check if the user provided a filepath
-        if (args.length === 0) {
+        if (positionals.length === 0) {
             term.writeln(`${PREFABS.error}A file path is required.${STYLE.reset_all}`);
             return 1;
         }
 
-        if (args[0] === "-h") {
-            const spawn_result = await kernel.spawn("help", ["hex"], shell);
-            const exit_code = await spawn_result.completion;
-            spawn_result.process.kill(exit_code);
-            return exit_code;
-        }
-
         // get filepath
-        const filepath = args[0];
+        const filepath = positionals[0];
 
         // get absolute path
         const abs_path = fs.absolute(filepath);
@@ -80,7 +79,7 @@ export default {
         const hex = Array.from(content).map((byte) => byte.toString(16).toUpperCase().padStart(2, "0"));
 
         // if printing indexes, print the header
-        if (args[1] === "-i") {
+        if (flags.print_indexes) {
             term.writeln(`         ${FG.blue}00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F${STYLE.reset_all}`);
         }
 
@@ -89,7 +88,7 @@ export default {
         for (let i = 0; i < hex.length; i += 16) {
             const line = hex.slice(i, i + 16);
 
-            if (args[1] === "-i") {
+            if (flags.print_indexes) {
                 const idx = i <= 0xffffffff ? i.toString(16).toUpperCase() : "........";
 
 

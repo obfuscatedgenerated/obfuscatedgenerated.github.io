@@ -1,4 +1,5 @@
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program } from "../types";
 
 import {helper_completion_options} from "../lib/completion_helpers";
@@ -6,10 +7,13 @@ import {helper_completion_options} from "../lib/completion_helpers";
 export default {
     name: "kill",
     description: "Kill a process by its PID.",
-    usage_suffix: "PID",
+    usage_suffix: "[-h] PID",
     arg_descriptions: {
         "Arguments:": {
             "PID": "The PID of the process to kill."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
         }
     },
     compat: "3.0.0",
@@ -29,7 +33,12 @@ export default {
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS } = ANSI;
 
-        if (data.args.length !== 1) {
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
+        if (positionals.length !== 1) {
             term.writeln(`${PREFABS.error}Exactly one argument (PID) expected.${STYLE.reset_all}`);
             return 1;
         }
@@ -38,7 +47,7 @@ export default {
 
         // get process manager
         const pm = kernel.get_process_manager();
-        const pid = parseInt(data.args[0]);
+        const pid = parseInt(positionals[0]);
 
         if (isNaN(pid)) {
             term.writeln(`${PREFABS.error}Invalid PID provided.${STYLE.reset_all}`);

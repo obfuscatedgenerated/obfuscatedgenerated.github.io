@@ -1,4 +1,5 @@
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program } from "../types";
 
 import {helper_completion_options} from "../lib/completion_helpers";
@@ -18,44 +19,36 @@ export default {
     completion: helper_completion_options(["-h", "-s", "-so"]),
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { shell, term } = data;
 
         // extract from ANSI to make code less verbose
         const { FG, STYLE, PREFABS } = ANSI;
 
-        switch (args[0]) {
-            case undefined:
-                term.reset();
-                break;
-            case "-s":
-                term.reset();
+        const {flags, positionals, exit_code} = await parse_args(data, {scrollback_too: "-s", scrollback_only: "-so"});
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
-                if (shell) {
-                    shell.memory.clear_history();
-                } else {
-                    term.writeln(`${PREFABS.error}Cannot clear scrollback: no shell available.${STYLE.reset_all}`);
-                    return 1;
-                }
+        if (positionals.length > 0) {
+            term.writeln(`${FG.red}Invalid argument: ${positionals[0]}${STYLE.reset_all}`);
+            return 1;
+        }
 
-                break;
-            case "-so":
-                if (!shell) {
-                    term.writeln(`${PREFABS.error}Cannot clear scrollback: no shell available.${STYLE.reset_all}`);
-                    return 1;
-                }
+        if (!flags.scrollback_only) {
+            term.reset();
+        }
 
-                shell.memory.clear_history();
-                term.writeln(`${STYLE.bold + FG.gray}Scrollback cleared.${STYLE.reset_all}`);
-                break;
-            case "-h": {
-                const spawn_result = await kernel.spawn("help", ["clear"], shell);
-                const exit_code = await spawn_result.completion;
-                spawn_result.process.kill(exit_code);
-                return exit_code;
-            }
-            default:
-                term.writeln(`${FG.red}Invalid argument: ${args[0]}${STYLE.reset_all}`);
+        if (flags.scrollback_too || flags.scrollback_only) {
+            if (!shell) {
+                term.writeln(`${PREFABS.error}Cannot clear scrollback: no shell available.${STYLE.reset_all}`);
                 return 1;
+            }
+
+            shell.memory.clear_history();
+        }
+
+        if (flags.scrollback_only) {
+            term.writeln(`${STYLE.bold + FG.gray}Scrollback cleared.${STYLE.reset_all}`);
         }
 
         return 0;

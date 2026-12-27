@@ -1,4 +1,5 @@
 import {ANSI} from "../../lib/ansi";
+import {parse_args} from "../../lib/args";
 import { ProgramMainData } from "../../types"
 
 // extract from ANSI to make code less verbose
@@ -10,15 +11,9 @@ export const list_subcommand = async (data: ProgramMainData) => {
     // remove subcommand name
     args.shift();
 
-    // check for presence of -v or -i flag
-    let only_visible = false;
-    let only_invisible = false;
-    if (args[0] === "-v") {
-        only_visible = true;
-        args.shift();
-    } else if (args[0] === "-i") {
-        only_invisible = true;
-        args.shift();
+    const {flags, exit_code} = await parse_args(data, {only_visible: "-v", only_invisible: "-i"});
+    if (exit_code !== null) {
+        return exit_code;
     }
 
     term.write("\n");
@@ -26,11 +21,11 @@ export const list_subcommand = async (data: ProgramMainData) => {
     const wm = kernel.get_window_manager();
     const all_windows = await wm!.get_all_windows();
     for (const win of all_windows) {
-        if (only_visible && !win.visible) {
+        if (flags.only_visible && !win.visible) {
             continue;
         }
 
-        if (only_invisible && win.visible) {
+        if (flags.only_invisible && win.visible) {
             continue;
         }
 

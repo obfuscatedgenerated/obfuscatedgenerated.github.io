@@ -1,5 +1,6 @@
 import type {KernelFuncs, Program} from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 // the userspace filesystem refuses kernel protected paths, so this uses the kernel's own, after the user has allowed it
 export const kernel_funcs = {
@@ -24,38 +25,46 @@ export const kernel_funcs = {
 export default {
     name: "touch",
     description: "Creates a file.",
-    usage_suffix: "file",
+    usage_suffix: "[-h] file",
     arg_descriptions: {
         "Arguments:": {
             "file": "The file to create."
+        },
+        "Flags:": {
+            "-h": "Print this help message."
         }
     },
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const {kernel, args, term} = data;
+        const {kernel, term} = data;
 
         // extract from ANSI to make code less verbose
         const {STYLE, PREFABS} = ANSI;
+
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
 
         // get filesystem
         const fs = kernel.get_fs();
 
         // if no arguments, print error
-        if (args.length === 0) {
+        if (positionals.length === 0) {
             term.writeln(`${PREFABS.error}Missing file operand.${STYLE.reset_all}`);
             return 1;
         }
 
         // if more than one argument, print error
         // TODO: i think this is the only program that checks this, the others drop the extra arguments. do something about this!
-        if (args.length > 1) {
+        if (positionals.length > 1) {
             term.writeln(`${PREFABS.error}Too many arguments${STYLE.reset_all}`);
             return 1;
         }
 
         // if the file already exists, do nothing
-        const file = args[0];
+        const file = positionals[0];
         const absolute_file = fs.absolute(file);
 
         if (await fs.exists(absolute_file)) {

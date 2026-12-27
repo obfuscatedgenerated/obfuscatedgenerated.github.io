@@ -1,24 +1,35 @@
+import {parse_args} from "../lib/args";
 import type {Program} from "../types";
 
 export default {
     name: "finger",
     description: "Displays information about a user on a remote system.",
-    usage_suffix: "[username]@<hostname>",
+    usage_suffix: "[-h] [username]@<hostname>",
     arg_descriptions: {
-        "[username]@<hostname>": "The username and hostname of the user to query. For example, ollieg@happynetbox.com"
+        "Arguments:": {
+            "[username]@<hostname>": "The username and hostname of the user to query. For example, ollieg@happynetbox.com"
+        },
+        "Flags:": {
+            "-h": "Print this help message."
+        }
     },
     compat: "3.0.0",
     completion: async () => [],
     main: async (data) => {
         // extract from data to make code less verbose
-        const {term, process, kernel, args} = data;
+        const {term, process, kernel} = data;
 
-        if (args.length !== 1) {
+        const {positionals, exit_code} = await parse_args(data);
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
+        if (positionals.length !== 1) {
             term.writeln(`${term.ansi.PREFABS.error}Invalid number of arguments. Usage: finger [username]@<hostname>${term.ansi.STYLE.reset_all}`);
             return 1;
         }
 
-        const [user, host] = args[0].split("@");
+        const [user, host] = positionals[0].split("@");
         if (!host) {
             term.writeln(`${term.ansi.PREFABS.error}Invalid argument format. Usage: finger [username]@<hostname>${term.ansi.STYLE.reset_all}`);
             return 1;

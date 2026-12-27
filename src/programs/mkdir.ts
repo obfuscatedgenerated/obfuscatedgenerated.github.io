@@ -1,5 +1,6 @@
 import type { KernelFuncs, Program } from "../types";
 import {ANSI} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 
 import {helper_completion_directories} from "../lib/completion_helpers";
 
@@ -19,9 +20,10 @@ export const kernel_funcs = {
 export default {
     name: "mkdir",
     description: "Creates a directory.",
-    usage_suffix: "[-p] directory",
+    usage_suffix: "[-h] [-p] directory",
     arg_descriptions: {
         "Flags:": {
+            "-h": "Print this help message.",
             "-p": "Create parent directories (recursive) if they don't exist."
         },
         "Arguments:": {
@@ -32,7 +34,7 @@ export default {
     completion: helper_completion_directories,
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { PREFABS, STYLE } = ANSI;
@@ -40,22 +42,18 @@ export default {
         // get fs
         const fs = kernel.get_fs();
 
-
-        // check if -p flag was passed
-        let recursive = false;
-        if (args[0] === "-p") {
-            recursive = true;
-            args.shift();
+        const {flags, positionals, exit_code} = await parse_args(data, {make_parents: "-p"});
+        if (exit_code !== null) {
+            return exit_code;
         }
 
-        // check if there is only one argument after parsing flag
-        if (args.length !== 1) {
+        if (positionals.length !== 1) {
             term.writeln(`${PREFABS.error}Invalid arguments.${STYLE.reset_all}`);
             return 1;
         }
 
         // get directory
-        const dir = args[0];
+        const dir = positionals[0];
         const abs_dir = fs.absolute(dir);
 
         // check if directory already exists
@@ -63,8 +61,8 @@ export default {
             return 0;
         }
 
-        // make_dir is recursive by default, so just check the directories exist already if NOT recursive
-        if (!recursive) {
+        // make_dir is recursive by default, so just check the directories exist already if NOT using -p
+        if (!flags.make_parents) {
             const parent = abs_dir.split("/").slice(0, -1).join("/");
             if (!(await fs.dir_exists(parent))) {
                 term.writeln(`${PREFABS.error}No such directory: ${parent}${STYLE.reset_all}`);

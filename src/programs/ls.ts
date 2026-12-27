@@ -1,4 +1,5 @@
 import {ANSI, ansi_escape_regex, ansi_unescaped_regex} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program } from "../types";
 
 export default {
@@ -17,33 +18,20 @@ export default {
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { kernel, shell, args, term } = data;
+        const { kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS } = ANSI;
 
+        const {flags, positionals, exit_code} = await parse_args(data, {show_hidden: "-a"});
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
         // get filesystem
         const fs = kernel.get_fs();
 
-        // parse arguments
-        let show_hidden = false;
-        let path = fs.get_cwd();
-
-        for (const arg of args) {
-            switch (arg) {
-                case "-a":
-                    show_hidden = true;
-                    break;
-                case "-h": {
-                    const spawn_result = await kernel.spawn("help", ["ls"], shell);
-                    const exit_code = await spawn_result.completion;
-                    spawn_result.process.kill(exit_code);
-                    return exit_code;
-                }
-                default:
-                    path = fs.absolute(arg);
-            }
-        }
+        const path = positionals.length > 0 ? fs.absolute(positionals[0]) : fs.get_cwd();
 
         // check if path is a directory and exists
         if (!(await fs.dir_exists(path))) {
@@ -58,7 +46,7 @@ export default {
         dir.sort();
 
         // filter out hidden files
-        if (!show_hidden) {
+        if (!flags.show_hidden) {
             dir = dir.filter((file) => !file.startsWith("."));
         }
 

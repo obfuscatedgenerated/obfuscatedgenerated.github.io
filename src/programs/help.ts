@@ -1,4 +1,5 @@
 import {ANSI, ansi_escape_regex} from "../lib/ansi";
+import {parse_args} from "../lib/args";
 import type { Program, ArgDescriptions } from "../types";
 
 
@@ -41,40 +42,25 @@ export default {
     },
     main: async (data) => {
         // extract from data to make code less verbose
-        const { shell, kernel, args, term } = data;
+        const { shell, kernel, term } = data;
 
         // extract from ANSI to make code less verbose
         const { STYLE, PREFABS } = ANSI;
 
-        let single_column = false;
-        let includes_mounted = false;
-        let includes_builtin = true;
-
-        // parse and remove flags from args
-        for (let i = 0; i < args.length; i++) {
-            switch (args[i]) {
-                case "-s":
-                    single_column = true;
-                    args.splice(i, 1);
-                    i--;
-                    break;
-                case "-a":
-                    includes_mounted = true;
-                    includes_builtin = true;
-                    args.splice(i, 1);
-                    i--;
-                    break;
-                case "-m":
-                    includes_mounted = true;
-                    includes_builtin = false;
-                    args.splice(i, 1);
-                    i--;
-                    break;
-            }
+        const {flags, positionals, exit_code} = await parse_args(data, {
+            single_column: "-s",
+            all: "-a",
+            only_mounted: "-m",
+        });
+        if (exit_code !== null) {
+            return exit_code;
         }
 
+        const includes_mounted = flags.all || flags.only_mounted;
+        const includes_builtin = flags.all || !flags.only_mounted;
+
         // if no arguments remain, use list mode
-        if (args.length === 0) {
+        if (positionals.length === 0) {
             // get program names
             const programs = await kernel.list_programs();
 
@@ -91,7 +77,7 @@ export default {
             programs_fmt.sort();
 
 
-            if (single_column) {
+            if (flags.single_column) {
                 // FORMAT THE PROGRAMS INTO 1 COLUMN
 
                 header(term, includes_mounted);
@@ -122,19 +108,17 @@ export default {
                     
                     const new_args = ["-s"];
 
-                    if (includes_mounted) {
-                        new_args.push("-m");
-                    }
-
-                    if (includes_builtin) {
+                    if (flags.all) {
                         new_args.push("-a");
+                    } else if (flags.only_mounted) {
+                        new_args.push("-m");
                     }
 
                     // TODO: dont spawn, just change the logic
                     const shell_result = await kernel.spawn("help", new_args, shell);
-                    const exit_code = await shell_result.completion;
-                    shell_result.process.kill(exit_code);
-                    return exit_code;
+                    const list_exit_code = await shell_result.completion;
+                    shell_result.process.kill(list_exit_code);
+                    return list_exit_code;
                 }
 
 
@@ -168,11 +152,11 @@ export default {
         }
 
         // if an argument remains, get help for it
-        const program_name = args[0];
+        const program_name = positionals[0];
         const program = await kernel.find_program(program_name);
 
         if (!program) {
-            term.writeln(`${PREFABS.error}Could not resolve help for ${args[0]}.${STYLE.reset_all}`);
+            term.writeln(`${PREFABS.error}Could not resolve help for ${program_name}.${STYLE.reset_all}`);
             return 1;
         }
 
