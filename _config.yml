@@ -3,7 +3,7 @@ exclude:
   - .gitignore
   - CNAME
   - package.json
-  - package-lock.json
+  - pnpm-lock.yaml
   - server.js
   - /src/
   - tsconfig.json
