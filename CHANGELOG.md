@@ -2,6 +2,12 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.8.0: Drag and drop
+
+Files can be dragged from your device onto any terminal. They are copied to `/tmp/drop` and their paths are inserted into your current command line.
+
+`/tmp` is now cleared at boot.
+
 ## 3.7.0: File upload and download
 
 Added the `upload` and `download` commands to transfer files with the host system.
