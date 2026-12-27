@@ -17,17 +17,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build types
-        run: npm run build:types
+        run: pnpm run build:types
 
       - name: Generate package.json
         run: |
@@ -43,7 +46,7 @@ jobs:
             const explicitTypePackages = ['@xterm/xterm', 'fake-indexeddb'];
 
             for (const [pkgName, version] of Object.entries(rootDeps)) {
-              if (pkgName.startsWith('@types/') || explicitTypePackages.includes(pkgName)) {
+            if ((pkgName.startsWith('@types/') && pkgName !== '@types/node') || explicitTypePackages.includes(pkgName)) {
                 typeDeps[pkgName] = version;
               }
             }

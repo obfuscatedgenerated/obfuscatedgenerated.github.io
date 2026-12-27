@@ -60,24 +60,28 @@ jobs:
             echo "tag_name=$TAG" >> $GITHUB_OUTPUT
           fi
 
+      - name: Setup pnpm
+        if: steps.mode.outputs.do_deploy == 'true'
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node
         if: steps.mode.outputs.do_deploy == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
+          cache: 'pnpm'
 
       - name: Install Dependencies
         if: steps.mode.outputs.do_deploy == 'true'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build Project
         if: steps.mode.outputs.do_deploy == 'true'
         run: |
-          npm run clean
-          npm run bundle
-          npm run generate-licenses
-          npm run build:docs
+          pnpm run clean
+          pnpm run bundle
+          pnpm run generate-licenses
+          pnpm run build:docs
 
       - name: Prepare Artifacts
         if: steps.mode.outputs.do_deploy == 'true'
@@ -99,10 +103,10 @@ jobs:
       - name: Test
         if: steps.mode.outputs.do_deploy == 'true'
         run: |
-          npx tsc --noEmit
-          npm run build:types
-          npx playwright install --with-deps chromium
-          npx playwright test
+          pnpm exec tsc --noEmit
+          pnpm run build:types
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test
         env:
           # test exactly what is about to be deployed
           SITE_DIR: dist
