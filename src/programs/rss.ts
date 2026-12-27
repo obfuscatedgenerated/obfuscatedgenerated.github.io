@@ -3,6 +3,7 @@ import type { Program } from "../types";
 import {ANSI} from "../lib/ansi";
 
 import { convert as convert_html_to_text } from "html-to-text";
+import { parseDocument } from "htmlparser2";
 
 const HTML_TAG_REGEX = /<\/?[a-z][\s\S]*>/i;
 
@@ -35,7 +36,30 @@ enum DocType {
     ITEM
 }
 
-const get_field = (doc: Document | Element, doc_type: DocType, field: string, as_html = false) => {
+// programs run in a worker, which has no DOMParser, so the feed is parsed with a library
+type ParentNode = Pick<ReturnType<typeof parseDocument>, "children">;
+
+// gets every element inside a node with a tag name, in the order they appear
+const get_elements = (parent: ParentNode, tag_name: string): ParentNode[] =>
+    parent.children.flatMap((child) => {
+        if (!("children" in child)) {
+            return [];
+        }
+
+        const inside = get_elements(child, tag_name);
+        return "name" in child && child.name === tag_name ? [child, ...inside] : inside;
+    });
+
+const get_text = (parent: ParentNode): string =>
+    parent.children.map((child) => {
+        if ("children" in child) {
+            return get_text(child);
+        }
+
+        return child.nodeType === 3 ? child.data : "";
+    }).join("");
+
+const get_field = (parent: ParentNode, doc_type: DocType, field: string): string | undefined => {
     // get the fields object
     const dict = doc_type === DocType.FEED ? fields.feed : fields.item;
 
@@ -44,37 +68,12 @@ const get_field = (doc: Document | Element, doc_type: DocType, field: string, as
         return undefined;
     }
 
-    // get the field
-    const field_value = dict[field];
+    // get the names the field can have
+    const tag_names: string[] = [dict[field]].flat();
 
-    // if the field is an array, concatenate the values
-    if (Array.isArray(field_value)) {
-        let value = "";
-
-        for (const sub_field of field_value) {
-            const sub_field_doc = doc.getElementsByTagName(sub_field)[0];
-            let sub_value: string;
-
-            if (as_html) {
-                sub_value = sub_field_doc?.innerHTML;
-            } else {
-                sub_value = sub_field_doc?.textContent;
-            }
-
-            if (sub_value) {
-                value += sub_value;
-            }
-        }
-
-        return value;
-    } else {
-        // otherwise, get the value
-        if (as_html) {
-            return doc.getElementsByTagName(field_value)[0]?.innerHTML;
-        } else {
-            return doc.getElementsByTagName(field_value)[0]?.textContent;
-        }
-    }
+    // if the feed uses more than one of the names, concatenate the values
+    const values = tag_names.map((tag_name) => get_elements(parent, tag_name)[0]).filter((element) => element !== undefined).map(get_text);
+    return values.length > 0 ? values.join("") : undefined;
 }
 
 
@@ -188,19 +187,7 @@ export default {
         const text = await response.text();
 
         // parse the text
-        const parser = new DOMParser();
-
-        let doc: Document;
-
-        try {
-            doc = parser.parseFromString(text, "text/xml");
-        } catch (e) {
-            term.writeln(`${PREFABS.error}Failed to parse feed.${STYLE.reset_all}`);
-            term.writeln(`${PREFABS.error}${"message" in e ? e.message : e}${STYLE.reset_all}`);
-            console.error(e);
-
-            return 1;
-        }
+        const doc = parseDocument(text, {xmlMode: true});
 
         term.write("\n");
 
@@ -221,7 +208,7 @@ export default {
         term.write("\n");
 
         // get the items
-        const items = doc.getElementsByTagName("item");
+        const items = get_elements(doc, "item");
 
         if (max_items === undefined) {
             max_items = items.length;
@@ -229,7 +216,7 @@ export default {
 
         // print the items
         for (let item_idx = 0; item_idx < max_items; item_idx++) {
-            const item = items.item(item_idx);
+            const item = items[item_idx];
 
             // check if the item exists
             if (!item) {
@@ -255,16 +242,9 @@ export default {
                     term.writeln(`${FG.gray}(interpreting description as HTML)${STYLE.reset_all}`)
                     term.write("\n");
 
-                    // reparse as html
-                    description = get_field(item, DocType.ITEM, "description", true) ?? "";
-
-                    // remove CDATA tags if present
-                    description = description.replace(/<!\[CDATA\[|\]\]>/g, "");
-
                     // parse the description using custom highlighters
                     description = convert_html_to_text(description,
-                        {
-                            formatters: {
+                        {                            formatters: {
                                 "ansi_formatter": (elem, walk, builder, options) => {
                                     builder.openBlock();
                                     builder.addInline(options.opener);
