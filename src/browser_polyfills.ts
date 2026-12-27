@@ -63,9 +63,6 @@ Object.defineProperty(Image.prototype, "src", {
     return null;
 };
 
-import { DOMParser } from "linkedom";
-(globalThis as any).DOMParser = DOMParser;
-
 // opening urls goes through the platform api now, but a few builtins (legacy, recovery) and the kernel's reboot still use location directly
 let open_url: ((url: string) => Promise<void>) | null = null;
 

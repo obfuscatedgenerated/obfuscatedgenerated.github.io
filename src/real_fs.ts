@@ -21,14 +21,8 @@ const resolve_real_path = (in_path: string): string => {
 }
 
 export class RealFS extends AbstractFileSystem {
-    _watcher: fs.FSWatcher | null = null;
-
     get_unique_fs_type_name(): string {
         return "real";
-    }
-
-    async is_ready() {
-        return true;
     }
 
     constructor() {
@@ -44,26 +38,10 @@ export class RealFS extends AbstractFileSystem {
             fs.writeFileSync(readonly_list_path, "[]");
         }
 
-        // set up a watcher so that if any files in the root directory are changed, we clear the cache
-        this._watcher = fs.watch(root_dir, { recursive: true }, (_type, filename) => {
-            if (filename) {
-                const filename_forward_slash = filename.replace(/\\/g, "/");
-                const filename_rooted = "/" + filename_forward_slash;
-
-                // TODO: how should line ending conversion be handled? or not at all?
-
-                this.force_remove_from_cache(filename_rooted);
-            }
-        });
+        this._initialised();
     }
 
     async erase_all() {
-        // stop watcher
-        if (this._watcher) {
-            this._watcher.close();
-            this._watcher = null;
-        }
-
         // delete the fake root directory
         if (fs.existsSync(root_dir)) {
             fs.rmSync(root_dir, { recursive: true, force: true });
