@@ -31,7 +31,7 @@
     "fake-indexeddb": "^6.2.8",
     "html-to-text": "^9.0.5",
     "imgToAscii": "github:obfuscatedgenerated/imgToAscii",
-    "semver": "^7.7.3",
+    "semver": "^7.8.6",
     "sixel": "^0.16.0"
   },
   "devDependencies": {
