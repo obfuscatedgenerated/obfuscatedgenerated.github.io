@@ -1,0 +1,14 @@
+{
+  "name": "@ollieos/programs-standard",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "fake-indexeddb": "^6.2.9"
+  }
+}

@@ -13,7 +13,7 @@ import {DOMWindowManager} from "./window_impl/dom";
 import {PorterBridgeNetworkManager} from "./network_impl/porter";
 import {XTermTerminal} from "./term_impl/xterm";
 
-import * as builtin_modules from "./programs/@ALL";
+import * as builtin_modules from "../packages/programs-standard/@ALL";
 import {WebIsoThreadManager} from "./isothread_impl/web";
 import {WebPlatformAPI} from "./platform_impl/web";
 import {KernelFuncs, Program, ThreadFuncs} from "./types";

@@ -1,0 +1,196 @@
+import {ANSI, ansi_escape_regex} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
+import type { Program, ArgDescriptions } from "../../../../src/types";
+
+
+// deferred to prevent double printing of header if program has to re-execute itself
+const header = (term, includes_mounted: boolean) => {
+    // write header
+
+    if (!includes_mounted) {
+        term.writeln(`${ANSI.STYLE.italic}(Only built-in programs are included. Use the -m flag to include only mounted programs, or the -a flag to include all.)${ANSI.STYLE.reset_all}`);
+    }
+
+    term.writeln(`For help on a specific command, type ${ANSI.PREFABS.program_name}help${ANSI.STYLE.reset_all} [command].`)
+    term.writeln(`The exit code of the most recently executed program is stored in the ${ANSI.PREFABS.variable_name}$?${ANSI.STYLE.reset_all} variable.`)
+    term.writeln(`You can set variables with the syntax ${ANSI.PREFABS.variable_name}variable${ANSI.STYLE.reset_all}=value and unset them with ${ANSI.PREFABS.program_name}unset${ANSI.STYLE.reset_all}.`)
+    term.writeln(`To persist the variables, define them in the ${ANSI.PREFABS.file_path}.ollierc${ANSI.STYLE.reset_all} file in your ${ANSI.PREFABS.dir_name}home${ANSI.STYLE.reset_all} directory.`)
+    term.writeln(`You can run commands in the background by appending ${ANSI.STYLE.bold}${ANSI.FG.magenta}&${ANSI.STYLE.reset_all} to the end of the command.`)
+    term.write("\n");
+}
+
+// TODO: this should also probably be part of the shell rather than a program? i guess it doesn't matter much, it just acts more like man
+export default {
+    name: "help",
+    description: "List programs or get help for a specific program.",
+    usage_suffix: "[command | -s] [-a | -m]",
+    arg_descriptions: {
+        "Arguments:": {
+            "command": "The name of the program to get help for.",
+        },
+        "Flags:": {
+            "-s": "Single-column mode. Forces the program list to be displayed in a single column.",
+            "-a": "All programs. Includes all programs, built-in and mounted.",
+            "-m": "Mounted programs. Includes only mounted programs.",
+        },
+    },
+    compat: "3.0.0",
+    completion: async (data) => {
+        // TODO smarter completion to handle number of args and flags
+        const programs = await data.kernel.list_programs();
+        return programs.filter((program) => program.name.startsWith(data.current_partial)).map((program) => program.name);
+    },
+    main: async (data) => {
+        // extract from data to make code less verbose
+        const { shell, kernel, term } = data;
+
+        // extract from ANSI to make code less verbose
+        const { STYLE, PREFABS } = ANSI;
+
+        const {flags, positionals, exit_code} = await parse_args(data, {
+            single_column: "-s",
+            all: "-a",
+            only_mounted: "-m",
+        });
+        if (exit_code !== null) {
+            return exit_code;
+        }
+
+        const includes_mounted = flags.all || flags.only_mounted;
+        const includes_builtin = flags.all || !flags.only_mounted;
+
+        // if no arguments remain, use list mode
+        if (positionals.length === 0) {
+            // get program names
+            const programs = await kernel.list_programs();
+
+            // remove hidden programs
+            const visible_programs = programs.filter(({metadata, builtin, supported}) =>
+                supported && !metadata.hide_from_help && (builtin ? includes_builtin : includes_mounted));
+
+            // add usage suffix and styling to each program name
+            const programs_fmt = visible_programs.map(({name, metadata}) => {
+                return `${PREFABS.program_name}${name}${STYLE.reset_all} ${metadata.usage_suffix}`;
+            });
+
+            // sort the programs alphabetically (usually already sorted alphabetically by Object.keys, but not guaranteed)
+            programs_fmt.sort();
+
+
+            if (flags.single_column) {
+                // FORMAT THE PROGRAMS INTO 1 COLUMN
+
+                header(term, includes_mounted);
+                term.writeln(programs_fmt.join("\n"));
+            } else {
+                // FORMAT THE PROGRAMS INTO 2 COLUMNS
+
+
+                // get the maximum length of a column
+                const max_allowable_length = Math.floor(term.cols / 2) - 1;
+
+
+                // split the programs into 2 columns
+                const column1 = programs_fmt.filter((_, i) => i <= programs_fmt.length / 2);
+                const column2 = programs_fmt.filter((_, i) => i > programs_fmt.length / 2);
+
+
+                // compute the length of the longest program name
+                const longest_program_length = Math.max(...programs_fmt.map((program) => program.replace(ansi_escape_regex(), "").length));
+
+                // compute the smallest padding length
+                const min_padding_length = max_allowable_length - longest_program_length;
+
+                // if there is negative padding (overlap, terminal too small), re-execute the program in single-column mode
+                if (min_padding_length < 0) {
+                    term.writeln("Terminal too small to display programs in 2 columns. Re-executing in single-column mode.");
+                    term.write("\n");
+                    
+                    const new_args = ["-s"];
+
+                    if (flags.all) {
+                        new_args.push("-a");
+                    } else if (flags.only_mounted) {
+                        new_args.push("-m");
+                    }
+
+                    // TODO: dont spawn, just change the logic
+                    const shell_result = await kernel.spawn("help", new_args, shell);
+                    const list_exit_code = await shell_result.completion;
+                    shell_result.process.kill(list_exit_code);
+                    return list_exit_code;
+                }
+
+
+                // pair the programs in the 2 columns
+                const paired_programs = column1.map((program1, i) => {
+                    let program2 = column2[i] ?? "";
+
+                    const program1_real_length = program1.replace(ansi_escape_regex(), "").length;
+                    const program2_real_length = program2.replace(ansi_escape_regex(), "").length;
+
+                    // if the program name is too long, truncate it
+                    if (program1_real_length > max_allowable_length) {
+                        program1 = program1.slice(0, max_allowable_length / 2 - 3) + "...";
+                    }
+                    if (program2_real_length > max_allowable_length) {
+                        program2 = program2.slice(0, max_allowable_length / 2 - 3) + "...";
+                    }
+
+                    // pad the programs so that they are both left-aligned
+                    const padding = " ".repeat(max_allowable_length - program1_real_length);
+                    return program1 + padding + program2;
+                });
+
+
+                // write the programs to the terminal
+                header(term, includes_mounted);
+                term.writeln(paired_programs.join("\n"));
+            }
+
+            return 0;
+        }
+
+        // if an argument remains, get help for it
+        const program_name = positionals[0];
+        const program = await kernel.find_program(program_name);
+
+        if (!program) {
+            term.writeln(`${PREFABS.error}Could not resolve help for ${program_name}.${STYLE.reset_all}`);
+            return 1;
+        }
+
+        term.writeln(`\n${PREFABS.program_name}${program_name}${STYLE.reset_all}`);
+        term.writeln(`${program.metadata.description}`);
+        term.write("\n");
+        term.writeln(`Usage: ${PREFABS.program_name}${program_name}${STYLE.reset_all} ${program.metadata.usage_suffix}`);
+
+        if (Object.keys(program.metadata.arg_descriptions).length > 0) {
+            // recurse each level of nesting
+            // each level is a section title, until the innermost object, in which they are pairs of argument name and description.
+            // add indents depending on the level of nesting
+            const recurse = (descs: ArgDescriptions, nest_level: number): string => {
+                let output = "";
+
+                for (const [key, value] of Object.entries(descs)) {
+                    if (typeof value === "string") {
+                        // argument, innermost nest
+                        output += `${" ".repeat(nest_level * 4)}${key} - ${value}\n`;
+                    } else {
+                        // title, deeper nest
+                        output += `\n${" ".repeat(nest_level * 4)}${STYLE.bold + STYLE.italic}${key}${STYLE.reset_all}\n`;
+                        output += recurse(value, nest_level + 1);
+                    }
+                }
+
+                return output;
+            }
+
+
+            term.write("\n");
+            term.write(recurse(program.metadata.arg_descriptions, 0));
+        }
+
+        return 0;
+    }
+} satisfies Program;
