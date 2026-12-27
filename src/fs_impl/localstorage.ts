@@ -1,12 +1,52 @@
 import { AbstractFileSystem, FSEventType, NonRecursiveDirectoryError, PathNotFoundError } from "../kernel/filesystem";
 
+// btoa needs a binary string, and passing every byte as an argument at once overflows the stack on large files
+const BASE64_CHUNK_SIZE = 0x8000;
+
+const bytes_to_base64 = (bytes: Uint8Array): string => {
+    let binary_string = "";
+    for (let offset = 0; offset < bytes.length; offset += BASE64_CHUNK_SIZE) {
+        binary_string += String.fromCharCode(...bytes.subarray(offset, offset + BASE64_CHUNK_SIZE));
+    }
+
+    return btoa(binary_string);
+};
+
 // TODO: may get laggy with large files and many files or dirs
 // NOTE: not using implements (TS) so the real methods can be used
 // indexeddb fs is superior
 // TODO: unsolveable prototype pollution without banning filenames. tried using map, but recursive traversal wont work as the instances are distinct (not writing to the original state dict)
 export class LocalStorageFS extends AbstractFileSystem {
+    // the whole fs is one json string, so the parsed form is kept to avoid parsing it on every call
+    #cached_json: string | null = null;
+    #cached_state: any = null;
+
     get_unique_fs_type_name(): string {
         return "localstorage";
+    }
+
+    // comparing the stored string notices changes made by other tabs, so a stale state is never used
+    #load_state(): any {
+        const json = localStorage.getItem("fs");
+
+        if (json !== this.#cached_json) {
+            this.#cached_state = JSON.parse(json!);
+            this.#cached_json = json;
+        }
+
+        return this.#cached_state;
+    }
+
+    #save_state(state: any) {
+        // the state has already been changed, so if storing it fails (e.g. out of space) it has to be parsed again
+        this.#cached_json = null;
+        this.#cached_state = null;
+
+        localStorage.setItem("fs", JSON.stringify(state));
+
+        // keep the string getItem gives rather than the one from stringify: chrome gives the same string object each time, so comparing it is instant, while comparing a separate copy is as slow as parsing
+        this.#cached_json = localStorage.getItem("fs");
+        this.#cached_state = state;
     }
 
     async erase_all() {
@@ -16,7 +56,7 @@ export class LocalStorageFS extends AbstractFileSystem {
     }
 
     async make_dir(path: string) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_dir = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -35,11 +75,11 @@ export class LocalStorageFS extends AbstractFileSystem {
         }
 
         // save state
-        localStorage.setItem("fs", JSON.stringify(state));
+        this.#save_state(state);
     }
 
     async delete_dir_direct(path: string, recursive: boolean) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_dir = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -48,11 +88,7 @@ export class LocalStorageFS extends AbstractFileSystem {
         // delete innermost directory
         for (let part_idx = 0; part_idx < parts.length; part_idx++) {
             const part = parts[part_idx];
-            const absolute_path = parts.slice(0, parts.indexOf(part) + 1).join("/");
-
-            if (!recursive && (await this.list_dir(absolute_path)).length > 0) {
-                throw new NonRecursiveDirectoryError(part);
-            }
+            const absolute_path = parts.slice(0, part_idx + 1).join("/");
 
             // check if directory exists
             if (!current_dir[part]) {
@@ -61,6 +97,10 @@ export class LocalStorageFS extends AbstractFileSystem {
 
             // delete directory if it's the last part
             if (part_idx === parts.length - 1) {
+                if (!recursive && Object.keys(current_dir[part]).length > 0) {
+                    throw new NonRecursiveDirectoryError(absolute_path);
+                }
+
                 delete current_dir[part];
                 this._call_callbacks(FSEventType.DELETED_DIR, absolute_path);
             }
@@ -70,20 +110,20 @@ export class LocalStorageFS extends AbstractFileSystem {
         }
 
         // save state
-        localStorage.setItem("fs", JSON.stringify(state));
+        this.#save_state(state);
     }
 
     async move_dir_direct(src: string, dest: string, move_inside: boolean) {
         // (yes, this was ai generated, i just wanted to bring this very outdated fs_impl up to par with opfs. although its idea to make a helper was good, i should have done that years ago)
 
-        const state = JSON.parse(localStorage.getItem("fs") || "{}");
+        const state = this.#load_state();
 
         // Helper to traverse to a path and return the parent and the target key
         // This allows us to modify the parent (delete/assign) later
         const get_node = (path: string) => {
             const parts = path.split("/").filter(p => p.length > 0);
             const basename = parts[parts.length - 1];
-            let current = state;
+            let current = state[""]; // the whole fs is under an empty top level key
 
             // Traverse to parent
             for (let i = 0; i < parts.length - 1; i++) {
@@ -100,8 +140,12 @@ export class LocalStorageFS extends AbstractFileSystem {
         // 1. Resolve Source
         // We need the parent so we can 'delete' the entry later
         const src_node = get_node(src);
-        if (!src_node.value) throw new PathNotFoundError(src);
-        if (typeof src_node.value !== "object") throw new PathNotFoundError(src);
+        if (!src_node.value) {
+            throw new PathNotFoundError(src);
+        }
+        if (typeof src_node.value !== "object") {
+            throw new PathNotFoundError(src);
+        }
 
         // 2. Resolve Destination Parent
         // Unlike your original code, we do NOT auto-create the destination path.
@@ -112,7 +156,7 @@ export class LocalStorageFS extends AbstractFileSystem {
         // Check if the generic destination path exists (e.g. is 'dest' already there?)
         let dest_exists = false;
         let dest_is_dir = false;
-        let dest_parent_obj = state; // Default to root
+        let dest_parent_obj = state[""]; // Default to root
 
         // Traverse to the parent of the destination
         for (let i = 0; i < dest_parts.length - 1; i++) {
@@ -174,13 +218,13 @@ export class LocalStorageFS extends AbstractFileSystem {
         delete src_node.parent[src_node.basename];
 
         // 7. Save State
-        localStorage.setItem("fs", JSON.stringify(state));
+        this.#save_state(state);
     }
 
     async list_dir(path: string, dirs_first = false) {
         this._call_callbacks(FSEventType.LISTING_DIR, path);
 
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_dir = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -219,7 +263,7 @@ export class LocalStorageFS extends AbstractFileSystem {
 
 
     async read_file_direct(path: string, as_uint = false) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
 
         // split path into parts, if root, use single empty string to avoid doubling
         const parts = path === this._root ? [""] : path.split("/");
@@ -270,7 +314,7 @@ export class LocalStorageFS extends AbstractFileSystem {
             uint = data;
         }
 
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_dir = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -278,25 +322,22 @@ export class LocalStorageFS extends AbstractFileSystem {
         const file_name = parts[parts.length - 1];
 
         // get directory for each part inside the previous one
-        for (const part of parts) {
-            // go until before the last part
-            if (parts.indexOf(part) !== parts.length - 1) {
-                if (!current_dir[part]) {
-                    throw new PathNotFoundError(path);
-                }
-
-                current_dir = current_dir[part];
+        for (const part of parts.slice(0, -1)) {
+            if (!current_dir[part]) {
+                throw new PathNotFoundError(path);
             }
+
+            current_dir = current_dir[part];
         }
 
         // convert uint8array to base64
         // uint.toBase64() isnt mainstream yet
-        current_dir[file_name] = btoa(String.fromCharCode.apply(null, uint));
-        localStorage.setItem("fs", JSON.stringify(state));
+        current_dir[file_name] = bytes_to_base64(uint);
+        this.#save_state(state);
     }
 
     async delete_file_direct(path: string) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_dir = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -304,20 +345,17 @@ export class LocalStorageFS extends AbstractFileSystem {
         const file_name = parts[parts.length - 1];
 
         // get directory for each part inside the previous one
-        for (const part of parts) {
-            // go until before the last part
-            if (parts.indexOf(part) !== parts.length - 1) {
-                if (!current_dir[part]) {
-                    throw new PathNotFoundError(path);
-                }
-
-                current_dir = current_dir[part];
+        for (const part of parts.slice(0, -1)) {
+            if (!current_dir[part]) {
+                throw new PathNotFoundError(path);
             }
+
+            current_dir = current_dir[part];
         }
 
         // delete file from directory
         delete current_dir[file_name];
-        localStorage.setItem("fs", JSON.stringify(state));
+        this.#save_state(state);
 
         // remove from readonly list if it is there
         const readonly_list = JSON.parse(localStorage.getItem("fs_readonly_paths")!);
@@ -328,7 +366,7 @@ export class LocalStorageFS extends AbstractFileSystem {
     }
 
     async move_file_direct(src: string, dest: string) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
 
         // split paths into parts, if root, use single empty string to avoid doubling
         const src_parts = src === this._root ? [""] : src.split("/");
@@ -368,7 +406,7 @@ export class LocalStorageFS extends AbstractFileSystem {
         // move file from source to destination
         new_current_dir[new_file_name] = current_dir[file_name];
         delete current_dir[file_name];
-        localStorage.setItem("fs", JSON.stringify(state));
+        this.#save_state(state);
 
         // relocate in readonly list if it is there
         const readonly_list = JSON.parse(localStorage.getItem("fs_readonly_paths")!);
@@ -397,7 +435,7 @@ export class LocalStorageFS extends AbstractFileSystem {
     }
 
     async exists_direct(path: string) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_part = state;
 
         // split path into parts, if root, use single empty string to avoid doubling
@@ -422,7 +460,7 @@ export class LocalStorageFS extends AbstractFileSystem {
     }
 
     async dir_exists(path: string) {
-        const state = JSON.parse(localStorage.getItem("fs")!);
+        const state = this.#load_state();
         let current_part = state;
 
         // if path ends with /, remove it
@@ -543,7 +581,7 @@ const migrate_old_array_fs = (state: object) => {
                     const values = value.map((x: string) => parseInt(x));
                     const uint = new Uint8Array(values);
                     // uint.toBase64() isnt mainstream yet
-                    current_obj[key] = btoa(String.fromCharCode.apply(null, uint));
+                    current_obj[key] = bytes_to_base64(uint);
                 } catch (e) {
                     console.error(`Migration failed for key "${key}":`, e);
                 }
