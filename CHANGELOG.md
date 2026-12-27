@@ -2,6 +2,18 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.11.0: Friendlier terminals and markdown
+
+Terminal windows now resize properly when maximised, and support clickable links and images like the main terminal does.
+
+Screen reader support is now always on in every terminal, so the `reader` command has been removed.
+
+Added `mdcat` to read markdown files with styling, and `pkg read` to read a package's long description.
+
+Ctrl+L clears the screen and Ctrl+D logs out.
+
+Added `ollieos/lib/markdown` and `ollieos/lib/archive`.
+
 ## 3.10.0: Argument parsing
 
 Programs now parse arguments properly, so ordering doesn't matter, and flags can be combined. For example, `program -abc` is equivalent to `program -a -b -c`.
