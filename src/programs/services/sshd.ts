@@ -3,6 +3,7 @@ import type {KeyEvent} from "../../kernel/term_ctl";
 import type {UserspaceClientSocket} from "../../kernel/network";
 import type {SpawnResult} from "../../kernel";
 import {parse_line} from "../core/ash/parser";
+import {split_keys} from "../../lib/keys";
 
 interface SSHMessageBase {
     type: string;
@@ -1038,7 +1039,7 @@ export default {
 
                                 const string = new TextDecoder().decode(msg_data).replace(/\r(\n)?/g, "\n");
                                 resolve({
-                                    key: string[string.length - 1], // take last char in case of multiple chars (e.g. pasting)
+                                    key: split_keys(string).at(-1) ?? "", // take last key in case of multiple (e.g. pasting)
                                     domEvent: {} as KeyboardEvent // TODO: dom event translation. or should this be removed from keyEvent entirely? i remember the same problem for node
                                 });
                             }

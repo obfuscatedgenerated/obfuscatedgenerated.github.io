@@ -29,4 +29,5 @@ Anything a call returns that is itself a userspace object (a window, another pro
 Some helpers ship with the types as code that is bundled into your program:
 
 - `ollieos/lib/ansi`: terminal colours, styles and text helpers (see {@link ANSI}).
+- `ollieos/lib/keys`: names for the keys programs receive (see {@link KEYS}).
 - `ollieos/lib/web_storage`: localStorage, IndexedDB and cookies for programs that need them, saved to the filesystem (see {@link install_web_storage}). Isolated programs don't have these otherwise.

@@ -1,4 +1,5 @@
 import {ANSI} from "../../lib/ansi";
+import {KEYS, normalise_key} from "../../lib/keys";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import { ProgramMainData } from "../../types"
 import {graph_query, repo_query} from "./index";
@@ -163,12 +164,11 @@ export const browse_subcommand = async (data: ProgramMainData) => {
         draw();
 
         const key = await term.wait_for_keypress();
-        console.log(key);
-        switch (key.domEvent.key) {
-            case "Escape":
+        switch (normalise_key(key.key)) {
+            case KEYS.escape:
                 quit = true;
                 break;
-            case "ArrowUp":
+            case KEYS.up:
                 if (selected_index > 0) {
                     selected_index--;
                     if (selected_index < offset) {
@@ -176,7 +176,7 @@ export const browse_subcommand = async (data: ProgramMainData) => {
                     }
                 }
                 break;
-            case "ArrowDown":
+            case KEYS.down:
                 if (selected_index < provided.length - 1) {
                     selected_index++;
                     if (selected_index >= offset + ROWS) {
@@ -184,7 +184,7 @@ export const browse_subcommand = async (data: ProgramMainData) => {
                     }
                 }
                 break;
-            case "Enter": {
+            case KEYS.enter: {
                 const pkg_name = provided[selected_index];
                 await view_pkg_info(pkg_name, term, kernel, shell);
                 break;

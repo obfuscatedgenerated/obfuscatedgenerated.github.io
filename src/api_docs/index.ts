@@ -15,4 +15,6 @@ export * from "./types";
 
 export * from "./ansi";
 
+export * from "./keys";
+
 export * from "./web_storage";

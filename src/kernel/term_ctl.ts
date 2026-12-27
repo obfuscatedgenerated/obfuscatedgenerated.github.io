@@ -1,5 +1,6 @@
 import {ANSI, NEWLINE, ansi_escape_regex, ansi_unescaped_regex, is_printable, non_printable_regex, word_wrap} from "../lib/ansi";
 import {as_remote, finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type Remote, type sync_members} from "./rpc";
+import {KEYS, normalise_key, split_keys} from "../lib/keys";
 import {set_buffer_index, set_buffer_line} from "../lib/read_line_buffer";
 
 export interface KeyEvent {
@@ -178,6 +179,16 @@ export interface UserspaceTerminal {
     word_wrap(text: string, width: number): string;
 }
 
+// dom event codes of simulated keys that aren't letters
+const SIMULATED_KEY_CODES: ReadonlyMap<string, string> = new Map([
+    [KEYS.enter, "Enter"],
+    [" ", "Space"],
+    [KEYS.up, "ArrowUp"],
+    [KEYS.down, "ArrowDown"],
+    [KEYS.left, "ArrowLeft"],
+    [KEYS.right, "ArrowRight"],
+]);
+
 const previous_word_start = (line: string, index: number): number => {
     // skip any spaces, then the word itself
     while (index > 0 && line[index - 1] === " ") {
@@ -317,9 +328,8 @@ export abstract class AbstractTerminal implements MirrorSource {
         const move_left = () => {
             if (buffer.current_index > 0) {
                 this.write("\b");
+                buffer.current_index--;
             }
-
-            buffer.current_index--;
         };
 
         const move_right = () => {
@@ -354,15 +364,13 @@ export abstract class AbstractTerminal implements MirrorSource {
         return new Promise<string>((resolve) => {
             const handlers: { [key_string: string]: KeyEventHandler } = {
                 // arrow left - move cursor left
-                "\x1b[D": move_left,
-                "\x1bOD": move_left,
+                [KEYS.left]: move_left,
 
                 // arrow right - move cursor right
-                "\x1b[C": move_right,
-                "\x1bOC": move_right,
+                [KEYS.right]: move_right,
 
                 // backspace - delete character
-                "\x7F": (_e, term) => {
+                [KEYS.backspace]: (_e, term) => {
                     if (buffer.current_line.length > 0 && buffer.current_index > 0) {
                         // get everything before the cursor
                         const before = buffer.current_line.slice(0, buffer.current_index - 1);
@@ -386,7 +394,7 @@ export abstract class AbstractTerminal implements MirrorSource {
                 },
 
                 // enter - finish line
-                "\r": (_e, term) => {
+                [KEYS.enter]: (_e, term) => {
                     if (handler_dispose) {
                         handler_dispose();
                     }
@@ -396,61 +404,58 @@ export abstract class AbstractTerminal implements MirrorSource {
                 },
 
                 // home - cursor to start
-                "\x1b[H": () => set_line(buffer.current_line, 0),
-                "\x1bOH": () => set_line(buffer.current_line, 0),
-                "\x1b[1~": () => set_line(buffer.current_line, 0),
-                "\x1b[7~": () => set_line(buffer.current_line, 0),
+                [KEYS.home]: () => set_line(buffer.current_line, 0),
 
                 // ctrl+a - cursor to start
-                "\x01": () => set_line(buffer.current_line, 0),
+                [KEYS.ctrl_a]: () => set_line(buffer.current_line, 0),
 
                 // end - cursor to end
-                "\x1b[F": () => set_line(buffer.current_line, buffer.current_line.length),
-                "\x1bOF": () => set_line(buffer.current_line, buffer.current_line.length),
-                "\x1b[4~": () => set_line(buffer.current_line, buffer.current_line.length),
-                "\x1b[8~": () => set_line(buffer.current_line, buffer.current_line.length),
+                [KEYS.end]: () => set_line(buffer.current_line, buffer.current_line.length),
 
                 // ctrl+e - cursor to end
-                "\x05": () => set_line(buffer.current_line, buffer.current_line.length),
+                [KEYS.ctrl_e]: () => set_line(buffer.current_line, buffer.current_line.length),
 
                 // ctrl+u - delete everything before the cursor
-                "\x15": () => set_line(buffer.current_line.slice(buffer.current_index), 0),
+                [KEYS.ctrl_u]: () => set_line(buffer.current_line.slice(buffer.current_index), 0),
 
                 // delete - delete the character after the cursor
-                "\x1b[3~": () => set_line(
+                [KEYS.delete]: () => set_line(
                     buffer.current_line.slice(0, buffer.current_index) + buffer.current_line.slice(buffer.current_index + 1),
                     buffer.current_index
                 ),
 
                 // ctrl+k - delete everything after the cursor
-                "\x0B": () => set_line(buffer.current_line.slice(0, buffer.current_index), buffer.current_index),
+                [KEYS.ctrl_k]: () => set_line(buffer.current_line.slice(0, buffer.current_index), buffer.current_index),
 
                 // ctrl+delete - delete the word after the cursor
-                "\x1b[3;5~": delete_next_word,
+                [KEYS.ctrl_delete]: delete_next_word,
 
                 // alt+d - delete the word after the cursor
-                "\x1bd": delete_next_word,
+                [KEYS.alt_d]: delete_next_word,
 
                 // ctrl+w, ctrl+backspace - delete the word before the cursor
-                "\x17": delete_previous_word,
-                "\x08": delete_previous_word,
-                "\x1b\x7F": delete_previous_word,
+                [KEYS.ctrl_w]: delete_previous_word,
+                [KEYS.ctrl_backspace]: delete_previous_word,
+                [KEYS.alt_backspace]: delete_previous_word,
 
                 // ctrl+left - move cursor to the start of the previous word
-                "\x1b[1;5D": move_to_previous_word,
-                "\x1bb": move_to_previous_word,
+                [KEYS.ctrl_left]: move_to_previous_word,
+                [KEYS.alt_b]: move_to_previous_word,
 
                 // ctrl+right - move cursor to the start of the next word
-                "\x1b[1;5C": move_to_next_word,
-                "\x1bf": move_to_next_word
+                [KEYS.ctrl_right]: move_to_next_word,
+                [KEYS.alt_f]: move_to_next_word
             };
 
             // register blocking catch all key handler which handles all keys during read_line
             handler_dispose = this.register_key_event_handler(
-                async (e) => {
-                    // check for custom handlers first
-                    if (e.key in custom_key_handlers) {
-                        const block = await custom_key_handlers[e.key](e, this, buffer);
+                async (raw_event) => {
+                    const e = {...raw_event, key: normalise_key(raw_event.key)};
+
+                    // check for custom handlers first. one for the exact code the terminal sent is used over the normalised one
+                    const custom_key = raw_event.key in custom_key_handlers ? raw_event.key : e.key;
+                    if (custom_key in custom_key_handlers) {
+                        const block = await custom_key_handlers[custom_key](e, this, buffer);
 
                         if (block) {
                             return;
@@ -652,7 +657,7 @@ export abstract class AbstractTerminal implements MirrorSource {
 
     protected _enqueue_key_event = (e: KeyEvent) => {
         // checked before queueing, as the queue waits on each handler and a hung one would hold ctrl+c back forever
-        if (e.key === "\u0003" && this.#interrupt_handlers.length > 0) {
+        if (e.key === KEYS.ctrl_c && this.#interrupt_handlers.length > 0) {
             // like a tty, input typed before the interrupt is discarded
             this.#key_event_queue.length = 0;
 
@@ -687,57 +692,17 @@ export abstract class AbstractTerminal implements MirrorSource {
     }
 
     protected _simulate_typing(text: string) {
-        // simulate key events for each character (lazy but it works great, no need to rewrite the key handler)
-        for (let i = 0; i < text.length; i++) {
-            const char = text[i];
-
-            let dom_event_code = `Key${char.toUpperCase()}`;
-            let key = char;
-
-            if (char === "\r") {
+        // simulate key events for each key (lazy but it works great, no need to rewrite the key handler)
+        for (const typed_key of split_keys(text)) {
+            if (typed_key === "\r") {
                 // skip, its CRLF
                 continue;
             }
 
-            if (char === "\n") {
-                key = "\r";
-                dom_event_code = "Enter";
-            }
+            const key = normalise_key(typed_key);
+            const code = SIMULATED_KEY_CODES.get(key) ?? `Key${key.toUpperCase()}`;
 
-            if (char === " ") {
-                dom_event_code = "Space";
-            }
-
-            // check for escape sequences e.g. arrow keys
-            if (char === "\x1b") {
-                if (i + 2 < text.length && text[i + 1] === "[") {
-                    const code = text[i + 2];
-                    let key_name = "";
-
-                    switch (code) {
-                        case "A":
-                            key_name = "ArrowUp";
-                            break;
-                        case "B":
-                            key_name = "ArrowDown";
-                            break;
-                        case "C":
-                            key_name = "ArrowRight";
-                            break;
-                        case "D":
-                            key_name = "ArrowLeft";
-                            break;
-                    }
-
-                    if (key_name) {
-                        dom_event_code = key_name;
-                        key = `\x1b[${code}`;
-                        i += 2; // skip the next two characters as they are part of the escape sequence
-                    }
-                }
-            }
-
-            this.#key_event_queue.push(({ key, domEvent: { code: dom_event_code } } as KeyEvent));
+            this.#key_event_queue.push(({ key, domEvent: { code } } as KeyEvent));
         }
 
         // if the queue is not being handled, handle it
@@ -775,11 +740,13 @@ export abstract class AbstractTerminal implements MirrorSource {
         return new Promise((resolve) => {
             const unregister_handler = this.register_key_event_handler(
                 (e) => {
-                    if (e.key === "\r") {
+                    const key = normalise_key(e.key);
+
+                    if (key === KEYS.enter) {
                         // if the key is enter, return the text
                         unregister_handler();
                         resolve(text);
-                    } else if (e.key === "\x7F") {
+                    } else if (key === KEYS.backspace) {
                         // if the key is backspace, remove the last character
                         if (text.length > 0) {
                             text = text.slice(0, -1);

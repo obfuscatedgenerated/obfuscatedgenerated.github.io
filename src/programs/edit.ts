@@ -1,6 +1,7 @@
 import type { KernelFuncs, Program } from "../types";
 import {type UserspaceTerminal} from "../kernel/term_ctl";
 import {ANSI, is_printable} from "../lib/ansi";
+import {KEYS, normalise_key} from "../lib/keys";
 import type {Remote} from "../kernel/rpc";
 
 const TAB_WIDTH = 4;
@@ -8,27 +9,6 @@ const TAB_WIDTH = 4;
 // rows used by the header (top), status line and footer (bottom)
 const TOP_RESERVED_ROWS = 1;
 const BOTTOM_RESERVED_ROWS = 2;
-
-// key sequences as sent by xterm (and most terminal clients, for telnet/ssh sessions)
-const KEYS = {
-    up: ["\x1b[A", "\x1bOA"],
-    down: ["\x1b[B", "\x1bOB"],
-    right: ["\x1b[C", "\x1bOC"],
-    left: ["\x1b[D", "\x1bOD"],
-    home: ["\x1b[H", "\x1bOH", "\x1b[1~", "\x1b[7~"],
-    end: ["\x1b[F", "\x1bOF", "\x1b[4~", "\x1b[8~"],
-    page_up: ["\x1b[5~"],
-    page_down: ["\x1b[6~"],
-    delete: ["\x1b[3~"],
-    f1: ["\x1bOP", "\x1b[11~"],
-    f2: ["\x1bOQ", "\x1b[12~"],
-    escape: ["\x1b"],
-    enter: ["\r", "\n", "\r\n"],
-    backspace: ["\x7f", "\b"],
-    tab: ["\t"],
-    ctrl_s: ["\x13"],
-    ctrl_c: ["\x03"],
-};
 
 const is_high_surrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;
 const is_low_surrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff;
@@ -400,8 +380,6 @@ class Editor {
     }
 }
 
-const key_matches = (key: string, sequences: string[]) => sequences.includes(key);
-
 const is_denied = (error: unknown) => error instanceof Error && error.name === "NotAllowedError";
 
 // the userspace filesystem refuses kernel protected paths, so these use the kernel's own, after the user has allowed it
@@ -530,10 +508,10 @@ export default {
             return pending_keys.shift() as string;
         };
 
-        const unregister_key_handler = await term.register_key_event_handler((event) => receive_key(event.key), {block: true});
+        const unregister_key_handler = await term.register_key_event_handler((event) => receive_key(normalise_key(event.key)), {block: true});
 
         // ctrl+c would otherwise kill the editor along with any unsaved changes
-        const pop_interrupt_handler = await term.push_interrupt_handler(() => receive_key("\x03"));
+        const pop_interrupt_handler = await term.push_interrupt_handler(() => receive_key(KEYS.ctrl_c));
 
         term.write(ENTER_ALT_BUFFER);
         editor.render();
@@ -550,49 +528,49 @@ export default {
                 editor.confirming_discard = false;
                 editor.status_message = "";
 
-                if (key_matches(key, KEYS.escape) || key_matches(key, KEYS.ctrl_c)) {
+                if (key === KEYS.escape || key === KEYS.ctrl_c) {
                     if (editor.modified && !was_confirming_discard) {
                         editor.confirming_discard = true;
                         editor.status_message = "Unsaved changes! Press ESC again to discard, or F1 to save & exit.";
                     } else {
                         running = false;
                     }
-                } else if (key_matches(key, KEYS.f1)) {
+                } else if (key === KEYS.f1) {
                     if (readonly) {
                         editor.status_message = "File is read-only, cannot save.";
                     } else if (await save()) {
                         saved = true;
                         running = false;
                     }
-                } else if (key_matches(key, KEYS.ctrl_s)) {
+                } else if (key === KEYS.ctrl_s) {
                     if (readonly) {
                         editor.status_message = "File is read-only, cannot save.";
                     } else if (await save()) {
                         saved = true;
                     }
-                } else if (key_matches(key, KEYS.up)) {
+                } else if (key === KEYS.up) {
                     editor.move_up();
-                } else if (key_matches(key, KEYS.down)) {
+                } else if (key === KEYS.down) {
                     editor.move_down();
-                } else if (key_matches(key, KEYS.left)) {
+                } else if (key === KEYS.left) {
                     editor.move_left();
-                } else if (key_matches(key, KEYS.right)) {
+                } else if (key === KEYS.right) {
                     editor.move_right();
-                } else if (key_matches(key, KEYS.home)) {
+                } else if (key === KEYS.home) {
                     editor.move_home();
-                } else if (key_matches(key, KEYS.end)) {
+                } else if (key === KEYS.end) {
                     editor.move_end();
-                } else if (key_matches(key, KEYS.page_up)) {
+                } else if (key === KEYS.page_up) {
                     editor.page_up();
-                } else if (key_matches(key, KEYS.page_down)) {
+                } else if (key === KEYS.page_down) {
                     editor.page_down();
-                } else if (key_matches(key, KEYS.enter)) {
+                } else if (key === KEYS.enter) {
                     editor.insert_newline();
-                } else if (key_matches(key, KEYS.backspace)) {
+                } else if (key === KEYS.backspace || key === KEYS.ctrl_backspace) {
                     editor.backspace();
-                } else if (key_matches(key, KEYS.delete)) {
+                } else if (key === KEYS.delete) {
                     editor.delete_forward();
-                } else if (key_matches(key, KEYS.tab)) {
+                } else if (key === KEYS.tab) {
                     editor.insert_text("\t");
                 } else if (!key.startsWith("\x1b")) {
                     // printable text (can be several characters at once over telnet/ssh). drop any control characters, keeping newlines

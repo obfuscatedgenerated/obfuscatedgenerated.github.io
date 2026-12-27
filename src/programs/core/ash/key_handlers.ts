@@ -4,13 +4,14 @@ import type {AshShell} from "./core";
 import type {UserspaceKernel} from "../../../kernel";
 import {TabCompleter} from "./tab_completion";
 import type {Remote} from "../../../kernel/rpc";
+import {KEYS} from "../../../lib/keys";
 
 export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<UserspaceKernel>): { [key: string]: UserspaceReadLineKeyHandler } => {
     const tab_completer = new TabCompleter(kernel, shell);
 
     return {
         // arrow up - previous history
-        "\x1b[A": (_e, term, buffer) => {
+        [KEYS.up]: (_e, term, buffer) => {
             const command = shell.memory.get_previous_history_entry();
 
             if (command) {
@@ -30,7 +31,7 @@ export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<User
         },
 
         // arrow down - next history
-        "\x1b[B": (_e, term, buffer) => {
+        [KEYS.down]: (_e, term, buffer) => {
             const command = shell.memory.get_next_history_entry();
 
             // bring cursor to end of line
@@ -54,12 +55,12 @@ export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<User
         },
 
         // tab - tab completion
-        "\t": async (_e, term, buffer) => {
+        [KEYS.tab]: async (_e, term, buffer) => {
             await tab_completer.complete(term, buffer);
         },
 
         // ctrl c - abort line
-        "\x03": async (_e, term, buffer) => {
+        [KEYS.ctrl_c]: async (_e, term, buffer) => {
             // print after the whole line, wherever the cursor is
             term.write(`${buffer.current_line.slice(buffer.current_index)}^C`);
 

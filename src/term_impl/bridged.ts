@@ -1,4 +1,5 @@
 import {AbstractTerminal, type KeyEvent} from "../kernel/term_ctl";
+import {KEYS} from "../lib/keys";
 
 /**
  * Options for a {@link BridgedTerminal}.
@@ -54,7 +55,7 @@ export class BridgedTerminal extends AbstractTerminal {
         this.#unregister_key_handler = this.#parent.register_key_event_handler((event) => this.#receive_key(event), {block: true});
 
         // the newest interrupt handler wins, so ctrl+c reaches this terminal rather than whatever owns the parent
-        this.#pop_interrupt_handler = this.#parent.push_interrupt_handler(() => this.#receive_key({key: "\u0003", domEvent: {code: "KeyC", ctrlKey: true} as KeyboardEvent}));
+        this.#pop_interrupt_handler = this.#parent.push_interrupt_handler(() => this.#receive_key({key: KEYS.ctrl_c, domEvent: {code: "KeyC", ctrlKey: true} as KeyboardEvent}));
     }
 
     #receive_key(event: KeyEvent) {
