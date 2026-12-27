@@ -1,8 +1,8 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 
-import {helper_completion_options} from "../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 // extract from ANSI to make code less verbose
 const {STYLE, PREFABS, FG} = ANSI;

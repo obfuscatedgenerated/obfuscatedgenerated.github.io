@@ -24,6 +24,7 @@
   },
   "homepage": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io#readme",
   "dependencies": {
+    "@ollieos/lib": "workspace:*",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-image": "^0.8.0",
     "@xterm/addon-web-links": "^0.11.0",

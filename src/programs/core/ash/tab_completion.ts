@@ -3,9 +3,9 @@ import type {ReadLineBuffer, UserspaceTerminal} from "../../../kernel/term_ctl";
 import type {Remote} from "../../../kernel/rpc";
 import type {AshShell} from "./core";
 
-import {ANSI} from "../../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import {type LineParseResultCommand, parse_line} from "./parser";
-import {complete_path} from "../../../lib/completion_helpers";
+import {complete_path} from "@ollieos/lib/completion_helpers";
 
 const {PREFABS, STYLE} = ANSI;
 

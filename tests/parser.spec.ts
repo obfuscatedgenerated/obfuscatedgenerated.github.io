@@ -1,7 +1,7 @@
 import {expect, test} from "@playwright/test";
 
-import {split_args} from "../src/lib/args";
-import {KEYS, normalise_key, split_keys} from "../src/lib/keys";
+import {split_args} from "@ollieos/lib/args";
+import {KEYS, normalise_key, split_keys} from "@ollieos/lib/keys";
 import {parse_line} from "../src/programs/core/ash/parser";
 
 const ARGS: [line: string, command: string, args: string[]][] = [

@@ -1,6 +1,6 @@
 import {ProcessContext} from "./processes";
 import {finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type sync_members} from "./rpc";
-import {absolute_from_source, absolute_path as resolve_absolute_path, join_path} from "../lib/path";
+import {absolute_from_source, absolute_path as resolve_absolute_path, join_path} from "@ollieos/lib/path";
 
 /**
  * Error thrown when a path is not found.

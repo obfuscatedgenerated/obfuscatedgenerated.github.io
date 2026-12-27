@@ -6,12 +6,12 @@ import {serialise_error} from "../../kernel/rpc/marshal";
 import type {ThreadEntry} from "../../kernel/isothreads";
 
 // local functions only exist where the module defining them was imported, so every module that calls define_local must be imported here
-import "../../lib/ansi";
-import "../../lib/capabilities";
-import "../../lib/path";
-import "../../lib/read_line_buffer";
-import "../../lib/timers";
-import {set_frame_dom} from "../../lib/window_dom";
+import "@ollieos/lib/ansi";
+import "@ollieos/lib/capabilities";
+import "@ollieos/lib/path";
+import "@ollieos/lib/read_line_buffer";
+import "@ollieos/lib/timers";
+import {set_frame_dom} from "@ollieos/lib/window_dom";
 
 interface WorkerStartMessage {
     source: string;

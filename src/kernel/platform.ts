@@ -1,4 +1,4 @@
-import {supports_capability} from "../lib/capabilities";
+import {supports_capability} from "@ollieos/lib/capabilities";
 import {finalise_userspace_proxy, type remote_as_declared, type sync_members} from "./rpc";
 import type {CapabilityArgs, CapabilityResult} from "./platform_capabilities";
 

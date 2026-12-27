@@ -1,4 +1,4 @@
-import {ANSI} from "../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import type {UserspaceProgramMainData} from "../../types";
 import type {kernel_funcs, WindowActionResult} from "./kernel_funcs";
 

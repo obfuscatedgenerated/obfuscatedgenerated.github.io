@@ -3,8 +3,8 @@ import type {UserspaceKernel, UserspaceSpawnResult} from "../../../kernel";
 import {UserspaceProcessContext} from "../../../kernel/processes";
 
 import {type UserspaceTerminal} from "../../../kernel/term_ctl";
-import {ANSI} from "../../../lib/ansi";
-import {show_help, split_args} from "../../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {show_help, split_args} from "@ollieos/lib/args";
 
 import {AshMemory} from "./memory";
 import {parse_line} from "./parser";

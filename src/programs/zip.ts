@@ -1,6 +1,6 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import {
     ARCHIVE_FORMATS,
     ArchiveError,
@@ -14,7 +14,7 @@ import {
     parse_format_name,
     savings_percent,
     write_archive,
-} from "../lib/archive";
+} from "@ollieos/lib/archive";
 
 const FLAGS = {
     recursive: "-r",

@@ -1,4 +1,4 @@
-import {parse_args} from "../../../lib/args";
+import {parse_args} from "@ollieos/lib/args";
 import type {Program} from "../../../types";
 
 import {AshShell} from "./core";

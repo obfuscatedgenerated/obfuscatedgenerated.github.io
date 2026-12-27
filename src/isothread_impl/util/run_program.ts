@@ -2,8 +2,8 @@ import {type ProgramEndpoint, type ProgramMain, RPCShim} from "../../kernel/rpc/
 import {serialise_error} from "../../kernel/rpc";
 import type {ThreadEntry} from "../../kernel/isothreads";
 import type {CompletionData, ThreadData} from "../../types";
-import {import_module_source} from "../../lib/module_source";
-import {collect_completions} from "../../lib/completions";
+import {import_module_source} from "@ollieos/lib/module_source";
+import {collect_completions} from "@ollieos/lib/completions";
 
 interface CompletionHost {
     register(complete: (data: CompletionData) => Promise<string[] | null>): Promise<void>;

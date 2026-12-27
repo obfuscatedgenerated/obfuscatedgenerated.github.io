@@ -1,5 +1,5 @@
 import {MirrorSource} from "./mirroring";
-import {get_local_id, type LocalFunction} from "../../lib/locals";
+import {get_local_id, type LocalFunction} from "@ollieos/lib/locals";
 
 /**
  * Describes how RPC should access members of the proxy.

@@ -1,4 +1,4 @@
-import {ANSI, word_wrap} from "./lib/ansi";
+import {ANSI, word_wrap} from "@ollieos/lib/ansi";
 
 import {Kernel, VirtualProgram} from "./kernel";
 

@@ -3,7 +3,7 @@ import type {KeyEvent} from "../../kernel/term_ctl";
 import type {UserspaceClientSocket} from "../../kernel/network";
 import type {SpawnResult} from "../../kernel";
 import {parse_line} from "../core/ash/parser";
-import {split_keys} from "../../lib/keys";
+import {split_keys} from "@ollieos/lib/keys";
 
 interface SSHMessageBase {
     type: string;

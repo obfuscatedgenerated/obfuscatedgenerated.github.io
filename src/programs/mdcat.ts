@@ -1,7 +1,7 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
-import {render_markdown} from "../lib/markdown";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
+import {render_markdown} from "@ollieos/lib/markdown";
 
 export default {
     name: "mdcat",

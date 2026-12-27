@@ -3,7 +3,7 @@ import type { Program } from "../../../types";
 import {ServiceManager} from "./services";
 import type {ProcessContext} from "../../../kernel/processes";
 
-import {ANSI} from "../../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 
 interface IgnitionIPCMessageBase {
     type: string;

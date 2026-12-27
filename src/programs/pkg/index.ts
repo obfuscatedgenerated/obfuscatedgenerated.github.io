@@ -2,15 +2,15 @@ import {add_subcommand} from "./add";
 import {remove_subcommand} from "./remove";
 
 import {type UserspaceTerminal} from "../../kernel/term_ctl";
-import {ANSI} from "../../lib/ansi";
-import {show_help} from "../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {show_help} from "@ollieos/lib/args";
 import type {Program} from "../../types";
 import type {UserspaceFileSystem} from "../../kernel/filesystem";
 import {list_subcommand} from "./list";
 import {info_subcommand} from "./info";
 import {browse_subcommand} from "./browse";
 import {migrate_subcommand} from "./migrate";
-import {MIGRATION_PATH} from "../../lib/pkg_migration";
+import {MIGRATION_PATH} from "@ollieos/lib/pkg_migration";
 import {kernel_funcs} from "./batch";
 
 export {kernel_funcs};
@@ -18,7 +18,7 @@ export {kernel_funcs};
 import type {UserspaceKernel, UserspaceSpawnResult} from "../../kernel";
 import type {ParentShell} from "../../abstract_shell";
 import type {Remote} from "../../kernel/rpc";
-import {helper_completion_options} from "../../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 import {read_subcommand} from "./read";
 
 

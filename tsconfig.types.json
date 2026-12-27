@@ -12,12 +12,12 @@
   "files": [
     "src/raw.d.ts",
     "src/kernel/index.ts",
-    "src/lib/ansi.ts",
-    "src/lib/args.ts",
-    "src/lib/completion_helpers.ts",
-    "src/lib/keys.ts",
-    "src/lib/web_storage.ts",
-    "src/lib/markdown.ts",
-    "src/lib/archive.ts"
+    "packages/lib/src/ansi.ts",
+    "packages/lib/src/args.ts",
+    "packages/lib/src/completion_helpers.ts",
+    "packages/lib/src/keys.ts",
+    "packages/lib/src/web_storage.ts",
+    "packages/lib/src/markdown.ts",
+    "packages/lib/src/archive.ts"
   ]
 }

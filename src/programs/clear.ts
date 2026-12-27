@@ -1,8 +1,8 @@
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import type { Program } from "../types";
 
-import {helper_completion_options} from "../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 export default {
     name: "clear",

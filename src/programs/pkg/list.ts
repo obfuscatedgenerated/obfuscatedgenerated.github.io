@@ -1,5 +1,5 @@
-import {ANSI} from "../../lib/ansi";
-import {parse_args} from "../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import { ProgramMainData } from "../../types"
 import {graph_query} from "./index";
 

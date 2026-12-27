@@ -1,6 +1,6 @@
 import type {Program, ProgramMainData} from "../types";
 import {type UserspaceTerminal} from "../kernel/term_ctl";
-import {ANSI} from "../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import type {Remote} from "../kernel/rpc";
 
 

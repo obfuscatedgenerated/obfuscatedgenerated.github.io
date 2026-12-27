@@ -11,6 +11,7 @@
   "author": "obfuscatedgenerated",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
+    "@ollieos/lib": "workspace:*",
     "canvas": "^3.1.0",
     "node-localstorage": "^3.0.5",
     "ollieos": "workspace:*",

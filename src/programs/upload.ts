@@ -1,8 +1,8 @@
 import type {Program} from "../types";
 import type {PlatformFile} from "../kernel/platform_capabilities";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
-import {helper_completion_directories} from "../lib/completion_helpers";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
+import {helper_completion_directories} from "@ollieos/lib/completion_helpers";
 
 export default {
     name: "upload",

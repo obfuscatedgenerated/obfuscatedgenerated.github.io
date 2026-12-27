@@ -1,4 +1,4 @@
-import {ANSI} from "../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import { ProgramMainData } from "../../types"
 import {graph_query, is_valid_pkg_name, LIB_DIR, PROGRAMS_MANIFEST, triggers} from "./index";
 import {apply_pkg_batch, create_pkg_batch, type PkgBatch} from "./batch";

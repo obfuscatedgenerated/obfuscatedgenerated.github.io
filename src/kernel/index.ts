@@ -32,10 +32,10 @@ import semver_validate from "semver/functions/valid";
 import semver_compare from "semver/functions/compare"
 import {sdk} from "./program_sdk";
 import {as_remote, finalise_userspace_proxy, type remote_as_declared, type sync_members} from "./rpc";
-import {collect_completions} from "../lib/completions";
-import {LEGACY_PACKAGE_BACKUP_ROOT, MIGRATION_PATH, type MigrationState} from "../lib/pkg_migration";
+import {collect_completions} from "@ollieos/lib/completions";
+import {LEGACY_PACKAGE_BACKUP_ROOT, MIGRATION_PATH, type MigrationState} from "@ollieos/lib/pkg_migration";
 import {AbstractIsoThreadManager} from "./isothreads";
-import {import_module_source} from "../lib/module_source";
+import {import_module_source} from "@ollieos/lib/module_source";
 import {LoopbackIsoThreadManager} from "../isothread_impl/loopback";
 import {type DiskInfo, type GuestSpec, Hypervisor, type UserspaceGuest} from "./hypervisor";
 

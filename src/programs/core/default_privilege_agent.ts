@@ -1,7 +1,7 @@
 import type { Program } from "../../types";
 import type {PrivilegeAgentRequest, PrivilegeRequestKind} from "../../kernel";
 
-import {ANSI} from "../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 
 export interface RequestStyle {
     title: string;

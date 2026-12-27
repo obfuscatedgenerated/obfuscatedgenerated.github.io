@@ -1,7 +1,7 @@
-import {ANSI, NEWLINE, ansi_escape_regex, ansi_unescaped_regex, is_printable, non_printable_regex, word_wrap} from "../lib/ansi";
+import {ANSI, NEWLINE, ansi_escape_regex, ansi_unescaped_regex, is_printable, non_printable_regex, word_wrap} from "@ollieos/lib/ansi";
 import {as_remote, finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type Remote, type sync_members} from "./rpc";
-import {KEYS, normalise_key, split_keys} from "../lib/keys";
-import {set_buffer_index, set_buffer_line} from "../lib/read_line_buffer";
+import {KEYS, normalise_key, split_keys} from "@ollieos/lib/keys";
+import {set_buffer_index, set_buffer_line} from "@ollieos/lib/read_line_buffer";
 
 export interface KeyEvent {
     key: string;

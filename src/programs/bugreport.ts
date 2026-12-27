@@ -1,7 +1,7 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 
-import {helper_completion_options} from "../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 const type_suffixes = {
     bug: "?assignees=&labels=awaiting+effort+estimate%2C+awaiting+triage%2C+bug%2C+unreviewed&template=bug-report-%F0%9F%90%9B.md&title=%5B%F0%9F%90%9B%5D+-+Descriptive%2C+short+title",

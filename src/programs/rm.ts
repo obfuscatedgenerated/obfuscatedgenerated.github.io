@@ -1,6 +1,6 @@
 import type { KernelFuncs, Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 
 // errors lose their class crossing from the kernel, so they are recognised by name or message
 const is_error_like = (error: unknown, name: string, message_prefix: string) =>

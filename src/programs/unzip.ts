@@ -1,6 +1,6 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import {
     ARCHIVE_FORMATS,
     type ArchiveEntry,
@@ -13,7 +13,7 @@ import {
     read_archive,
     safe_path_parts,
     savings_percent,
-} from "../lib/archive";
+} from "@ollieos/lib/archive";
 
 const FLAGS = {
     list: "-l",

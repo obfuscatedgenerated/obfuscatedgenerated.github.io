@@ -1,6 +1,6 @@
-import {ANSI} from "../../lib/ansi";
-import {parse_args} from "../../lib/args";
-import {render_markdown} from "../../lib/markdown";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
+import {render_markdown} from "@ollieos/lib/markdown";
 import type {ProgramMainData} from "../../types";
 import {graph_query, is_valid_pkg_name, repo_query} from "./index";
 

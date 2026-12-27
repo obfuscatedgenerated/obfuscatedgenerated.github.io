@@ -1,8 +1,8 @@
 import type { KernelFuncs, Program } from "../types";
-import {ANSI} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 
-import {helper_completion_directories} from "../lib/completion_helpers";
+import {helper_completion_directories} from "@ollieos/lib/completion_helpers";
 
 // the userspace filesystem refuses kernel protected paths, so this uses the kernel's own, after the user has allowed it
 export const kernel_funcs = {

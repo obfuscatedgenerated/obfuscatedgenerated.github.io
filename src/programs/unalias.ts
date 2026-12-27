@@ -1,6 +1,6 @@
 import type { Program } from "../types";
 
-import {helper_completion_options} from "../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 export default {
     name: "unalias",

@@ -1,5 +1,5 @@
-import {ANSI} from "../../lib/ansi";
-import {KEYS, normalise_key} from "../../lib/keys";
+import {ANSI} from "@ollieos/lib/ansi";
+import {KEYS, normalise_key} from "@ollieos/lib/keys";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import { ProgramMainData } from "../../types"
 import {graph_query, repo_query} from "./index";

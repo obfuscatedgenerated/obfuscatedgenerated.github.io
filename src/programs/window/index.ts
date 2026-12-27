@@ -1,5 +1,5 @@
-import {ANSI} from "../../lib/ansi";
-import {show_help} from "../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {show_help} from "@ollieos/lib/args";
 import type {Program} from "../../types";
 
 import {info_subcommand} from "./info";
@@ -9,7 +9,7 @@ import {hide_subcommand} from "./hide";
 import {close_subcommand} from "./close";
 import {center_subcommand} from "./center";
 import {kernel_funcs} from "./kernel_funcs";
-import {helper_completion_options} from "../../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 export {kernel_funcs};
 

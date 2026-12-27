@@ -1,7 +1,7 @@
-import {ANSI} from "../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import type { Program } from "../types";
 
-import {helper_completion_directories} from "../lib/completion_helpers";
+import {helper_completion_directories} from "@ollieos/lib/completion_helpers";
 
 export default {
     name: "cd",

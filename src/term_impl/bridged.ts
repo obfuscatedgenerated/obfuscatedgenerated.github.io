@@ -1,5 +1,5 @@
 import {AbstractTerminal, type KeyEvent} from "../kernel/term_ctl";
-import {KEYS} from "../lib/keys";
+import {KEYS} from "@ollieos/lib/keys";
 
 /**
  * Options for a {@link BridgedTerminal}.

@@ -1,7 +1,7 @@
 import type {Program} from "../../types";
 import type {UserspaceSpawnedProcessContext} from "../../kernel/processes";
 import type {Remote} from "../../kernel/rpc";
-import {ANSI} from "../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 
 export default {
     name: "jetty",

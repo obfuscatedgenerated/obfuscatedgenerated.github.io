@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI} from "../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 
 export default {
     name: "selfdestruct",

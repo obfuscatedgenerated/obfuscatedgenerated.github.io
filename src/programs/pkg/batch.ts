@@ -1,4 +1,4 @@
-import {ANSI} from "../../lib/ansi";
+import {ANSI} from "@ollieos/lib/ansi";
 import type {KernelFuncData} from "../../types";
 import type {UserspaceKernel} from "../../kernel";
 import type {AbstractFileSystem, UserspaceFileSystem} from "../../kernel/filesystem";

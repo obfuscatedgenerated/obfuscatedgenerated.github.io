@@ -1,8 +1,8 @@
 import type { KernelFuncs, Program } from "../types";
 import {type UserspaceTerminal} from "../kernel/term_ctl";
-import {ANSI, is_printable} from "../lib/ansi";
-import {parse_args} from "../lib/args";
-import {KEYS, normalise_key} from "../lib/keys";
+import {ANSI, is_printable} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
+import {KEYS, normalise_key} from "@ollieos/lib/keys";
 import type {Remote} from "../kernel/rpc";
 
 const TAB_WIDTH = 4;

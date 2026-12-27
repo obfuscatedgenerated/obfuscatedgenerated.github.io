@@ -4,7 +4,7 @@
  * @module
  */
 
-import type {ProgramMainData} from "../types";
+import type {ProgramMainData} from "../../../src/types";
 import {ANSI} from "./ansi";
 
 /**

@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI, strip_ansi} from "../lib/ansi";
+import {ANSI, strip_ansi} from "@ollieos/lib/ansi";
 
 import { default as img2ascii } from "imgToAscii";
 

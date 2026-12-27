@@ -1,5 +1,5 @@
 import {finalise_userspace_proxy, mirror_source, MirrorSource, type sync_members} from "./rpc";
-import {window_dom} from "../lib/window_dom";
+import {window_dom} from "@ollieos/lib/window_dom";
 
 export type WindowEvent = "close" | "hide" | "show" | "focus" | "move" | "rename" | "resize" | "maximise" | "restore";
 

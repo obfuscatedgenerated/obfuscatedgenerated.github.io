@@ -4,7 +4,7 @@ import type {AshShell} from "./core";
 import type {UserspaceKernel} from "../../../kernel";
 import {TabCompleter} from "./tab_completion";
 import type {Remote} from "../../../kernel/rpc";
-import {KEYS} from "../../../lib/keys";
+import {KEYS} from "@ollieos/lib/keys";
 import {UserspaceProcessContext} from "../../../kernel/processes";
 
 export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>): { [key: string]: UserspaceReadLineKeyHandler } => {

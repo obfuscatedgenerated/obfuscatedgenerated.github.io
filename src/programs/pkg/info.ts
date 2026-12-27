@@ -1,5 +1,5 @@
-import {ANSI} from "../../lib/ansi";
-import {parse_args} from "../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import type { ProgramMainData } from "../../types"
 import {graph_query, is_valid_pkg_name, is_valid_pkg_version, repo_query} from "./index";

@@ -1,10 +1,10 @@
-import {ANSI} from "../../lib/ansi";
-import {show_help} from "../../lib/args";
+import {ANSI} from "@ollieos/lib/ansi";
+import {show_help} from "@ollieos/lib/args";
 import type {Program} from "../../types";
 
 import {service_subcommand} from "./service";
 import {reload_services_subcommand} from "./reload_services";
-import {helper_completion_options} from "../../lib/completion_helpers";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
 // extract from ANSI to make code less verbose
 const {STYLE, PREFABS} = ANSI;

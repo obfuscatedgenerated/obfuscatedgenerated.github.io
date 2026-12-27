@@ -14,4 +14,4 @@ export {
     type ArchiveInput,
     type WrittenEntry,
     type ZipWriteOptions,
-} from "../lib/archive";
+} from "@ollieos/lib/archive";

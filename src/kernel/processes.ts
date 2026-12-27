@@ -10,7 +10,7 @@ import {
 } from "./network";
 import {AbstractTerminal, UserspaceTerminal} from "./term_ctl";
 import {finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type remote_as_declared, type sync_members} from "./rpc";
-import * as timers from "../lib/timers";
+import * as timers from "@ollieos/lib/timers";
 import type {RunThread, ThreadFuncs} from "../types";
 
 type ThreadRunner = (process: ProcessContext, name: string, input: unknown) => Promise<unknown>;

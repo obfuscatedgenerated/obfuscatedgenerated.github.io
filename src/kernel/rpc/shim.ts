@@ -21,7 +21,7 @@ import {
     type MarshalHooks,
     type UnmarshalHooks,
 } from "./marshal";
-import {get_local} from "../../lib/locals";
+import {get_local} from "@ollieos/lib/locals";
 import type {ProgramMainData} from "../../types";
 
 export type ProgramEndpoint = RPCEndpoint<RPCProgramToKernelMessage, RPCKernelToProgramMessage>;

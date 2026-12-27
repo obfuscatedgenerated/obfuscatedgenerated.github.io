@@ -1,5 +1,5 @@
-import {ANSI, ansi_escape_regex, ansi_unescaped_regex} from "../lib/ansi";
-import {parse_args} from "../lib/args";
+import {ANSI, ansi_escape_regex, ansi_unescaped_regex} from "@ollieos/lib/ansi";
+import {parse_args} from "@ollieos/lib/args";
 import type { Program } from "../types";
 
 export default {
