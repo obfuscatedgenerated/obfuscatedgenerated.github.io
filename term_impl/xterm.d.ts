@@ -1,5 +1,6 @@
 import { AbstractTerminal, KeyEvent } from "../kernel/term_ctl";
 import { ITerminalAddon, ITerminalOptions } from "@xterm/xterm";
+import { AbstractFileSystem } from "../kernel/filesystem";
 export declare class XTermTerminal extends AbstractTerminal {
     #private;
     get css(): string;
@@ -30,7 +31,14 @@ export declare class XTermTerminal extends AbstractTerminal {
     dispose(): void;
     /**
      * Listens for the title programs set through terminal escapes. Empty when they clear it.
+     * Returns a callback to remove the listener.
      */
-    on_title_change(listener: (title: string) => void): void;
+    on_title_change(listener: (title: string) => void): () => void;
+    /**
+     * Listens for files dragged and dropped onto the terminal.
+     * Returns a callback to remove the listener.
+     */
+    on_files_dropped(listener: (files: File[]) => void): () => void;
+    attach_default_file_drop(fs: AbstractFileSystem): () => void;
     constructor(xterm_opts?: ITerminalOptions);
 }

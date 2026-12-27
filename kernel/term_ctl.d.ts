@@ -255,6 +255,7 @@ export declare abstract class AbstractTerminal implements MirrorSource {
     push_interrupt_handler: (handler: () => void) => () => void;
     protected _enqueue_key_event: (e: KeyEvent) => void;
     protected _simulate_typing(text: string): void;
+    type_text(text: string): void;
     wait_for_keypress: () => Promise<KeyEvent>;
     get_text: (max_length?: number) => Promise<string>;
     /** @deprecated Import `word_wrap()` from `ollieos/lib/ansi` instead. */
