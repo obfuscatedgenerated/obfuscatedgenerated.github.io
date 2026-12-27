@@ -1,0 +1,51 @@
+/**
+ * The codes terminals send for keys, as found in {@link UserspaceKeyEvent.key}. Pass a key through {@link normalise_key} before comparing it, as terminals disagree on some of them.
+ *
+ * @group Keys
+ */
+export declare const KEYS: {
+    readonly up: "\u001B[A";
+    readonly down: "\u001B[B";
+    readonly right: "\u001B[C";
+    readonly left: "\u001B[D";
+    readonly home: "\u001B[H";
+    readonly end: "\u001B[F";
+    readonly page_up: "\u001B[5~";
+    readonly page_down: "\u001B[6~";
+    readonly delete: "\u001B[3~";
+    readonly escape: "\u001B";
+    readonly enter: "\r";
+    readonly tab: "\t";
+    readonly backspace: "";
+    readonly f1: "\u001BOP";
+    readonly f2: "\u001BOQ";
+    readonly f3: "\u001BOR";
+    readonly f4: "\u001BOS";
+    readonly ctrl_a: "\u0001";
+    readonly ctrl_c: "\u0003";
+    readonly ctrl_e: "\u0005";
+    readonly ctrl_k: "\v";
+    readonly ctrl_s: "\u0013";
+    readonly ctrl_u: "\u0015";
+    readonly ctrl_w: "\u0017";
+    readonly ctrl_backspace: "\b";
+    readonly ctrl_delete: "\u001B[3;5~";
+    readonly ctrl_left: "\u001B[1;5D";
+    readonly ctrl_right: "\u001B[1;5C";
+    readonly alt_b: "\u001Bb";
+    readonly alt_d: "\u001Bd";
+    readonly alt_f: "\u001Bf";
+    readonly alt_backspace: "\u001B";
+};
+/**
+ * Turns the different codes terminals send for the same key into the one in {@link KEYS}. Anything else is returned as it is.
+ *
+ * @group Keys
+ */
+export declare const normalise_key: (key: string) => string;
+/**
+ * Splits text from a terminal into keys, keeping the code of a special key together (e.g. "a\x1b[H" is "a" then home).
+ *
+ * @group Keys
+ */
+export declare const split_keys: (text: string) => string[];
