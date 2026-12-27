@@ -2,7 +2,13 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
-## 3.6.0 Tab completion of file paths
+## 3.7.0: File upload and download
+
+Added the `upload` and `download` commands to transfer files with the host system.
+
+Standardised platform capabilities and added the `requires_capabilities` field.
+
+## 3.6.0: Tab completion of file paths
 
 File paths can now be tab completed, closing one of the biggest usability gaps. Tab completion helpers are also now available to 3rd party programs.
 
