@@ -1,4 +1,5 @@
-import { type sync_members } from "./rpc";
+import { type remote_as_declared, type sync_members } from "./rpc";
+import type { CapabilityArgs, CapabilityResult } from "./platform_capabilities";
 /**
  * Describes a platform specific capability (e.g. haptics, share sheet).
  * @property name The unique name used to call the capability.
@@ -34,9 +35,12 @@ export interface UserspacePlatformAPI {
     get_platform_name(): string;
     get_capabilities(): PlatformCapability[];
     supports(capability_name: string): boolean;
-    call(capability_name: string, args?: unknown): Promise<unknown>;
+    /** @hidden */
+    readonly [remote_as_declared]?: (member: "call") => void;
+    call<Name extends string>(capability_name: Name, args?: CapabilityArgs<Name>): Promise<CapabilityResult<Name>>;
     /**
      * Opens a URL outside the OS, e.g. in a new browser tab. http(s) URLs open directly; any other scheme (e.g. steam://) asks the user first, and rejects with a "NotAllowedError" if denied.
+     * Every platform must implement this in some way.
      */
     open_url(url: string): Promise<void>;
 }

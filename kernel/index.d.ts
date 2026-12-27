@@ -62,6 +62,19 @@ export declare const USERSPACE_KERNEL_ANNOTATIONS: {
     readonly get_env_info: "constant";
 };
 /**
+ * A program as listed by the kernel.
+ * @property supported Whether everything the program needs is available here. It can't be spawned if not.
+ *
+ * @group Userspace
+ * @category Kernel
+ */
+export interface ListedProgram {
+    name: string;
+    metadata: ProgramMetadata;
+    builtin: boolean;
+    supported: boolean;
+}
+/**
  * Interface for interacting with the kernel from userspace.
  *
  * For the privileged API, see {@link Kernel}.
@@ -138,11 +151,7 @@ export interface UserspaceKernel<F extends KernelFuncs = KernelFuncs> {
         code_path?: string;
         metadata: ProgramMetadata;
     } | null>;
-    list_programs(): Promise<{
-        name: string;
-        metadata: ProgramMetadata;
-        builtin: boolean;
-    }[]>;
+    list_programs(): Promise<ListedProgram[]>;
     /**
      * Runs a program's tab completion. Isolated programs complete in their own thread, so their code never loads in the caller's realm.
      * @returns The completions, or null to fall back to default completion.
@@ -326,11 +335,7 @@ export declare class Kernel {
      * @param cwd The directory a relative path is resolved from.
      */
     find_program(name: string, cwd?: string): Promise<FoundProgram | null>;
-    list_programs(): Promise<{
-        name: string;
-        metadata: ProgramMetadata;
-        builtin: boolean;
-    }[]>;
+    list_programs(): Promise<ListedProgram[]>;
     /**
      * Runs a program's tab completion. Programs that would be isothreaded when spawned also complete in an isothread, so their code never loads in the kernel realm.
      * @returns The completions, or null to fall back to default completion.
