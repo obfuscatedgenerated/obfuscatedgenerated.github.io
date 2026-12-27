@@ -308,9 +308,9 @@ export class AshShell extends AbstractShell {
 
         let path = fs.get_cwd();
 
-        if (path.startsWith(fs.get_home())) {
-            // replace home with ~ at start of path only
-            path = path.replace(new RegExp(`^${fs.get_home()}`), "~");
+        const home = fs.get_home();
+        if (path === home || path.startsWith(`${home}/`)) {
+            path = `~${path.slice(home.length)}`;
         }
 
         // build result e.g. ~$

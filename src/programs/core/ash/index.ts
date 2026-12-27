@@ -80,6 +80,8 @@ export default {
                 term.writeln(`${term.ansi.PREFABS.error}No such working directory: ${workdir}${term.ansi.STYLE.reset_all}`);
                 return 1;
             }
+
+            process.cwd = fs.absolute(workdir);
         }
 
         let running = true;
