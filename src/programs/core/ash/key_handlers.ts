@@ -56,6 +56,18 @@ export const make_read_line_key_handlers = (shell: AshShell, kernel: Remote<User
         // tab - tab completion
         "\t": async (_e, term, buffer) => {
             await tab_completer.complete(term, buffer);
+        },
+
+        // ctrl c - abort line
+        "\x03": async (_e, term, buffer) => {
+            // print after the whole line, wherever the cursor is
+            term.write(`${buffer.current_line.slice(buffer.current_index)}^C`);
+
+            buffer.set_current_line("");
+            buffer.set_current_index(0);
+            shell.memory.current_history_index = 0;
+
+            await shell.insert_prompt(true);
         }
     }
 };
