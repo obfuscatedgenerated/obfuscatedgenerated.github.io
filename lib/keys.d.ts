@@ -28,6 +28,8 @@ export declare const KEYS: {
     readonly ctrl_s: "\u0013";
     readonly ctrl_u: "\u0015";
     readonly ctrl_w: "\u0017";
+    readonly ctrl_d: "\u0004";
+    readonly ctrl_l: "\f";
     readonly ctrl_backspace: "\b";
     readonly ctrl_delete: "\u001B[3;5~";
     readonly ctrl_left: "\u001B[1;5D";
