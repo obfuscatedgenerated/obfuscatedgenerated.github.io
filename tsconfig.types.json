@@ -16,6 +16,8 @@
     "src/lib/args.ts",
     "src/lib/completion_helpers.ts",
     "src/lib/keys.ts",
-    "src/lib/web_storage.ts"
+    "src/lib/web_storage.ts",
+    "src/lib/markdown.ts",
+    "src/lib/archive.ts"
   ]
 }

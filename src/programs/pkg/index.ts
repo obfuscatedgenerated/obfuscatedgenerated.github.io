@@ -19,6 +19,7 @@ import type {UserspaceKernel, UserspaceSpawnResult} from "../../kernel";
 import type {ParentShell} from "../../abstract_shell";
 import type {Remote} from "../../kernel/rpc";
 import {helper_completion_options} from "../../lib/completion_helpers";
+import {read_subcommand} from "./read";
 
 
 const REPO_URL = "https://ollieg.codes/pkg_repo";
@@ -711,8 +712,7 @@ export default {
             case "info":
                 return await info_subcommand(data);
             case "read":
-                term.writeln(`${PREFABS.error}Not implemented yet.${STYLE.reset_all}`);
-                break;
+                return await read_subcommand(data);
             case "browse":
                 return await browse_subcommand(data);
             case "clean":

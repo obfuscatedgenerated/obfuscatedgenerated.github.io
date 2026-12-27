@@ -39,6 +39,7 @@ export * as spark from "./spark";
 export * as hello_http from "./hello_http";
 export * as finger from "./finger";
 export * as vm from "./vm";
+export * as mdcat from "./mdcat";
 
 export * as zip from "./zip";
 export * as unzip from "./unzip";
