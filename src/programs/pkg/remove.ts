@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import { ProgramMainData } from "../../types"
 import {graph_query, is_valid_pkg_name, LIB_DIR, PROGRAMS_MANIFEST, triggers} from "./index";
 import {apply_pkg_batch, create_pkg_batch, type PkgBatch} from "./batch";
@@ -51,7 +51,7 @@ export const remove_subcommand = async (data: ProgramMainData, parent_batch?: Pk
     // iter over remaining args
     const total_pkgs = unique_args.length;
     while (unique_args.length >= 1) {
-        term.writeln(`${NEWLINE}${FG.gray}------------------------${STYLE.reset_all}${NEWLINE}`);
+        term.writeln(`\n${FG.gray}------------------------${STYLE.reset_all}\n`);
 
         const pkg = unique_args.shift()!;
 
@@ -156,14 +156,14 @@ export const remove_subcommand = async (data: ProgramMainData, parent_batch?: Pk
 
     // the command that started the batch applies it, so the user is only asked once
     if (!parent_batch) {
-        term.writeln(`${NEWLINE}${FG.gray}------------------------${STYLE.reset_all}${NEWLINE}`);
+        term.writeln(`\n${FG.gray}------------------------${STYLE.reset_all}\n`);
 
         if (!(await apply_pkg_batch(batch, kernel, term))) {
             return 1;
         }
     }
 
-    term.writeln(`${NEWLINE}${FG.magenta + STYLE.bold}========================${STYLE.reset_all}${NEWLINE}`);
+    term.writeln(`\n${FG.magenta + STYLE.bold}========================${STYLE.reset_all}\n`);
 
     if (error_count > 0) {
         term.writeln(`${PREFABS.error}Failed to remove ${error_count} package(s).${STYLE.reset_all}`);

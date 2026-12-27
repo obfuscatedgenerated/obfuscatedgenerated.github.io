@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 import type { Program } from "../types";
 
 import {helper_completion_options} from "../lib/completion_helpers";
@@ -48,7 +48,7 @@ export default {
                 return 1;
             }
 
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln(`${STYLE.bold}PID:${STYLE.no_bold_or_dim} ${process.pid}${STYLE.reset_all}`);
             term.writeln(`${STYLE.bold}Command:${STYLE.no_bold_or_dim} ${process.source_command.command}${STYLE.reset_all}`);
             term.writeln(`${STYLE.bold}Created:${STYLE.no_bold_or_dim} ${process.created_at.toLocaleString()}${STYLE.reset_all}`);
@@ -69,7 +69,7 @@ export default {
 
         const get_command_space = (subtract = 0) => " ".repeat(longest_command_length - subtract);
 
-        term.write(NEWLINE);
+        term.write("\n");
         term.writeln(`${STYLE.bold}PID\tCOMMAND${get_command_space(7)}\t\tCREATED${STYLE.reset_all}`);
         for (const pid of pids) {
             const process = (await pm.get_process(pid))!;

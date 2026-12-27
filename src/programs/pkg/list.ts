@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import { ProgramMainData } from "../../types"
 import {graph_query} from "./index";
 
@@ -18,7 +18,7 @@ export const list_subcommand = async (data: ProgramMainData) => {
         args.shift();
     }
 
-    term.write(NEWLINE);
+    term.write("\n");
 
     const pkg_names = graph_query.list_pkgs(only_top_level);
 

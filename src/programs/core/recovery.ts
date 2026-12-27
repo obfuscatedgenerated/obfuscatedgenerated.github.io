@@ -1,6 +1,6 @@
 import type {Program} from "../../types";
 
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 
 export default {
     name: "recovery",
@@ -27,14 +27,14 @@ export default {
 
             term.writeln("RECOVERY ENVIRONMENT");
             term.writeln("===================");
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln("1. Reboot");
             term.writeln("2. ash shell without startup scripts");
             term.writeln("3. Reset bootloader and reboot");
             term.writeln("4. Wipe filesystem and reboot");
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln("X: Exit recovery");
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln("Press the corresponding key to select an option.");
 
             if (typeof window !== "undefined") {
@@ -47,11 +47,11 @@ export default {
 
             switch (key.key.toLowerCase()) {
                 case "1":
-                    term.writeln(NEWLINE + "Rebooting...");
+                    term.writeln("\nRebooting...");
                     window.location.reload();
                     break;
                 case "2": {
-                    term.writeln(NEWLINE + "Starting ash shell without startup scripts...");
+                    term.writeln("\nStarting ash shell without startup scripts...");
                     term.write(CURSOR.visible);
 
                     // TODO: bypass the privilege agent instead
@@ -78,7 +78,7 @@ export default {
                         break;
                     }
 
-                    term.writeln(NEWLINE + "Resetting bootloader...");
+                    term.writeln("\nResetting bootloader...");
 
                     // delete /boot/init, /etc/boot_target, /etc/default_shell, /sys/privilege_agent
                     const fs = kernel.get_fs();
@@ -124,7 +124,7 @@ export default {
                         break;
                     }
 
-                    term.writeln(NEWLINE + "Wiping filesystem...");
+                    term.writeln("\nWiping filesystem...");
 
                     const fs = kernel.get_fs();
                     try {
@@ -139,7 +139,7 @@ export default {
                 }
                     break;
                 case "x":
-                    term.writeln(NEWLINE + "Exiting recovery.");
+                    term.writeln("\nExiting recovery.");
                     running = false;
                     break;
                 default:

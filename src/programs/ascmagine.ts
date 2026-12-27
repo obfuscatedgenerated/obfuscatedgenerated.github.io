@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 
 import { default as img2ascii } from "imgToAscii";
 
@@ -10,7 +10,7 @@ const convert_to_ascii = async (url: string, size: number): Promise<string> => {
     await img.loadImage;
 
     // convert newlines in string
-    const ascii = img.stringANSI8BitColor.replace(/\n/g, NEWLINE);
+    const ascii = img.stringANSI8BitColor;
     return ascii;
 }
 

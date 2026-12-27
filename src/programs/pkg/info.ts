@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import type { ProgramMainData } from "../../types"
 import {graph_query, is_valid_pkg_name, is_valid_pkg_version, repo_query} from "./index";
@@ -17,7 +17,7 @@ interface PkgInfo {
 }
 
 const print_info = (term: Remote<UserspaceTerminal>, pkg_name: string, pkg_version: string, pkg_data: PkgInfo, installed: boolean) => {
-    term.write(NEWLINE);
+    term.write("\n");
 
     term.writeln(`Package: ${STYLE.bold}${pkg_name}${STYLE.no_bold_or_dim}`);
     term.writeln(`Version: ${STYLE.bold}${pkg_version}${STYLE.no_bold_or_dim}`);
@@ -35,7 +35,7 @@ const print_info = (term: Remote<UserspaceTerminal>, pkg_name: string, pkg_versi
     }
 
     if (pkg_data.long_desc) {
-        term.write(NEWLINE);
+        term.write("\n");
         term.writeln(`Long description available. Use ${PREFABS.program_name}pkg${STYLE.reset_all + STYLE.italic} read${STYLE.reset_all} ${pkg_name} to read it.`);
     }
 }

@@ -1,10 +1,10 @@
 import type { Program } from "../types";
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 
 export default {
     name: "webget",
     description: "Downloads a file from the World Wide Web.",
-    usage_suffix: "url filepath [-o] [-n] [-X method] [-H header] [-B body]",
+    usage_suffix: "url filepath [-o] [-X method] [-H header] [-B body]",
     arg_descriptions: {
         "Arguments:": {
             "url": "The URL to download from.",
@@ -14,7 +14,6 @@ export default {
             "System flags:": {
                 "-h": "Print this help message.",
                 "-o": "Overwrite existing files.",
-                "-n": "Do not replace newlines with the current system's newline character, store as a binary (binary mode).",
             },
             "Request flags:": {
                 "-X": "Specify a custom HTTP method. (default: GET)",
@@ -27,7 +26,6 @@ export default {
     // TODO: completion
     main: async (data) => {
         // TODO: replace filename with using piping and send content to stdout
-        // TODO: automatically guess binary mode based on file extension or recieved header
 
         // extract from data to make code less verbose
         const { kernel, shell, args, term } = data;
@@ -68,7 +66,6 @@ export default {
 
         let file_path = "";
         let overwrite = false;
-        let binary = false;
         let method = "GET";
         const headers: Map<string, string> = new Map();
         let body: string | null = null;
@@ -125,9 +122,6 @@ export default {
                     break;
                 case "-o":
                     overwrite = true;
-                    break;
-                case "-n":
-                    binary = true;
                     break;
                 default:
                     if (file_path === "") {
@@ -223,17 +217,8 @@ export default {
             return 1;
         }
 
-        if (binary) {
-            // write the file as binary
-            const buffer = await response.arrayBuffer();
-
-            await fs.write_file(abs_path, new Uint8Array(buffer), true);
-        } else {
-            // write the file as text
-            const text = await response.text();
-
-            await fs.write_file(abs_path, text.replace(/\r?\n/g, NEWLINE), true);
-        }
+        // written exactly as received, so line endings are only converted when shown
+        await fs.write_file(abs_path, new Uint8Array(await response.arrayBuffer()), true);
 
         // reset readonly state (must've be writable or else this wouldn't be reached)
         await fs.set_readonly(abs_path, false);

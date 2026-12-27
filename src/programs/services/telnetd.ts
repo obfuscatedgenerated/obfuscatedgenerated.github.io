@@ -62,12 +62,12 @@ export default {
 
             write(dat: string | Uint8Array, callback?: () => void) {
                 const text = typeof dat === "string" ? dat : new TextDecoder().decode(dat);
-                this.#socket.send(text.replaceAll("\n", "\r\n")).then(callback);
+                this.#socket.send(text.replace(/\r?\n/g, "\r\n")).then(callback);
             }
 
             writeln(dat: string | Uint8Array, callback?: () => void) {
                 const text = typeof dat === "string" ? dat : new TextDecoder().decode(dat);
-                this.#socket.send(text.replaceAll("\n", "\r\n") + "\r\n").then(callback);
+                this.#socket.send(text.replace(/\r?\n/g, "\r\n") + "\r\n").then(callback);
             }
 
             focus() {

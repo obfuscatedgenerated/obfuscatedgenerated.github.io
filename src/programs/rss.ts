@@ -1,6 +1,6 @@
 import type { Program } from "../types";
 
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 
 import { convert as convert_html_to_text } from "html-to-text";
 
@@ -184,8 +184,8 @@ export default {
             return 1;
         }
 
-        // get the text and convert newlines (\r\n or \n) to the terminal's newline
-        const text = (await response.text()).replace(/\r\n|\n/g, NEWLINE);
+        // get the text
+        const text = await response.text();
 
         // parse the text
         const parser = new DOMParser();
@@ -202,7 +202,7 @@ export default {
             return 1;
         }
 
-        term.write(NEWLINE);
+        term.write("\n");
 
         // print the title if it exists
         const feed_title = get_field(doc, DocType.FEED, "title") ?? "Untitled feed";
@@ -216,9 +216,9 @@ export default {
         const site_description = get_field(doc, DocType.FEED, "description") ?? "";
         term.writeln(`${site_description}`);
 
-        term.write(NEWLINE);
+        term.write("\n");
         term.writeln(`${FG.gray}------${STYLE.reset_all}`);
-        term.write(NEWLINE);
+        term.write("\n");
 
         // get the items
         const items = doc.getElementsByTagName("item");
@@ -253,7 +253,7 @@ export default {
                 // if the description is html, attempt to convert it to plaintext
                 if (HTML_TAG_REGEX.test(description)) {
                     term.writeln(`${FG.gray}(interpreting description as HTML)${STYLE.reset_all}`)
-                    term.write(NEWLINE);
+                    term.write("\n");
 
                     // reparse as html
                     description = get_field(item, DocType.ITEM, "description", true) ?? "";
@@ -344,9 +344,6 @@ export default {
 
                 // trim start and end whitespace
                 description = description.trim();
-
-                // replace newlines again in case the description was html
-                description = description.replace(/\r\n|\n/g, NEWLINE);
             }
 
             // pubDate
@@ -356,15 +353,15 @@ export default {
             term.writeln(`${FG.green + STYLE.bold + STYLE.underline}${item_title}${STYLE.reset_all}`);
             term.writeln(`${FG.cyan}${link}${STYLE.reset_all}`);
             term.writeln(`${FG.yellow}${date}${STYLE.reset_all}`);
-            term.write(NEWLINE);
+            term.write("\n");
 
             if (!no_content) {
                 term.writeln(`${description}`);
-                term.write(NEWLINE);
+                term.write("\n");
             }
 
             term.writeln(`${FG.gray}------${STYLE.reset_all}`);
-            term.write(NEWLINE);
+            term.write("\n");
         }
 
         return 0;

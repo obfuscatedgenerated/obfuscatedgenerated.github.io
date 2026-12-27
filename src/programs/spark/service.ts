@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import {ProgramMainData} from "../../types"
 
 import type {IgnitionIPCReply} from "../core/ignition";
@@ -70,7 +70,7 @@ export const service_subcommand = async (data: ProgramMainData) => {
         on_data = (msg_data: unknown) => {
             const status = msg_data as ServiceStatus;
 
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln(`${FG.cyan}Service ID:${STYLE.reset_all} ${service_id}`);
 
             term.write(`${FG.cyan}Status: ${STYLE.reset_all}`);

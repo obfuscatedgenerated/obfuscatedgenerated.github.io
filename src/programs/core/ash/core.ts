@@ -3,7 +3,7 @@ import type {UserspaceKernel, UserspaceSpawnResult} from "../../../kernel";
 import {UserspaceProcessContext} from "../../../kernel/processes";
 
 import {type UserspaceTerminal} from "../../../kernel/term_ctl";
-import {ANSI, NEWLINE} from "../../../lib/ansi";
+import {ANSI} from "../../../lib/ansi";
 
 import {AshMemory} from "./memory";
 import {parse_line} from "./parser";
@@ -288,7 +288,7 @@ export class AshShell extends AbstractShell {
         if (await fs.exists(path)) {
             // iter through the lines of the file and execute them
             const content = await fs.read_file(path) as string;
-            for (const line of content.split(NEWLINE)) {
+            for (const line of content.split(/\r?\n/)) {
                 // TODO: catch errors
                 await this.execute(line);
             }
@@ -321,7 +321,7 @@ export class AshShell extends AbstractShell {
         const term = this.#term;
 
         if (newline) {
-            term.write(NEWLINE);
+            term.write("\n");
         }
 
         // resolve a promise when writing is complete

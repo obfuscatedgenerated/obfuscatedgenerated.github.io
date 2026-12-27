@@ -1,7 +1,7 @@
 import type { Program } from "../../types";
 import type {PrivilegeAgentRequest, PrivilegeRequestKind} from "../../kernel";
 
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 
 export interface RequestStyle {
     title: string;
@@ -103,32 +103,32 @@ export default {
                     handling: true
                 });
 
-                term.writeln(`${NEWLINE}${ANSI.STYLE.bold}${style.background}${ANSI.FG.white}${style.title}${ANSI.STYLE.reset_all}${ANSI.BG.gray}${NEWLINE}`);
+                term.writeln(`\n${ANSI.STYLE.bold}${style.background}${ANSI.FG.white}${style.title}${ANSI.STYLE.reset_all}${ANSI.BG.gray}\n`);
 
                 term.writeln(`Process PID ${process.pid} (${process.source_command.command}) ${style.asking}`);
 
                 if (style.reason_from_program) {
-                    term.writeln(`The process gave the following reason for the request:${NEWLINE}`);
-                    term.writeln(`${ANSI.STYLE.bold}${ANSI.FG.yellow}"${reason}"${ANSI.FG.reset}${ANSI.STYLE.no_bold_or_dim}${NEWLINE}`);
+                    term.writeln("The process gave the following reason for the request:\n");
+                    term.writeln(`${ANSI.STYLE.bold}${ANSI.FG.yellow}"${reason}"${ANSI.FG.reset}${ANSI.STYLE.no_bold_or_dim}\n`);
                 } else {
-                    term.writeln(`${NEWLINE}${ANSI.STYLE.bold}${ANSI.FG.yellow}${reason}${ANSI.FG.reset}${ANSI.STYLE.no_bold_or_dim}${NEWLINE}`);
+                    term.writeln(`\n${ANSI.STYLE.bold}${ANSI.FG.yellow}${reason}${ANSI.FG.reset}${ANSI.STYLE.no_bold_or_dim}\n`);
                 }
 
                 term.writeln(style.consequence);
 
-                term.writeln(`${NEWLINE}${style.question} PID ${process.pid}? (y/n)${ANSI.STYLE.reset_all}${ANSI.CURSOR.invisible}`);
+                term.writeln(`\n${style.question} PID ${process.pid}? (y/n)${ANSI.STYLE.reset_all}${ANSI.CURSOR.invisible}`);
 
                 const event = await term.wait_for_keypress();
                 term.write(ANSI.CURSOR.visible);
 
                 if (event.key.toLowerCase() === "y") {
-                    term.writeln(`${NEWLINE}${ANSI.BG.green}${ANSI.FG.white}Request granted.${ANSI.STYLE.reset_all}${NEWLINE}`);
+                    term.writeln(`\n${ANSI.BG.green}${ANSI.FG.white}Request granted.${ANSI.STYLE.reset_all}\n`);
                     ipc.channel_send(channel_id, {
                         process,
                         granted: true
                     });
                 } else {
-                    term.writeln(`${NEWLINE}${ANSI.BG.red}${ANSI.FG.white}Request denied.${ANSI.STYLE.reset_all}${NEWLINE}`);
+                    term.writeln(`\n${ANSI.BG.red}${ANSI.FG.white}Request denied.${ANSI.STYLE.reset_all}\n`);
                     ipc.channel_send(channel_id, {
                         process,
                         granted: false

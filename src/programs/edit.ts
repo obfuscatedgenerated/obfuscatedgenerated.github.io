@@ -1,6 +1,6 @@
 import type { KernelFuncs, Program } from "../types";
 import {type UserspaceTerminal} from "../kernel/term_ctl";
-import {ANSI, NEWLINE, is_printable} from "../lib/ansi";
+import {ANSI, is_printable} from "../lib/ansi";
 import type {Remote} from "../kernel/rpc";
 
 const TAB_WIDTH = 4;
@@ -148,12 +148,15 @@ class Editor {
     readonly #filename: string;
     readonly #readonly: boolean;
 
+    // files are saved with the line endings they were loaded with
+    readonly #newline: string;
+
     constructor(term: Remote<UserspaceTerminal>, content: string, filename: string, readonly: boolean) {
         this.#term = term;
         this.#filename = filename;
         this.#readonly = readonly;
 
-        // accept either line ending when loading, files are saved with the system NEWLINE
+        this.#newline = content.includes("\r\n") ? "\r\n" : "\n";
         this.lines = content.split(/\r?\n/);
     }
 
@@ -162,7 +165,7 @@ class Editor {
     }
 
     get content() {
-        return this.lines.join(NEWLINE);
+        return this.lines.join(this.#newline);
     }
 
     get #text_height() {

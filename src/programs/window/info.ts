@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import { ProgramMainData } from "../../types"
 
 // extract from ANSI to make code less verbose
@@ -10,7 +10,7 @@ export const info_subcommand = async (data: ProgramMainData) => {
     // remove subcommand name
     args.shift();
 
-    term.write(NEWLINE);
+    term.write("\n");
 
     const wm = kernel.get_window_manager();
     const all_windows = await wm!.get_all_windows();

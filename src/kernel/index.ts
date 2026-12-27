@@ -27,7 +27,6 @@ import {
 } from "../types";
 
 import {type AbstractTerminal} from "./term_ctl";
-import {NEWLINE} from "../lib/ansi";
 
 import semver_validate from "semver/functions/valid";
 import semver_compare from "semver/functions/compare"
@@ -1014,11 +1013,11 @@ export class Kernel {
             const proc = proc_mgr.get_process(pid);
 
             if (proc) {
-                process_info += `- PID ${proc.pid}: ${proc.source_command.command} (started at ${proc.created_at.toISOString()})${NEWLINE}`;
+                process_info += `- PID ${proc.pid}: ${proc.source_command.command} (started at ${proc.created_at.toISOString()})\n`;
             }
         }
 
-        // remove last NEWLINE
+        // remove last newline
         process_info = process_info.trimEnd();
 
         // collect all terminals in use
@@ -1121,12 +1120,12 @@ export class Kernel {
                     return await Promise.race([init_exit, this.#ended]);
                 } catch (e) {
                     console.error(e);
-                    this.panic(`init program ${init_program} error!`, e.toString() + NEWLINE + e.stack);
+                    this.panic(`init program ${init_program} error!`, e.toString() + "\n" + e.stack);
                     return await this.#ended;
                 }
             } catch (e) {
                 console.error(e);
-                this.panic(`Failed to start init program ${init_program}!`, e.toString() + NEWLINE + e.stack);
+                this.panic(`Failed to start init program ${init_program}!`, e.toString() + "\n" + e.stack);
                 return await this.#ended;
             }
         } finally {
@@ -1167,7 +1166,7 @@ export class Kernel {
         const state: MigrationState = {backup_dir, packages: legacy_packages, graph_reset: false};
         await fs.write_file(MIGRATION_PATH, JSON.stringify(state));
 
-        this.#term.writeln(`Packages need to be reinstalled after an update. Run 'pkg migrate' to reinstall them (old files are kept in ${backup_dir}).${NEWLINE}`);
+        this.#term.writeln(`Packages need to be reinstalled after an update. Run 'pkg migrate' to reinstall them (old files are kept in ${backup_dir}).\n`);
     }
 
     async #handle_privilege_request({reason, kind, process, resolve}: EnqueuedPrivilegeRequest) {

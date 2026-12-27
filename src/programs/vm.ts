@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 
 import {helper_completion_options} from "../lib/completion_helpers";
 
@@ -88,7 +88,7 @@ export default {
                     });
 
                     if (end_reason.kind === "panic") {
-                        term.writeln(`${PREFABS.error}Virtual machine panicked: ${end_reason.message}${NEWLINE}${end_reason.debug_info ?? ""}${STYLE.reset_all}`);
+                        term.writeln(`${PREFABS.error}Virtual machine panicked: ${end_reason.message}\n${end_reason.debug_info ?? ""}${STYLE.reset_all}`);
                         return 1;
                     }
 

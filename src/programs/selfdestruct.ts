@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI, NEWLINE} from "../lib/ansi";
+import {ANSI} from "../lib/ansi";
 
 export default {
     name: "selfdestruct",
@@ -54,7 +54,7 @@ export default {
         await fs.erase_all();
         globalThis.localStorage?.removeItem("fetch_ttl_cache");
 
-        term.writeln(`${NEWLINE}Thank you for using OllieOS!${NEWLINE}`);
+        term.writeln("\nThank you for using OllieOS!\n");
 
         // TODO: talk to ignition instead of using shutdown command
         return await (await kernel.spawn(process, "shutdown", ["-r", "-t", "3000"], shell)).completion;

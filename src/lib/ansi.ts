@@ -9,6 +9,9 @@
 
 import {define_local} from "./locals";
 
+/**
+ * @deprecated Use "\n". Every terminal starts a new line for it, and it is what files use. Protocols that need "\r\n" should write it out.
+ */
 export const NEWLINE = "\r\n";
 
 // freezes a table of escape codes while keeping its values typed as string (Object.freeze alone narrows them to literals)
@@ -142,7 +145,7 @@ export const strip_ansi = (text: string): string => text.replace(ansi_unescaped_
  * @group ANSI
  */
 export const word_wrap = define_local("ansi.word_wrap", (text: string, width: number): string => {
-    const lines = text.split(NEWLINE);
+    const lines = text.split(/\r?\n/);
     const wrapped_lines: string[] = [];
 
     for (const line of lines) {
@@ -167,5 +170,5 @@ export const word_wrap = define_local("ansi.word_wrap", (text: string, width: nu
         wrapped_lines.push(current_line);
     }
 
-    return wrapped_lines.join(NEWLINE);
+    return wrapped_lines.join("\n");
 });

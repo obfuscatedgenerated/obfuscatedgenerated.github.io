@@ -1,5 +1,4 @@
 import type {Program} from "../../../types";
-import {NEWLINE} from "../../../lib/ansi";
 
 import {AshShell} from "./core";
 import {make_read_line_key_handlers} from "./key_handlers";
@@ -33,13 +32,13 @@ export default {
         const absolute_rc = fs.absolute("~/.ashrc");
 
         // create .ash_profile file if it doesn't exist
-        const profile_content = `# ash configuration file${NEWLINE}# This file is run at login.${NEWLINE}${NEWLINE}cat /etc/motd.txt${NEWLINE}echo "OllieOS v$VERSION ($ENV)"${NEWLINE}`;
+        const profile_content = "# ash configuration file\n# This file is run at login.\n\ncat /etc/motd.txt\necho \"OllieOS v$VERSION ($ENV)\"\n";
         if (!(await fs.exists(absolute_profile))) {
             await fs.write_file(absolute_profile, profile_content);
         }
 
         // create .ashrc file if it doesn't exist
-        const rc_content = `# ash configuration file${NEWLINE}# This file is run when a shell is created.${NEWLINE}${NEWLINE}`;
+        const rc_content = "# ash configuration file\n# This file is run when a shell is created.\n\n";
         if (!(await fs.exists(absolute_rc))) {
             await fs.write_file(absolute_rc, rc_content);
         }

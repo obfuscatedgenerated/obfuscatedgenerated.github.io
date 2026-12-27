@@ -1,5 +1,4 @@
 import type {Program} from "../types";
-import {NEWLINE} from "../lib/ansi";
 
 export default {
     name: "finger",
@@ -51,7 +50,7 @@ export default {
                 socket.add_event_listener("close", resolve);
             });
         } catch (err) {
-            term.writeln(`${term.ansi.PREFABS.error}Failed to connect to ${host}:79.${NEWLINE}${err}${term.ansi.STYLE.reset_all}`);
+            term.writeln(`${term.ansi.PREFABS.error}Failed to connect to ${host}:79.\n${err}${term.ansi.STYLE.reset_all}`);
         }
 
         return 0;

@@ -2,7 +2,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { ImageAddon } from "@xterm/addon-image";
 
-import {ANSI, NEWLINE, word_wrap} from "./lib/ansi";
+import {ANSI, word_wrap} from "./lib/ansi";
 
 import {Kernel, VirtualProgram} from "./kernel";
 
@@ -120,7 +120,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
 
     // if this is a small screen, show a message
     if (window.innerWidth < 600) {
-        const wrapped = word_wrap(`${ANSI.BG.red + ANSI.FG.white}Warning: The screen that the terminal is running on is rather small!${NEWLINE + NEWLINE}Some programs may not display correctly, consider using a larger screen such as a computer or tablet.${NEWLINE + NEWLINE}An alternative interface is in the works.${ANSI.STYLE.reset_all}`, term.cols);
+        const wrapped = word_wrap(`${ANSI.BG.red + ANSI.FG.white}Warning: The screen that the terminal is running on is rather small!\n\nSome programs may not display correctly, consider using a larger screen such as a computer or tablet.\n\nAn alternative interface is in the works.${ANSI.STYLE.reset_all}`, term.cols);
         term.writeln(wrapped);
     }
 

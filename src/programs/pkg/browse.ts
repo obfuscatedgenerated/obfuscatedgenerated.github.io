@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import type {UserspaceTerminal} from "../../kernel/term_ctl";
 import { ProgramMainData } from "../../types"
 import {graph_query, repo_query} from "./index";
@@ -27,7 +27,7 @@ const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, 
 
     term.clear();
 
-    term.write(NEWLINE);
+    term.write("\n");
     term.writeln(`${STYLE.bold}${FG.cyan}${pkg_name}`);
     term.write(STYLE.dim);
     term.writeln("=".repeat(pkg_name.length));
@@ -36,13 +36,13 @@ const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, 
     // check for installed version
     const installed_version = graph_query.get_pkg_version(pkg_name);
 
-    term.write(NEWLINE);
+    term.write("\n");
     term.writeln(`${STYLE.bold}Available versions:${STYLE.no_bold_or_dim}`);
     for (const version of pkg_versions) {
         term.writeln(`  - ${version} ${installed_version === version ? `${STYLE.italic}(installed)${STYLE.reset_all}` : ""}`);
     }
 
-    term.write(NEWLINE);
+    term.write("\n");
     term.writeln(`${STYLE.bold}Description:${STYLE.no_bold_or_dim} ${pkg_data.description || "No description provided."}`);
     term.writeln(`${STYLE.bold}Author:${STYLE.no_bold_or_dim} ${pkg_data.author || "Unknown"}`);
     term.writeln(`${STYLE.bold}License:${STYLE.no_bold_or_dim} ${pkg_data.license || "Unknown"}`);
@@ -51,7 +51,7 @@ const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, 
 
     if (pkg_data.homepage_url) {
         if (!printed_link_header) {
-            term.write(NEWLINE);
+            term.write("\n");
             printed_link_header = true;
         }
 
@@ -60,14 +60,14 @@ const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, 
 
     if (pkg_data.repo_url) {
         if (!printed_link_header) {
-            term.write(NEWLINE);
+            term.write("\n");
             printed_link_header = true;
         }
 
         term.writeln(`${STYLE.bold}Repository:${STYLE.no_bold_or_dim} ${pkg_data.repo_url}`);
     }
 
-    term.write(NEWLINE);
+    term.write("\n");
 
     term.writeln(`${STYLE.dim}Press 'i' to install the latest version of this package.${STYLE.reset_all}`);
     term.writeln(`${STYLE.dim}Press any other key to return to the list...${STYLE.reset_all}`);
@@ -76,23 +76,23 @@ const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, 
 
     if (key.key.toLowerCase() === "i") {
         // double check installation
-        term.write(NEWLINE);
+        term.write("\n");
         term.write(`${STYLE.bold}Are you sure you want to install '${pkg_name}'? (y/N)${STYLE.no_bold_or_dim}`);
 
         const confirm_key = await term.wait_for_keypress();
 
         if (confirm_key.key.toLowerCase() === "y") {
             term.write(" yes");
-            term.write(NEWLINE);
+            term.write("\n");
 
             await (await kernel.spawn("pkg", ["add", pkg_name], shell)).completion;
 
-            term.write(NEWLINE);
+            term.write("\n");
             term.writeln(`${STYLE.dim}Press any key to return to the list...${STYLE.reset_all}`);
             await term.wait_for_keypress();
         } else {
             term.write(" no");
-            term.writeln(NEWLINE);
+            term.writeln("\n");
 
             term.writeln(`${STYLE.dim}Installation cancelled. Press any key to return to the list...${STYLE.reset_all}`);
             await term.wait_for_keypress();
@@ -121,16 +121,16 @@ export const browse_subcommand = async (data: ProgramMainData) => {
     const draw = () => {
         term.clear();
 
-        term.write(NEWLINE);
+        term.write("\n");
         term.writeln("(use up/down arrow keys to scroll, enter to show more info, escape to quit)");
-        term.write(NEWLINE);
+        term.write("\n");
         term.write(CURSOR.invisible);
 
         // show ... if there are more items above
         if (offset > 0) {
             term.writeln(`  ${STYLE.dim}...${STYLE.reset_all}`);
         } else {
-            term.write(NEWLINE);
+            term.write("\n");
         }
 
         const slice = provided.slice(offset, offset + ROWS);
@@ -152,7 +152,7 @@ export const browse_subcommand = async (data: ProgramMainData) => {
         if (offset + ROWS < provided.length) {
             term.writeln(`  ${STYLE.dim}...${STYLE.reset_all}`);
         } else {
-            term.write(NEWLINE);
+            term.write("\n");
         }
     }
 

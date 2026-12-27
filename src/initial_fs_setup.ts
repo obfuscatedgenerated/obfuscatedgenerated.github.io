@@ -1,5 +1,5 @@
 import { AbstractFileSystem } from "./kernel/filesystem";
-import {ANSI, NEWLINE} from "./lib/ansi";
+import {ANSI} from "./lib/ansi";
 
 import {Program} from "./types";
 
@@ -63,14 +63,14 @@ const setup_boot = async (fs: AbstractFileSystem) => {
     }
 
     // create /etc/enable_services file if it doesn't exist
-    const enable_services_content = `# List service IDs in this file to explicitly enable them at boot. Services not set to auto-start and aren't listed in this file won't be started at boot. This file overrides disable_services, but is overridden by auto-start services. Lines starting with # are comments.${NEWLINE}${NEWLINE}`;
+    const enable_services_content = "# List service IDs in this file to explicitly enable them at boot. Services not set to auto-start and aren't listed in this file won't be started at boot. This file overrides disable_services, but is overridden by auto-start services. Lines starting with # are comments.\n\n";
     const absolute_enable_services = fs.absolute("/etc/enable_services");
     if (!(await fs.exists(absolute_enable_services))) {
         await fs.write_file(absolute_enable_services, enable_services_content);
     }
 
     // create /etc/disable_services file if it doesn't exist
-    const disabled_services_content = `# List service IDs of auto-starting services in this file to explicitly disable them at boot. Services set to auto-start that are listed in this file won't be started at boot. This file is overridden by enable_services. Lines starting with # are comments.${NEWLINE}${NEWLINE}`;
+    const disabled_services_content = "# List service IDs of auto-starting services in this file to explicitly disable them at boot. Services set to auto-start that are listed in this file won't be started at boot. This file is overridden by enable_services. Lines starting with # are comments.\n\n";
     const absolute_disabled_services = fs.absolute("/etc/disable_services");
     if (!(await fs.exists(absolute_disabled_services))) {
         await fs.write_file(absolute_disabled_services, disabled_services_content);
@@ -88,7 +88,7 @@ const setup_boot = async (fs: AbstractFileSystem) => {
     "delay_ms": 1000,
     "max_retries": 5
   }
-}`.replaceAll("\n", NEWLINE);
+}`;
     const absolute_telnetd_service = fs.absolute("/etc/services/privileged/telnetd.service.json");
     if (!(await fs.exists(absolute_telnetd_service))) {
         await fs.write_file(absolute_telnetd_service, telnetd_service_content);
@@ -106,7 +106,7 @@ const setup_boot = async (fs: AbstractFileSystem) => {
     "delay_ms": 1000,
     "max_retries": 5
   }
-}`.replaceAll("\n", NEWLINE);
+}`;
     const absolute_fingerd_service = fs.absolute("/etc/services/fingerd.service.json");
     if (!(await fs.exists(absolute_fingerd_service))) {
         await fs.write_file(absolute_fingerd_service, fingerd_service_content);
@@ -124,7 +124,7 @@ const setup_boot = async (fs: AbstractFileSystem) => {
     "delay_ms": 1000,
     "max_retries": 5
   }
-}`.replaceAll("\n", NEWLINE);
+}`;
     const absolute_ssh_service = fs.absolute("/etc/services/privileged/sshd.service.json");
     if (!(await fs.exists(absolute_ssh_service))) {
         await fs.write_file(absolute_ssh_service, ssh_service_content);
@@ -151,7 +151,7 @@ const setup_motd = async (fs: AbstractFileSystem) => {
 │  ${ANSI.STYLE.bold + ANSI.FG.blue}Type ${ANSI.PREFABS.program_name}mefetch${ANSI.STYLE.no_italic + ANSI.FG.blue} for info about me.${ANSI.STYLE.reset_all}          │
 │  ${ANSI.STYLE.bold + ANSI.FG.blue}Type ${ANSI.PREFABS.program_name}cd projects${ANSI.STYLE.no_italic + ANSI.FG.blue} to view project info.${ANSI.STYLE.reset_all}   │
 │  ${ANSI.STYLE.bold + ANSI.FG.blue}Type ${ANSI.PREFABS.program_name}bugreport${ANSI.STYLE.no_italic + ANSI.FG.blue} to open the bug reporter.${ANSI.STYLE.reset_all} │
-└───────────────────────────────────────────┘`.replace(/\n/g, NEWLINE);
+└───────────────────────────────────────────┘`;
 
     const absolute_motd = fs.absolute("/etc/motd.txt");
     if (!(await fs.exists(absolute_motd))) {
@@ -202,7 +202,7 @@ As well as the following libraries:
 Please consult https://ollieg.codes/public/script/3rdpartylicenses.txt for full license information.
 
 The source code is available on GitHub at https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io.
-`.replace(/\n/g, NEWLINE);
+`;
 
     // only overwrite the file if it doesn't exist or the content is different
     const absolute_credits = fs.absolute("~/credits.txt");
@@ -358,9 +358,9 @@ ${project_data.name}
 
 ${project_data.primary_language ? `Primary Language: ${project_data.primary_language}\n\n` : ""}${project_data.description}
 ${project_data.live_url ? `\nLive URL: ${project_data.live_url}` : ""}${project_data.repo_url ? `\nRepository: ${project_data.repo_url}` : ""}
-`.replace(/\n/g, NEWLINE).trim();
+`.trim();
 
-    await fs.write_file(fs.join(project_dir, "info.txt"), NEWLINE + info_content + NEWLINE, true);
+    await fs.write_file(fs.join(project_dir, "info.txt"), `\n${info_content}\n`, true);
 
     // download image with ttl if defined
     // not a fatal failure so don't return false on failure

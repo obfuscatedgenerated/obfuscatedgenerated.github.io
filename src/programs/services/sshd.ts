@@ -970,7 +970,7 @@ export default {
 
                     write(msg_data: string | Uint8Array, callback?: () => void) {
                         const text = typeof msg_data === "string" ? msg_data : new TextDecoder().decode(msg_data);
-                        const newline_fmt = text.replaceAll("\n", "\r\n");
+                        const newline_fmt = text.replace(/\r?\n/g, "\r\n");
                         const data_msg: ChannelDataMessage = {
                             type: "CHANNEL_DATA",
                             recipient_channel: this.#channel_id,
@@ -982,7 +982,7 @@ export default {
 
                     writeln(msg_data: string | Uint8Array, callback?: () => void) {
                         const text = typeof msg_data === "string" ? msg_data : new TextDecoder().decode(msg_data);
-                        const newline_fmt = text.replaceAll("\n", "\r\n") + "\r\n";
+                        const newline_fmt = text.replace(/\r?\n/g, "\r\n") + "\r\n";
                         const data_msg: ChannelDataMessage = {
                             type: "CHANNEL_DATA",
                             recipient_channel: this.#channel_id,

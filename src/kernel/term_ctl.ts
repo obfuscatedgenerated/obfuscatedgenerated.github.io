@@ -165,7 +165,7 @@ export interface UserspaceTerminal {
 
     /** @deprecated Import `ANSI` from `ollieos/lib/ansi` instead. */
     readonly ansi: typeof ANSI;
-    /** @deprecated Import `NEWLINE` from `ollieos/lib/ansi` instead. */
+    /** @deprecated Use "\n", as every terminal starts a new line for it. */
     readonly newline: string;
     /** @deprecated Import `non_printable_regex()` from `ollieos/lib/ansi` instead. */
     readonly non_printable_regex: RegExp;
@@ -204,7 +204,7 @@ export abstract class AbstractTerminal implements MirrorSource {
         return ANSI;
     }
 
-    /** @deprecated Import `NEWLINE` from `ollieos/lib/ansi` instead. */
+    /** @deprecated Use "\n", as every terminal starts a new line for it. */
     get newline() {
         return NEWLINE;
     }
@@ -224,6 +224,9 @@ export abstract class AbstractTerminal implements MirrorSource {
         return ansi_unescaped_regex();
     }
 
+    /**
+     * Writes to the terminal. Implementations must start a new line, from its beginning, for both "\n" and "\r\n".
+     */
     abstract write(data: string | Uint8Array, callback?: () => void): void;
     abstract writeln(data: string | Uint8Array, callback?: () => void): void;
 
@@ -326,7 +329,7 @@ export abstract class AbstractTerminal implements MirrorSource {
                         handler_dispose();
                     }
 
-                    term.write(NEWLINE);
+                    term.write("\n");
                     resolve(buffer.current_line);
                 }
             }
@@ -711,7 +714,7 @@ export abstract class AbstractTerminal implements MirrorSource {
         this.writeln(`${ANSI.BG.red + ANSI.FG.white}Panic: ${message}`);
         this.writeln(`at time: ${new Date().toISOString()}`);
 
-        this.write(NEWLINE);
+        this.write("\n");
         this.writeln("Debug info:");
         if (debug_info) {
             this.writeln(debug_info);
@@ -719,12 +722,12 @@ export abstract class AbstractTerminal implements MirrorSource {
             this.writeln("No debug info provided.");
         }
 
-        this.write(NEWLINE);
+        this.write("\n");
         this.writeln("Processes running at time of panic:");
         this.writeln(process_info || "None.");
 
         if (typeof window !== "undefined") {
-            this.write(NEWLINE);
+            this.write("\n");
             this.writeln("OS unrecoverable?")
             this.writeln(`Visit ${window.location.origin}/recover_fs if stuck.`);
         }

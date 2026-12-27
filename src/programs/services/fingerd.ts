@@ -38,14 +38,14 @@ export default {
 
                     if (await fs.exists("/home/.project")) {
                         const project = await fs.read_file("/home/.project") as string;
-                        info += `\r\nProject:\r\n${project}\r\n`;
+                        info += `\r\nProject:\r\n${project.replace(/\r?\n/g, "\r\n")}\r\n`;
                     } else {
                         info += "No project.\r\n";
                     }
 
                     if (await fs.exists("/home/.plan")) {
                         const plan = await fs.read_file("/home/.plan") as string;
-                        info += `\r\nPlan:\r\n${plan}\r\n`;
+                        info += `\r\nPlan:\r\n${plan.replace(/\r?\n/g, "\r\n")}\r\n`;
                     } else {
                         info += "No plan.\r\n";
                     }

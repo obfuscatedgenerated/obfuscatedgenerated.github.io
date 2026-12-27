@@ -165,7 +165,8 @@ export class XTermTerminal extends AbstractTerminal {
     constructor(xterm_opts?: ITerminalOptions) {
         super();
 
-        this.#xterm = new Terminal({...xterm_opts, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
+        // programs end lines with "\n", which xterm would otherwise only move straight down for
+        this.#xterm = new Terminal({convertEol: true, ...xterm_opts, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
         this.#xterm.onResize((_size) => {
             notify_mirror_change(this);
         });

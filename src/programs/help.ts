@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE, ansi_escape_regex} from "../lib/ansi";
+import {ANSI, ansi_escape_regex} from "../lib/ansi";
 import type { Program, ArgDescriptions } from "../types";
 
 
@@ -15,7 +15,7 @@ const header = (term, includes_mounted: boolean) => {
     term.writeln(`You can set variables with the syntax ${ANSI.PREFABS.variable_name}variable${ANSI.STYLE.reset_all}=value and unset them with ${ANSI.PREFABS.program_name}unset${ANSI.STYLE.reset_all}.`)
     term.writeln(`To persist the variables, define them in the ${ANSI.PREFABS.file_path}.ollierc${ANSI.STYLE.reset_all} file in your ${ANSI.PREFABS.dir_name}home${ANSI.STYLE.reset_all} directory.`)
     term.writeln(`You can run commands in the background by appending ${ANSI.STYLE.bold}${ANSI.FG.magenta}&${ANSI.STYLE.reset_all} to the end of the command.`)
-    term.write(NEWLINE);
+    term.write("\n");
 }
 
 // TODO: this should also probably be part of the shell rather than a program? i guess it doesn't matter much, it just acts more like man
@@ -95,7 +95,7 @@ export default {
                 // FORMAT THE PROGRAMS INTO 1 COLUMN
 
                 header(term, includes_mounted);
-                term.writeln(programs_fmt.join(NEWLINE));
+                term.writeln(programs_fmt.join("\n"));
             } else {
                 // FORMAT THE PROGRAMS INTO 2 COLUMNS
 
@@ -118,7 +118,7 @@ export default {
                 // if there is negative padding (overlap, terminal too small), re-execute the program in single-column mode
                 if (min_padding_length < 0) {
                     term.writeln("Terminal too small to display programs in 2 columns. Re-executing in single-column mode.");
-                    term.write(NEWLINE);
+                    term.write("\n");
                     
                     const new_args = ["-s"];
 
@@ -161,7 +161,7 @@ export default {
 
                 // write the programs to the terminal
                 header(term, includes_mounted);
-                term.writeln(paired_programs.join(NEWLINE));
+                term.writeln(paired_programs.join("\n"));
             }
 
             return 0;
@@ -176,9 +176,9 @@ export default {
             return 1;
         }
 
-        term.writeln(`${NEWLINE}${PREFABS.program_name}${program_name}${STYLE.reset_all}`);
+        term.writeln(`\n${PREFABS.program_name}${program_name}${STYLE.reset_all}`);
         term.writeln(`${program.metadata.description}`);
-        term.write(NEWLINE);
+        term.write("\n");
         term.writeln(`Usage: ${PREFABS.program_name}${program_name}${STYLE.reset_all} ${program.metadata.usage_suffix}`);
 
         if (Object.keys(program.metadata.arg_descriptions).length > 0) {
@@ -191,10 +191,10 @@ export default {
                 for (const [key, value] of Object.entries(descs)) {
                     if (typeof value === "string") {
                         // argument, innermost nest
-                        output += `${" ".repeat(nest_level * 4)}${key} - ${value}${NEWLINE}`;
+                        output += `${" ".repeat(nest_level * 4)}${key} - ${value}\n`;
                     } else {
                         // title, deeper nest
-                        output += `${NEWLINE}${" ".repeat(nest_level * 4)}${STYLE.bold + STYLE.italic}${key}${STYLE.reset_all}${NEWLINE}`;
+                        output += `\n${" ".repeat(nest_level * 4)}${STYLE.bold + STYLE.italic}${key}${STYLE.reset_all}\n`;
                         output += recurse(value, nest_level + 1);
                     }
                 }
@@ -203,7 +203,7 @@ export default {
             }
 
 
-            term.write(NEWLINE);
+            term.write("\n");
             term.write(recurse(program.metadata.arg_descriptions, 0));
         }
 

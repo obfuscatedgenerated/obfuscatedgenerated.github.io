@@ -3,7 +3,7 @@ import type {ReadLineBuffer, UserspaceTerminal} from "../../../kernel/term_ctl";
 import type {Remote} from "../../../kernel/rpc";
 import type {AshShell} from "./core";
 
-import {ANSI, NEWLINE} from "../../../lib/ansi";
+import {ANSI} from "../../../lib/ansi";
 import {type LineParseResultCommand, parse_line} from "./parser";
 import {complete_path} from "../../../lib/completion_helpers";
 
@@ -93,7 +93,7 @@ const format_options = (options: string[], max_width: number): string => {
     }
 
     lines.push(line);
-    return lines.join(NEWLINE);
+    return lines.join("\n");
 };
 
 export class TabCompleter {
@@ -187,7 +187,7 @@ export class TabCompleter {
     async #list_options(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, options: string[]) {
         const line = buffer.current_line;
 
-        term.write(NEWLINE + format_options(options, term.cols) + NEWLINE);
+        term.write("\n" + format_options(options, term.cols) + "\n");
         await this.#shell.insert_prompt(false);
         term.write(line + "\b".repeat(line.length - buffer.current_index));
     }

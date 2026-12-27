@@ -1,4 +1,4 @@
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import type {ProgramMainData} from "../../types";
 import {MIGRATION_PATH, type MigrationState} from "../../lib/pkg_migration";
 import {graph_query} from "./index";
@@ -51,7 +51,7 @@ export const migrate_subcommand = async (data: ProgramMainData) => {
 
     const failed = state.packages.filter((pkg) => !graph_query.pkg_is_installed(pkg));
 
-    term.write(NEWLINE);
+    term.write("\n");
 
     if (failed.length > 0) {
         state.packages = failed;

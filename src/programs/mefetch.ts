@@ -1,5 +1,5 @@
 import type { Program } from "../types";
-import {ANSI, NEWLINE, strip_ansi} from "../lib/ansi";
+import {ANSI, strip_ansi} from "../lib/ansi";
 
 import { default as img2ascii } from "imgToAscii";
 
@@ -38,7 +38,7 @@ const convert_to_ascii = async (url: string, size: number): Promise<string> => {
     await img.loadImage;
 
     // convert newlines in string
-    const ascii = img.stringANSI8BitColor.replace(/\n/g, NEWLINE);
+    const ascii = img.stringANSI8BitColor;
     return ascii;
 }
 
@@ -59,15 +59,15 @@ ${STYLE.bold}Interests${STYLE.reset_all + FG.cyan}: ${data.interests.join(", ") 
 
 ${data.websites ? Object.entries(data.websites).map(
     ([name, url]) => `${STYLE.bold}${name}${STYLE.reset_all + FG.cyan}: ${url}`
-).join(NEWLINE) : ""}
+).join("\n") : ""}
 
 ${STYLE.bold}GitHub Followers${STYLE.reset_all + FG.cyan}: ${gh_info && gh_info.followers || 0}
 ${STYLE.bold}GitHub Following${STYLE.reset_all + FG.cyan}: ${gh_info && gh_info.following || 0}
 
 ${data.extra ? Object.entries(data.extra).map(
     ([name, value]) => `${STYLE.bold}${name}${STYLE.reset_all + FG.cyan}: ${value}`
-).join(NEWLINE) : ""}
-        `.replace(/\n/g, NEWLINE);
+).join("\n") : ""}
+        `;
 }
 
 const stranger_info = (username: string, gh_info: GHInfo | null, cols: number, version_str: string) => {
@@ -97,7 +97,7 @@ ${gh_info && gh_info.twitter ? `${STYLE.bold}Twitter${STYLE.reset_all + FG.cyan}
 
 ${STYLE.bold}GitHub Followers${STYLE.reset_all + FG.cyan}: ${gh_info && gh_info.followers || 0}
 ${STYLE.bold}GitHub Following${STYLE.reset_all + FG.cyan}: ${gh_info && gh_info.following || 0}
-    `.replace(/\n/g, NEWLINE);
+    `;
 }
 
 export default {
@@ -167,7 +167,7 @@ export default {
             }
         }
 
-        // text is written with \n as newlines for simplicity, replaced with NEWLINE
+        // text is written with \n as newlines for simplicity
         let text: string;
         if (known_data) {
             text = known_info(username, known_data, gh_info, version_str);
@@ -180,8 +180,8 @@ export default {
         const txt_line_suffix = STYLE.reset_all;
 
         // go line by line through both text and ascii
-        const asc_lines = ascii_pfp.split(NEWLINE);
-        const txt_lines = text.split(NEWLINE);
+        const asc_lines = ascii_pfp.split("\n");
+        const txt_lines = text.split("\n");
 
         // get the greater of the two lengths
         const max_lines = Math.max(asc_lines.length, txt_lines.length);

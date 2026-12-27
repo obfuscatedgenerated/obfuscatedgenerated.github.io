@@ -1,6 +1,6 @@
 import {graph_query, is_valid_pkg_file_path, is_valid_pkg_name, is_valid_pkg_version, json_convert_dep_sets_to_arrs, PROGRAMS_MANIFEST, repo_query, triggers} from ".";
 
-import {ANSI, NEWLINE} from "../../lib/ansi";
+import {ANSI} from "../../lib/ansi";
 import {ProgramMainData} from "../../types"
 import {remove_subcommand} from "./remove";
 import {apply_pkg_batch, bin_name_taken, create_pkg_batch, type PkgBatch} from "./batch";
@@ -39,7 +39,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
     // iter over remaining args
     const total_pkgs = unique_args.length;
     while (unique_args.length >= 1) {
-        term.writeln(`${NEWLINE}${FG.gray}------------------------${STYLE.reset_all}${NEWLINE}`);
+        term.writeln(`\n${FG.gray}------------------------${STYLE.reset_all}\n`);
 
         const pkg_at_version = unique_args.shift()!;
 
@@ -132,7 +132,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         // firstly, install dependencies
         if (meta.deps && meta.deps.size > 0) {
-            term.writeln(`${NEWLINE + FG.magenta + STYLE.bold}Installing dependencies...${STYLE.reset_all}`);
+            term.writeln(`\n${FG.magenta + STYLE.bold}Installing dependencies...${STYLE.reset_all}`);
 
             // simulate a call to this function with the deps as arguments
             // TODO: is it worth doing this properly and decomposing each stage to a function and calling it?
@@ -154,7 +154,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
                 // TODO: remove partial installation
             }
 
-            term.writeln(`${FG.magenta + STYLE.bold}Dependencies installed.${STYLE.reset_all + NEWLINE}`);
+            term.writeln(`${FG.magenta + STYLE.bold}Dependencies installed.${STYLE.reset_all}\n`);
         }
 
         term.writeln(`${FG.yellow}Enumerating contents...${STYLE.reset_all}`);
@@ -355,14 +355,14 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
     // the command that started the batch applies it, so the user is only asked once
     if (!parent_batch) {
-        term.writeln(`${NEWLINE}${FG.gray}------------------------${STYLE.reset_all}${NEWLINE}`);
+        term.writeln(`\n${FG.gray}------------------------${STYLE.reset_all}\n`);
 
         if (!(await apply_pkg_batch(batch, kernel, term))) {
             return 1;
         }
     }
 
-    term.writeln(`${NEWLINE}${FG.magenta + STYLE.bold}========================${STYLE.reset_all}${NEWLINE}`);
+    term.writeln(`\n${FG.magenta + STYLE.bold}========================${STYLE.reset_all}\n`);
 
     if (error_count > 0) {
         term.writeln(`${PREFABS.error}Failed to install ${error_count} package(s).${STYLE.reset_all}`);
