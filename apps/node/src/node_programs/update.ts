@@ -33,7 +33,7 @@ export default {
         // run the update command
         const exec_async = promisify(exec);
         try {
-            const { stdout, stderr } = await exec_async("npm update ollieos");
+            const { stdout, stderr } = await exec_async("git pull --ff-only && pnpm install");
 
             term.writeln(stdout);
             if (stderr) {

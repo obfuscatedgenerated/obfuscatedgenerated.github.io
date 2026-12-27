@@ -1,26 +1,11 @@
 {
-  "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "noImplicitAny": false,
-    "noEmit": true,
-    "isolatedModules": true,
-    "target": "esnext",
-    "module": "esnext",
-    "typeRoots": [
-      "./declarations",
-      "./node_modules/@types"
-    ],
-    "types": [
-      "node"
-    ],
-    "moduleResolution": "node",
-    "allowJs": true,
-    "strictNullChecks": true
-  },
+  "extends": "./tsconfig.base.json",
   "exclude": [
     "node_modules",
     "dist/",
     "types/",
+    "apps/",
+    "packages/",
     "typedoc_remote_tags.mjs",
     "eslint.config.mjs"
   ]

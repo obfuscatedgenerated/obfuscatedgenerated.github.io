@@ -13,7 +13,7 @@
   "dependencies": {
     "canvas": "^3.1.0",
     "node-localstorage": "^3.0.5",
-    "ollieos": "github:obfuscatedgenerated/obfuscatedgenerated.github.io",
+    "ollieos": "workspace:*",
     "open": "^11.0.0"
   },
   "devDependencies": {

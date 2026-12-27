@@ -1,3 +1,9 @@
-# esbuild works without its install script
+packages:
+  - packages/*
+  - apps/*
+
+# esbuild works without its install script, but canvas needs its one to download its native code
+# TODO switch to napi-rs canvas
 allowBuilds:
   esbuild: false
+  canvas: true
