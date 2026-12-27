@@ -5,8 +5,8 @@ import {AbstractFileSystem, FSEventType, PathNotFoundError, type UserspaceFileSy
  * Members only the kernel's filesystems have are used when present (events, readiness and cache control).
  */
 export type ScopedFileSystemTarget =
-    Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "purge_cache" | "get_home">
-    & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback" | "force_remove_from_cache">>;
+    Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home">
+    & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback">>;
 
 /**
  * Options for a {@link ScopedFileSystem}.
@@ -215,18 +215,6 @@ export class ScopedFileSystem extends AbstractFileSystem {
                 }
             }
         });
-    }
-
-    // the cache lives in the underlying filesystem, so these go there too
-
-    purge_cache(smart = false): void {
-        this.#inner.purge_cache(smart);
-    }
-
-    // (only filesystems in the kernel have these, so they do nothing over a stub)
-
-    force_remove_from_cache(path: string): void {
-        this.#inner.force_remove_from_cache?.(this.#to_inner(path));
     }
 
     // files

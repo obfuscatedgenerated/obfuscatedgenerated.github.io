@@ -173,7 +173,6 @@ export interface UserspaceFileSystem {
     readonly [sync_members]?: (member: keyof typeof USERSPACE_FILESYSTEM_ANNOTATIONS) => void;
     get_unique_fs_type_name(): string;
     erase_all(): Promise<void>;
-    purge_cache(smart?: boolean): void;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
     delete_file(path: string): Promise<void>;
@@ -225,7 +224,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
         return this.#initialise_promise;
     }
 
-    readonly #cache: Map<string, { readonly: boolean, content: string | Uint8Array, as_uint: boolean }> = new Map();
     readonly #callbacks: Map<FSEventType, FSEventHandler[]> = new Map();
 
     _root = "/";
@@ -233,23 +231,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
 
     abstract get_unique_fs_type_name(): string;
     abstract erase_all(): Promise<void>;
-
-    purge_cache(smart = false): void {
-        if (smart) {
-            for (const path in this.#cache) {
-                if (!this.exists_direct(path)) {
-                    this.#cache.delete(path);
-                }
-            }
-        } else {
-            this.#cache.clear();
-        }
-    }
-
-    force_remove_from_cache(path: string): void {
-        this.#cache.delete(path);
-    }
-
 
     register_callback(event_type: FSEventType, callback: FSEventHandler): () => void {
         // if there are no callbacks for this event type, create an empty array
@@ -284,20 +265,9 @@ export abstract class AbstractFileSystem implements MirrorSource {
 
 
     async read_file(path: string, as_uint = false): Promise<string | Uint8Array> {
-        // prevent prototype pollution
-
         this._call_callbacks(FSEventType.READING_FILE, path);
 
-        // check if file is in cache and still exists, as well as if it's the correct type
-        const cached = this.#cache.get(path);
-        if (cached && await this.exists(path) && cached.as_uint === as_uint) {
-            return this.#cache.get(path)!.content;
-        }
-
-        // if not, read it from disk and cache it
-        const content = await this.read_file_direct(path, as_uint);
-        this.#cache.set(path, { readonly: await this.is_readonly(path), content, as_uint });
-        return content;
+        return await this.read_file_direct(path, as_uint);
     }
 
     async write_file(path: string, data: string | Uint8Array, force = false): Promise<void> {
@@ -311,26 +281,17 @@ export abstract class AbstractFileSystem implements MirrorSource {
             }
         }
 
-        // write to disk and cache
-        this.#cache.set(path, { readonly, content: data, as_uint: data instanceof Uint8Array });
         await this.write_file_direct(path, data);
         this._call_callbacks(FSEventType.WROTE_FILE, path);
     }
 
     async delete_file(path: string): Promise<void> {
-        // delete from cache and disk
-        if (this.#cache.has(path)) {
-            this.#cache.delete(path);
-        }
         await this.delete_file_direct(path);
         this._call_callbacks(FSEventType.DELETED_FILE, path);
     }
 
     // does not check if destination exists
     async move_file(path: string, new_path: string): Promise<void> {
-        // move in cache and disk
-        this.#cache.set(new_path, this.#cache.get(path)!);
-        this.#cache.delete(path);
         await this.move_file_direct(path, new_path);
         this._call_callbacks(FSEventType.MOVED_FILE, path);
     }
@@ -341,15 +302,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
             throw new PathNotFoundError(path);
         }
 
-        // set readonly in cache and disk
-        const entry = this.#cache.get(path);
-        if (entry) {
-            entry.readonly = readonly;
-            this.#cache.set(path, entry);
-        } else {
-            this.#cache.set(path, {readonly, content: await this.read_file(path), as_uint: false});
-        }
-
         await this.set_readonly_direct(path, readonly);
         this._call_callbacks(FSEventType.SET_READONLY, path);
     }
@@ -358,12 +310,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
         // check if file exists
         if (!await this.exists(path)) {
             throw new PathNotFoundError(path);
-        }
-
-        // check if file is in cache
-        const cached = this.#cache.get(path);
-        if (cached) {
-            return cached.readonly;
         }
 
         // if not, check on disk (cannot cache as would need to read content, causes recursive call)
@@ -379,16 +325,10 @@ export abstract class AbstractFileSystem implements MirrorSource {
 
     async delete_dir(path: string, recursive = false): Promise<void> {
         await this.delete_dir_direct(path, recursive);
-
-        // smart purge cache
-        this.purge_cache(true);
     }
 
     async move_dir(src: string, dest: string, force_move_inside = false): Promise<void> {
         await this.move_dir_direct(src, dest, force_move_inside);
-
-        // smart purge cache
-        this.purge_cache(true);
     }
 
     get_home(): string {
@@ -418,11 +358,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
     abstract dir_exists(path: string): Promise<boolean>;
 
     async exists(path: string): Promise<boolean> {
-        // check if file is in cache
-        if (this.#cache.has(path)) {
-            return true;
-        }
-
         // if not, check if it exists on disk
         this._call_callbacks(FSEventType.CHECKING_EXISTS, path);
         return this.exists_direct(path);
@@ -469,7 +404,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
         Object.defineProperties(proxy, {
             get_unique_fs_type_name: { value: () => self.get_unique_fs_type_name(), enumerable: true },
             erase_all: { value: () => self.erase_all(), enumerable: true },
-            purge_cache: { value: (smart?: boolean) => self.purge_cache(smart), enumerable: true },
             read_file: { value: (path: string, as_uint?: boolean) => self.read_file(check_path_for_reading(path), as_uint), enumerable: true },
             list_dir: { value: (path: string, dirs_first?: boolean) => self.list_dir(check_path_for_reading(path), dirs_first), enumerable: true },
             exists: { value: (path: string) => self.exists(self.absolute(path, process.cwd)), enumerable: true },

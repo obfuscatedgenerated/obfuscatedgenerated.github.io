@@ -133,8 +133,6 @@ export const remove_subcommand = async (data: ProgramMainData, parent_batch?: Pk
         batch.remove_packages.add(pkg);
 
         batch.steps.push(async () => {
-            fs.purge_cache();
-
             term.writeln(`${FG.green}Package '${pkg}' removed.${STYLE.reset_all}`);
 
             // check for any removal triggers
