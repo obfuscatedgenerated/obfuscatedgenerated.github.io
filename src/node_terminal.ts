@@ -138,6 +138,6 @@ export class NodeTerminal extends AbstractTerminal {
     constructor() {
         super();
 
-        this.#xterm = new Terminal();
+        this.#xterm = new Terminal({convertEol: true});
     }
 }
