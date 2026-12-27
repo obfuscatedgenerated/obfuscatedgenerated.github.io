@@ -106,10 +106,7 @@ const main = async () => {
     console.log("Downloading OS...");
 
     // lazy load bootloader to create a smaller initial bundle (with the boot screen working right away while the code is downloaded)
-    const { boot_os } = await import(
-        /* webpackChunkName: "os" */
-        "./os_loader"
-    );
+    const { boot_os } = await import("./os_loader");
 
     do {
         console.log("Booting OS...");
@@ -151,4 +148,3 @@ if (localStorage.getItem("nointro") === "true") {
 }
 
 // TODO: better mobile experience
-export {endpoint_from_message_port} from "./isothread_impl/util/message_port_endpoint";

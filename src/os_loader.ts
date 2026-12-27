@@ -73,7 +73,14 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     await initial_fs_setup(fs, builtin_programs);
 
     // put the code of builtins that can run isolated into /bin
-    await sync_builtin_code(fs, builtin_programs, web_builtin_code_source(version));
+    const update_builtin_code = () => sync_builtin_code(fs, builtin_programs, web_builtin_code_source(version));
+    await update_builtin_code();
+
+    let stop_listening_for_changes: (() => void) | undefined;
+    if (process.env.NODE_ENV === "development") {
+        const {listen_for_changes} = await import("./dev_reload");
+        stop_listening_for_changes = listen_for_changes(update_builtin_code);
+    }
 
     // move the old localStorage reader setting into the fs
     const old_reader_setting = localStorage.getItem("reader");
@@ -177,6 +184,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     const end_reason = await kernel.boot(on_init_spawned);
 
     // clear side effects
+    stop_listening_for_changes?.();
     window.removeEventListener("keydown", f1_disable);
     window.removeEventListener("resize", resize_terminal);
     document.removeEventListener("dragover", block_drop);

@@ -1,12 +1,8 @@
 .dccache
 /node_modules/
-index.html
-!/recover_fs/index.html
-/public/script/
+/dist/
 /.idea/
 *.iml
 /types/
-/docs/
-/public/bin/
 /test-results/
 /playwright-report/

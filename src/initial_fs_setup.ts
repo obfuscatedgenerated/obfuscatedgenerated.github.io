@@ -185,8 +185,7 @@ This website was created by obfuscatedgenerated using the following technologies
 
 - TypeScript
 - xterm.js
-- Handlebars.js
-- Webpack
+- esbuild
 
 As well as the following libraries:
 
@@ -195,7 +194,6 @@ As well as the following libraries:
 - @xterm/addon-fit
 - @xterm/addon-web-links
 - @xterm/addon-image
-- xterm-link-provider
 - html-to-text
 - some code from rss-parser (modified)
 

@@ -3,23 +3,15 @@
   "version": "3.9.1",
   "packageManager": "pnpm@11.9.0",
   "description": "",
-  "main": "server.js",
   "scripts": {
-    "pretest": "pnpm run bundle",
+    "dev": "concurrently -k -n build,types \"node bin/build.mjs --dev\" \"tsc --watch --preserveWatchOutput\"",
+    "build": "node bin/build.mjs",
+    "pretest": "pnpm run build",
     "test": "playwright test",
-    "start": "node server.js",
-    "build": "tsc --build",
-    "bundle": "webpack",
-    "watch-bundle": "webpack --watch --mode=development",
-    "watch": "tsc --watch",
-    "dev": "concurrently \"npm:start\" \"npm:watch\"",
-    "dev-bundle": "concurrently \"npm:start\" \"npm:watch-bundle\"",
     "lint": "eslint .",
     "fix": "eslint . --fix",
-    "clean": "rimraf public/script",
-    "generate-licenses": "node ./bin/generate_licenses.js",
     "build:types": "tsc src/raw.d.ts src/kernel/index.ts --emitDeclarationOnly --declaration --outDir types --target esnext --moduleResolution node --module esnext -allowSyntheticDefaultImports && tsc src/lib/ansi.ts src/lib/web_storage.ts src/lib/completion_helpers.ts src/lib/keys.ts --outDir types/lib --target es2020 --module esnext --moduleResolution node --declaration",
-    "build:docs": "typedoc --options typedoc.json"
+    "build:docs": "typedoc --options typedoc.json --out dist/docs"
   },
   "repository": {
     "type": "git",
@@ -40,8 +32,7 @@
     "html-to-text": "^9.0.5",
     "imgToAscii": "github:obfuscatedgenerated/imgToAscii",
     "semver": "^7.7.3",
-    "sixel": "^0.16.0",
-    "xterm-link-provider": "^1.3.1"
+    "sixel": "^0.16.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -49,20 +40,10 @@
     "@types/node": "22.7.4",
     "@typescript-eslint/eslint-plugin": "^5.59.0",
     "concurrently": "^7.3.0",
-    "css-loader": "^6.7.1",
+    "esbuild": "^0.28.2",
     "eslint": "^8.38.0",
-    "express": "^4.18.1",
-    "extra-watch-webpack-plugin": "^1.0.3",
-    "gh-pages": "^5.0.0",
-    "handlebars": "^4.7.7",
-    "license-checker-rseidelsohn": "^4.4.2",
-    "rimraf": "^3.0.2",
-    "style-loader": "^3.3.1",
-    "ts-loader": "^9.3.1",
     "typedoc": "^0.28.16",
     "typedoc-plugin-extras": "^4.0.1",
-    "typescript": "^5.9.3",
-    "webpack": "^5.95.0",
-    "webpack-cli": "^4.10.0"
+    "typescript": "^5.9.3"
   }
 }

@@ -2,12 +2,10 @@
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": false,
-    "noEmitOnError": true,
-    "removeComments": false,
-    "sourceMap": true,
+    "noEmit": true,
+    "isolatedModules": true,
     "target": "esnext",
     "module": "esnext",
-    "outDir": "public/script",
     "typeRoots": [
       "./declarations",
       "./node_modules/@types"
@@ -21,9 +19,7 @@
   },
   "exclude": [
     "node_modules",
-    "public/script",
-    "webpack.config.js",
-    "server.js",
+    "dist/",
     "types/",
     "typedoc_remote_tags.mjs"
   ]

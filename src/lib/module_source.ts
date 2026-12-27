@@ -5,5 +5,5 @@ export const import_module_source = async (source: string, source_url: string): 
     const named_source = `${source}\n//# sourceURL=${source_url}`;
     const data_url = `data:text/javascript;base64,${btoa(unescape(encodeURIComponent(named_source)))}`;
 
-    return await import(/* webpackIgnore: true */ data_url);
+    return await import(data_url);
 };

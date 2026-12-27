@@ -4,6 +4,9 @@ const PORT = 3006;
 
 export default defineConfig({
     testDir: "tests",
+    fullyParallel: true,
+    workers: process.env.CI ? "100%" : undefined,
+
     timeout: 60_000,
     expect: {timeout: 15_000},
 
@@ -19,9 +22,8 @@ export default defineConfig({
         trace: "retain-on-failure",
     },
     webServer: {
-        command: "node tests/serve.js",
+        command: `node bin/serve.mjs ${PORT}`,
         url: `http://127.0.0.1:${PORT}/privacy.html`,
-        env: {PORT: PORT.toString()},
         reuseExistingServer: !process.env.CI,
     },
 });

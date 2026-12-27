@@ -4,28 +4,28 @@
  *
  * @category Kernel
  */
-export {UserspaceKernel, UserspaceSpawnResult, ParsedCommandLine, ListedProgram, PrivilegeRequestKind, PrivilegeAgentRequest} from "../kernel";
+export {type UserspaceKernel, type UserspaceSpawnResult, type ParsedCommandLine, type ListedProgram, type PrivilegeRequestKind, type PrivilegeAgentRequest} from "../kernel";
 
 /**
  * @group Userspace
  * @category Kernel
  */
-export {Remote, RemoteProxy} from "../kernel/rpc";
+export {type Remote, type RemoteProxy} from "../kernel/rpc";
 
 /**
  * @group Userspace
  * @category Terminal
  */
-export {UserspaceTerminal, UserspaceKeyEvent, UserspaceKeyEventHandler, UserspaceKeyHandlerProps, ReadLineBuffer, UserspaceReadLineKeyHandler} from "../kernel/term_ctl";
+export {type UserspaceTerminal, type UserspaceKeyEvent, type UserspaceKeyEventHandler, type UserspaceKeyHandlerProps, type ReadLineBuffer, type UserspaceReadLineKeyHandler} from "../kernel/term_ctl";
 
 /**
  * @group Userspace
  * @category Filesystem
  */
 export {
-    UserspaceFileSystem,
+    type UserspaceFileSystem,
     FSEventType,
-    FSEventHandler,
+    type FSEventHandler,
     PathNotFoundError,
     MoveDestinationDirectoryNotEmptyError,
     NonRecursiveDirectoryError,
@@ -38,51 +38,51 @@ export {
  * @category Processes
  */
 export {
-    UserspaceProcessManager,
-    UserspaceProcessContext,
-    UserspaceOtherProcessContext,
-    UserspaceSpawnedProcessContext,
+    type UserspaceProcessManager,
+    type UserspaceProcessContext,
+    type UserspaceOtherProcessContext,
+    type UserspaceSpawnedProcessContext,
     ProcessAttachment,
-    UserspaceIPCManager,
-    IPCMessage,
-    IPCChannelListener,
-    IPCServiceOnConnectionCallback,
+    type UserspaceIPCManager,
+    type IPCMessage,
+    type IPCChannelListener,
+    type IPCServiceOnConnectionCallback,
 } from "../kernel/processes";
 
 /**
  * @group Userspace
  * @category Windowing
  */
-export {UserspaceWindowManager, UserspaceWindow, UserspaceOtherWindow, WindowEvent, UserspaceAccessibleCompositionLayer, ScreenSize} from "../kernel/windowing";
+export {type UserspaceWindowManager, type UserspaceWindow, type UserspaceOtherWindow, type WindowEvent, type UserspaceAccessibleCompositionLayer, type ScreenSize} from "../kernel/windowing";
 
 /**
  * @group Userspace
  * @category Shells
  */
-export {AbstractShell, AbstractShellMemory, ParentShell, ParentShellMemory} from "../abstract_shell";
+export {AbstractShell, AbstractShellMemory, type ParentShell, type ParentShellMemory} from "../abstract_shell";
 
 /**
  * @group Userspace
  * @category Networking
  */
-export {UserspaceNetworkManager, UserspaceClientSocket, UserspaceServerSocket, PortInUseError, SocketReadyState, SocketCloseListener, SocketDataListener, UserspaceSocketConnectionListener, NetworkStateChangeListener} from "../kernel/network";
+export {type UserspaceNetworkManager, type UserspaceClientSocket, type UserspaceServerSocket, PortInUseError, SocketReadyState, type SocketCloseListener, type SocketDataListener, type UserspaceSocketConnectionListener, type NetworkStateChangeListener} from "../kernel/network";
 
 /**
  * @group Userspace
  * @category Platform
  */
-export {UserspacePlatformAPI, PlatformCapability} from "../kernel/platform";
+export {type UserspacePlatformAPI, type PlatformCapability} from "../kernel/platform";
 
 
 /**
  * @group Userspace
  * @category Platform
  */
-export {StandardCapabilities, CapabilityName, CapabilityArgs, CapabilityResult, PickFilesArgs, PlatformFile, ShareArgs, SayArgs, HapticArgs, LocationResult, BatteryResult} from "../kernel/platform_capabilities";
+export {type StandardCapabilities, type CapabilityName, type CapabilityArgs, type CapabilityResult, type PickFilesArgs, type PlatformFile, type ShareArgs, type SayArgs, type HapticArgs, type LocationResult, type BatteryResult} from "../kernel/platform_capabilities";
 
 
 /**
  * @group Userspace
  * @category Hypervisor
  */
-export {GuestSpec, GuestInstall, GuestRunOptions, UserspaceGuest, DiskInfo} from "../kernel/hypervisor";
+export {type GuestSpec, type GuestInstall, type GuestRunOptions, type UserspaceGuest, type DiskInfo} from "../kernel/hypervisor";

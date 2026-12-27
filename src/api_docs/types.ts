@@ -5,11 +5,11 @@
  * @category Programs
  */
 export {
-    Program,
-    ProgramMain,
-    ProgramMainData,
-    ArgDescriptions,
-    ProgramGUIProps
+    type Program,
+    type ProgramMain,
+    type ProgramMainData,
+    type ArgDescriptions,
+    type ProgramGUIProps
 } from "../types";
 
 /**
@@ -17,9 +17,9 @@ export {
  * @category Completions
  */
 export {
-    CompletionGenerator,
-    CompletionData,
-    CompletionRequest,
+    type CompletionGenerator,
+    type CompletionData,
+    type CompletionRequest,
 } from "../types";
 
 /**
@@ -27,10 +27,10 @@ export {
  * @category Kernel Functions
  */
 export {
-    KernelFunc,
-    KernelFuncs,
-    KernelFuncData,
-    RequestKernelFunc,
+    type KernelFunc,
+    type KernelFuncs,
+    type KernelFuncData,
+    type RequestKernelFunc,
 } from "../types";
 
 /**
@@ -38,10 +38,10 @@ export {
  * @category Threads
  */
 export {
-    ThreadFunc,
-    ThreadFuncs,
-    ThreadData,
-    RunThread,
+    type ThreadFunc,
+    type ThreadFuncs,
+    type ThreadData,
+    type RunThread,
 } from "../types";
 
 /**
@@ -49,6 +49,6 @@ export {
  * @category Programs
  */
 export {
-    ProgramSections,
-    UserspaceProgramMainData,
+    type ProgramSections,
+    type UserspaceProgramMainData,
 } from "../types";
