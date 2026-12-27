@@ -21,6 +21,7 @@
     "node_modules",
     "dist/",
     "types/",
-    "typedoc_remote_tags.mjs"
+    "typedoc_remote_tags.mjs",
+    "eslint.config.mjs"
   ]
 }
