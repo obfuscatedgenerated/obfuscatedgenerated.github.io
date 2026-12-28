@@ -98,7 +98,7 @@
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>OllieOS programs can read your location when you run them.</string>
     <key>NSFaceIDUsageDescription</key>
-    <string>OllieOS uses Face ID to approve kernel privilege requests.</string>
+    <string>OllieOS uses Face ID when a program needs to check that it is you.</string>
     <key>NSContactsUsageDescription</key>
     <string>OllieOS programs can read your contacts when you allow them.</string>
     <key>NSCalendarsUsageDescription</key>

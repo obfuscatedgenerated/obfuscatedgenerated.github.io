@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "./build.sh",
     "typecheck": "tsc -p web"
   },
   "dependencies": {
@@ -11,5 +12,8 @@
     "@ollieos/platform-web": "workspace:*",
     "@ollieos/distro-full": "workspace:*",
     "@xterm/xterm": "^5.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

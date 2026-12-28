@@ -4,20 +4,15 @@
 # works on macOS (uses Xcode's toolchain and SDK) and Linux (clang + ld64.lld + an iPhoneOS SDK, see SDK_PATH)
 #
 # environment:
-#   OLLIEOS_REF   upstream branch, tag or commit to build (default: main)
-#   OLLIEOS_DIR   use an existing local ollieos checkout instead of cloning (its node_modules are used as-is)
-#   OLLIEOS_REPO  upstream git url
 #   BUNDLE_ID     app bundle identifier (default: codes.ollieg.ollieos)
 #   SDK_PATH      linux only, path to iPhoneOS.sdk (default: ~/sdk/sdks/iPhoneOS16.5.sdk)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BUILD_DIR="$SCRIPT_DIR/build"
-UPSTREAM_DIR="$BUILD_DIR/ollieos"
 WWW_STAGING_DIR="$BUILD_DIR/www"
 
-OLLIEOS_REPO="${OLLIEOS_REPO:-https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io.git}"
-OLLIEOS_REF="${OLLIEOS_REF:-main}"
 BUNDLE_ID="${BUNDLE_ID:-codes.ollieg.ollieos}"
 APP_NAME="OllieOS"
 MIN_IOS="15.0"
@@ -30,42 +25,25 @@ FRAMEWORKS=(
 
 mkdir -p "$BUILD_DIR"
 
-echo "==> fetching ollieos ($OLLIEOS_REF)"
-if [ -n "${OLLIEOS_DIR:-}" ]; then
-    rm -rf "$UPSTREAM_DIR"
-    ln -sfn "$(cd "$OLLIEOS_DIR" && pwd)" "$UPSTREAM_DIR"
-    if [ ! -d "$UPSTREAM_DIR/node_modules" ]; then
-        (cd "$UPSTREAM_DIR" && pnpm install --frozen-lockfile)
-    fi
-else
-    if [ ! -d "$UPSTREAM_DIR/.git" ]; then
-        rm -rf "$UPSTREAM_DIR"
-        git clone --quiet "$OLLIEOS_REPO" "$UPSTREAM_DIR"
-    fi
-    git -C "$UPSTREAM_DIR" fetch --quiet origin "$OLLIEOS_REF"
-    git -C "$UPSTREAM_DIR" checkout --quiet --force FETCH_HEAD
-    (cd "$UPSTREAM_DIR" && pnpm install --frozen-lockfile)
-fi
+VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 
-VERSION="$(node -p "require('$UPSTREAM_DIR/package.json').version")"
-
-echo "==> building upstream pages and assets (v$VERSION)"
-(cd "$UPSTREAM_DIR" && pnpm run build)
+echo "==> building the site (v$VERSION)"
+(cd "$ROOT_DIR" && pnpm run build)
 
 echo "==> type checking app code"
-node "$UPSTREAM_DIR/node_modules/typescript/bin/tsc" -p "$SCRIPT_DIR/web/tsconfig.json"
+(cd "$SCRIPT_DIR" && pnpm run typecheck)
 
 echo "==> bundling app boot entry"
 rm -rf "$WWW_STAGING_DIR"
 mkdir -p "$WWW_STAGING_DIR"
 for path in index.html 404.html privacy.html LICENSE public recover_fs; do
-    cp -r "$UPSTREAM_DIR/dist/$path" "$WWW_STAGING_DIR/"
+    cp -r "$ROOT_DIR/dist/$path" "$WWW_STAGING_DIR/"
 done
 
-# replace upstream's scripts with the app's own build (main entry is ours, and the isothread worker are upstream's)
+# replace the site's scripts with the app's own build
 rm -rf "$WWW_STAGING_DIR/public/script"
 node "$SCRIPT_DIR/web/build.mjs" "$WWW_STAGING_DIR"
-cp "$UPSTREAM_DIR/dist/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
+cp "$ROOT_DIR/dist/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
 find "$WWW_STAGING_DIR" -name '*.map' -delete
 
 echo "==> compiling native code"
@@ -109,7 +87,7 @@ fi
 echo "==> assembling app"
 cp -r "$WWW_STAGING_DIR" "$APP_DIR/www"
 cp "$SCRIPT_DIR/native/keyboard_accessory.js" "$APP_DIR/"
-python3 "$SCRIPT_DIR/scripts/make_icons.py" "$UPSTREAM_DIR/public/logo.png" "$APP_DIR"
+python3 "$SCRIPT_DIR/scripts/make_icons.py" "$ROOT_DIR/apps/web/public/logo.png" "$APP_DIR"
 sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/" -e "s/__VERSION__/$VERSION/g" -e "s/__MIN_IOS__/$MIN_IOS/" \
     "$SCRIPT_DIR/Info.plist" > "$APP_DIR/Info.plist"
 printf 'APPL????' > "$APP_DIR/PkgInfo"

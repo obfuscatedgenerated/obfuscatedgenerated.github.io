@@ -15,11 +15,11 @@ DEVELOPER_NAME = "obfuscatedgenerated"
 MIN_OS_VERSION = "15.0"
 TINT_COLOUR = "#A855F7"
 WEBSITE = "https://ollieg.codes"
-ICON_URL = "https://raw.githubusercontent.com/obfuscatedgenerated/obfuscatedgenerated.github.io/main/public/logo.png"
+ICON_URL = "https://ollieg.codes/public/logo.png"
 SUBTITLE = "The OllieOS terminal, as an iOS app."
 DESCRIPTION = (
     "OllieOS running on iOS! With a terminal key bar and platform programs "
-    "(share, haptics, Face ID privilege prompts, files, camera scanning and more)."
+    "(share, haptics, files, camera scanning and more)."
 )
 
 

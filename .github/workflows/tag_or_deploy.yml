@@ -16,6 +16,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      do_deploy: ${{ steps.mode.outputs.do_deploy }}
+      tag_name: ${{ steps.mode.outputs.tag_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,7 +88,7 @@ jobs:
       - name: Test
         if: steps.mode.outputs.do_deploy == 'true'
         run: |
-          pnpm exec tsc --noEmit
+          pnpm run typecheck
           pnpm run build:types
           pnpm exec playwright install --with-deps --only-shell chromium
           pnpm exec playwright test
@@ -118,3 +121,63 @@ jobs:
           TAG="${{ steps.mode.outputs.tag_name }}"
           git tag -a "$TAG" -m "Auto-release $TAG"
           git push origin "$TAG"
+
+  # tags made by the job above don't start workflows, so the app is built here rather than when a tag is pushed
+  ios:
+    needs: release
+    if: needs.release.outputs.do_deploy == 'true'
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release.outputs.tag_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          python3 -m pip install --break-system-packages pillow
+
+      - name: Build App
+        run: pnpm --filter @ollieos/ios run build
+
+      - name: Upload App
+        uses: actions/upload-artifact@v4
+        with:
+          name: OllieOS-ipa
+          path: apps/ios/build/*.ipa
+          if-no-files-found: error
+
+      # manual runs have no tag to release
+      - name: Publish Release
+        if: github.event_name == 'push'
+        working-directory: apps/ios
+        run: |
+          # the release might already have been written by hand
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "OllieOS $TAG" --generate-notes
+          fi
+
+          gh release upload "$TAG" build/*.ipa --clobber
+
+      - name: Publish AltStore Source
+        if: github.event_name == 'push'
+        working-directory: apps/ios
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[]' > build/releases.jsonl
+          python3 scripts/make_altstore_source.py build/releases.jsonl Info.plist build/altstore.json
+
+          # always attached to the latest release, so this url stays the same:
+          # https://github.com/<owner>/<repo>/releases/latest/download/altstore.json
+          latest_tag="$(gh release view --json tagName --jq .tagName)"
+          gh release upload "$latest_tag" build/altstore.json --clobber
