@@ -23,3 +23,5 @@ export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: 
     await standard_fs_setup(fs);
     await portfolio_fs_setup(fs);
 };
+
+export {guest_systems} from "./guest_systems";

@@ -9,18 +9,31 @@ import type {AbstractPlatformAPI} from "../platform";
 import {finalise_userspace_proxy, type sync_members} from "../rpc";
 import {ScopedFileSystem} from "./scoped_fs";
 import {BridgedTerminal} from "./bridged_term";
-import {base_fs_setup} from "@ollieos/programs-core/initial_fs_setup";
+
+/**
+ * A system that can be put on a guest's disk. The kernel is given these by whatever boots it, as it doesn't know what a system is made of.
+ *
+ * @group Kernel (Privileged)
+ * @category Hypervisor
+ */
+export interface GuestSystem {
+    /** The names of the host's programs to copy. Defaults to all of them. */
+    programs?: readonly string[];
+
+    /** Creates the files the system needs. Runs before each boot, so it should leave files that already exist alone. */
+    setup: (disk: AbstractFileSystem) => Promise<void>;
+}
 
 /**
  * What to put on a guest's disk before each boot:
- * - host (default): the base system (/boot/init etc) and a fresh copy of the host's programs, so the guest runs the same ones as the host
- * - none: the disk is left as it is, e.g. for a guest that was set up before or installs its own
+ * - the name of a system: its files, and a fresh copy of its programs from the host. "host" has all of the host's programs, and "light" only has the core ones
+ * - "none": the disk is left as it is, e.g. for a guest that was set up before or installs its own
  * - an image: the files of a directory on the host are copied onto the disk (over what is already there), optionally followed by the host's programs
  *
  * @group Userspace
  * @category Hypervisor
  */
-export type GuestInstall = "host" | "none" | {image: string, host_programs?: boolean};
+export type GuestInstall = string | {image: string, host_programs?: boolean};
 
 /**
  * What a guest is made of. Comes from userspace, so every field is checked.
@@ -160,12 +173,14 @@ class NotAllowedError extends Error {
 }
 
 // a fresh copy each boot, so the guest always has the host's current programs (and none the host no longer has)
-const copy_host_programs = async (host_fs: AbstractFileSystem, disk: AbstractFileSystem) => {
+const copy_host_programs = async (host_fs: AbstractFileSystem, disk: AbstractFileSystem, programs?: readonly string[]) => {
     if (!(await disk.dir_exists("/bin"))) {
         await disk.make_dir("/bin");
     }
 
-    const host_files = await host_fs.list_dir("/bin");
+    const host_files = (await host_fs.list_dir("/bin"))
+        .filter((name) => !programs || programs.includes(name.replace(/\.(json|js)$/, "")));
+
     for (const name of host_files) {
         await disk.write_file(`/bin/${name}`, await host_fs.read_file(`/bin/${name}`), true);
     }
@@ -230,7 +245,7 @@ const check_disk_name = (name: unknown): string => {
 
 // what a guest's disk gets before each boot, resolved when the guest is created
 type ResolvedInstall =
-    | {kind: "host"}
+    | {kind: "system", system: GuestSystem}
     | {kind: "none"}
     | {kind: "image", image: string, host_programs: boolean, reader: UserspaceFileSystem};
 
@@ -322,9 +337,9 @@ export class Guest {
         const {install, drivers} = this.#options;
 
         switch (install.kind) {
-            case "host": {
-                await base_fs_setup(disk, null);
-                await copy_host_programs(host_fs, disk);
+            case "system": {
+                await install.system.setup(disk);
+                await copy_host_programs(host_fs, disk, install.system.programs);
                 break;
             }
             case "image": {
@@ -375,6 +390,7 @@ export class Guest {
                 net_manager: drivers.net_manager,
                 platform: drivers.platform,
                 isothread_manager: drivers.isothread_manager ?? this.#options.owned_isothread_manager,
+                guest_systems: this.#host.get_hypervisor().guest_systems,
             });
 
             kernel.set_env_info(this.#host.get_env_info().version, "virtual");
@@ -478,17 +494,17 @@ export class Guest {
 export class Hypervisor {
     readonly #host: Kernel;
     readonly #create_kernel: CreateKernel;
+
     // each guest with the disk it runs on
     readonly #guests = new Map<Guest, DiskPaths>();
 
-    /**
-     * Kernel only: the kernel makes its own.
-     * @param create_kernel Constructs a guest kernel, so this module needs no runtime import of the kernel it belongs to.
-     * @hidden
-     */
-    constructor(host: Kernel, create_kernel: CreateKernel) {
+    /** The systems that can be installed on a guest, by name. */
+    readonly guest_systems: Record<string, GuestSystem>;
+
+    constructor(host: Kernel, create_kernel: CreateKernel, guest_systems: Record<string, GuestSystem> = {}) {
         this.#host = host;
         this.#create_kernel = create_kernel;
+        this.guest_systems = guest_systems;
     }
 
     // where a program's disks are kept: <private storage>/disks
@@ -607,13 +623,17 @@ export class Hypervisor {
         return guest;
     }
 
-    #resolve_install(install: GuestInstall | undefined, process: ProcessContext): ResolvedInstall {
-        if (install === undefined || install === "host") {
-            return {kind: "host"};
-        }
-
+    #resolve_install(install: GuestInstall = "host", process: ProcessContext): ResolvedInstall {
         if (install === "none") {
             return {kind: "none"};
+        }
+
+        if (typeof install === "string") {
+            if (!Object.hasOwn(this.guest_systems, install)) {
+                throw new TypeError(`There is no system named "${install}" to install on a guest`);
+            }
+
+            return {kind: "system", system: this.guest_systems[install]};
         }
 
         if (typeof install === "object" && install !== null && typeof install.image === "string" && install.image !== "") {
@@ -621,7 +641,7 @@ export class Hypervisor {
             return {kind: "image", image: reader.absolute(install.image), host_programs: install.host_programs === true, reader};
         }
 
-        throw new TypeError("A guest's install must be \"host\", \"none\" or {image: <directory>}");
+        throw new TypeError("A guest's install must be the name of a system, \"none\" or {image: <directory>}");
     }
 
     /**

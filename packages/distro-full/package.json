@@ -12,6 +12,7 @@
     "@ollieos/kernel": "workspace:*",
     "@ollieos/portfolio": "workspace:*",
     "@ollieos/programs-core": "workspace:*",
-    "@ollieos/programs-standard": "workspace:*"
+    "@ollieos/programs-standard": "workspace:*",
+    "@ollieos/distro-lean": "workspace:*"
   }
 }

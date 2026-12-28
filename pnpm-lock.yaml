@@ -137,6 +137,9 @@ importers:
 
   packages/distro-full:
     dependencies:
+      '@ollieos/distro-lean':
+        specifier: workspace:*
+        version: link:../distro-lean
       '@ollieos/kernel':
         specifier: workspace:*
         version: link:../kernel

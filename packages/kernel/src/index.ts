@@ -37,7 +37,7 @@ import {LEGACY_PACKAGE_BACKUP_ROOT, MIGRATION_PATH, type MigrationState} from "@
 import {AbstractIsoThreadManager} from "./isothreads";
 import {import_module_source} from "@ollieos/lib/module_source";
 import {LoopbackIsoThreadManager} from "./isothreads/loopback";
-import {type DiskInfo, type GuestSpec, Hypervisor, type UserspaceGuest} from "./hypervisor";
+import {type DiskInfo, type GuestSpec, type GuestSystem, Hypervisor, type UserspaceGuest} from "./hypervisor";
 
 const CURRENT_API_COMPAT = "3.0.0";
 
@@ -1467,6 +1467,7 @@ export class Kernel {
         net_manager?: AbstractNetworkManager,
         platform?: AbstractPlatformAPI,
         virtual_programs?: Map<string, VirtualProgram>,
+        guest_systems?: Record<string, GuestSystem>,
         isothread_manager?: AbstractIsoThreadManager
     }) {
         this.#term = opts.term;
@@ -1483,7 +1484,7 @@ export class Kernel {
             this.#isothread_manager_is_real = true;
         }
 
-        this.#hypervisor = new Hypervisor(this, (guest_opts) => new Kernel(guest_opts));
+        this.#hypervisor = new Hypervisor(this, (guest_opts) => new Kernel(guest_opts), opts.guest_systems);
     }
 
     /**

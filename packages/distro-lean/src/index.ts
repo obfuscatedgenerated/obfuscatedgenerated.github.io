@@ -12,6 +12,6 @@ export const distro_programs = {...core_programs};
  * Creates the files the system needs.
  * @param builtin_programs The programs to describe in /bin, including any the app adds itself.
  */
-export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>) => {
+export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program> | null) => {
     await core_fs_setup(fs, builtin_programs);
 };
