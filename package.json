@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "fix": "eslint . --fix",
     "typecheck": "tsc && pnpm -r run typecheck",
-    "build:types": "tsc -p tsconfig.types.json && node bin/build_libs.mjs",
+    "build:types": "node bin/build_types.mjs",
     "build:docs": "pnpm --filter @ollieos/docs run build"
   },
   "repository": {

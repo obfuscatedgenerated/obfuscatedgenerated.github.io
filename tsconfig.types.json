@@ -4,8 +4,14 @@
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
-    "rootDir": "src",
-    "outDir": "types"
+    "rootDir": "packages",
+    "outDir": "types/emitted",
+    "paths": {
+      "@ollieos/kernel": ["./packages/kernel/src/index.ts"],
+      "@ollieos/kernel/*": ["./packages/kernel/src/*"],
+      "@ollieos/lib/*": ["./packages/lib/src/*"],
+      "@ollieos/platform-web/*": ["./packages/platform-web/src/*"]
+    }
   },
   "include": [],
   "exclude": [],
