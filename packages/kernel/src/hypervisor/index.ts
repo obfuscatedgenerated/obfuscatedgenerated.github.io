@@ -26,7 +26,7 @@ export interface GuestSystem {
 
 /**
  * What to put on a guest's disk before each boot:
- * - the name of a system: its files, and a fresh copy of its programs from the host. "host" has all of the host's programs, and "light" only has the core ones
+ * - the name of a system: its files, and a fresh copy of its programs from the host. "host" has all of the host's programs, and "lean" only has the core ones
  * - "none": the disk is left as it is, e.g. for a guest that was set up before or installs its own
  * - an image: the files of a directory on the host are copied onto the disk (over what is already there), optionally followed by the host's programs
  *

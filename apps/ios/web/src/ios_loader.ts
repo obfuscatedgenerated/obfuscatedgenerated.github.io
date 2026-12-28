@@ -3,7 +3,7 @@
 
 import {ANSI, NEWLINE, word_wrap} from "@ollieos/lib/ansi";
 import {Kernel, type VirtualProgram} from "@ollieos/kernel";
-import {distro_fs_setup, distro_programs} from "@ollieos/distro-full";
+import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import {LocalStorageFS} from "@ollieos/platform-web/fs_impl/localstorage";
 import {OPFSFileSystem} from "@ollieos/platform-web/fs_impl/opfs";
@@ -45,6 +45,12 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
 
     await distro_fs_setup(fs, builtin_programs);
 
+    // older versions set this to a face id agent that no longer exists, and the kernel can't ask for privileges without one
+    const privilege_agent = await fs.read_file(PRIVILEGE_AGENT_PATH) as string;
+    if (privilege_agent.trim() === "ios_privilege_agent") {
+        await fs.write_file(PRIVILEGE_AGENT_PATH, "default_privilege_agent");
+    }
+
     const wm = new DOMWindowManager();
     const net_manager = new PorterBridgeNetworkManager();
 
@@ -79,6 +85,7 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
         net_manager,
         platform: platform ?? undefined,
         virtual_programs,
+        guest_systems,
         isothread_manager: itm,
     });
     kernel.set_env_info(version, "ios");

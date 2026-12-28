@@ -12,7 +12,7 @@ import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
 import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
 
-import {distro_fs_setup, distro_programs} from "@ollieos/distro-full";
+import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
 
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import {WebPlatformAPI} from "@ollieos/platform-web/platform_impl/web";
@@ -148,6 +148,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
         net_manager,
         platform: new WebPlatformAPI(),
         virtual_programs,
+        guest_systems,
         isothread_manager: itm
     });
     kernel.set_env_info(version, "web");

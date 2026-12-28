@@ -14,7 +14,7 @@ const format_date = (iso: string | null): string => iso === null ? "never" : new
 export default {
     name: "vm",
     description: "Runs virtual machines in this terminal, each with its own disk, running the same programs as this system.",
-    usage_suffix: "[-h] [subcommand] [name]",
+    usage_suffix: "[-h] [--lean] [subcommand] [name]",
     arg_descriptions: {
         "Subcommands:": {
             "run": `Boots the machine on a disk, creating the disk if it doesn't exist: ${PREFABS.program_name}vm${STYLE.reset_all + STYLE.italic} run <name>${STYLE.reset_all}`,
@@ -22,6 +22,7 @@ export default {
             "rm": `Deletes a disk and everything on it: ${PREFABS.program_name}vm${STYLE.reset_all + STYLE.italic} rm <name>${STYLE.reset_all}`,
         },
         "Flags:": {
+            "--lean": "Run the machine with only the core programs. Pass it each time, as it isn't saved with the disk.",
             "-h": "Print this help message."
         }
     },
@@ -36,7 +37,7 @@ export default {
     main: async (data) => {
         const { kernel, term } = data;
 
-        const {positionals, exit_code} = await parse_args(data);
+        const {flags, positionals, exit_code} = await parse_args(data, {lean: "--lean"});
         if (exit_code !== null) {
             return exit_code;
         }
@@ -85,7 +86,7 @@ export default {
                     term.writeln(`Starting virtual machine on disk '${name}'...`);
                     term.writeln(`${FG.gray}Press Ctrl+] to force it off.${STYLE.reset_all}`);
 
-                    const guest = await kernel.create_guest({disk: name, install: "host"});
+                    const guest = await kernel.create_guest({disk: name, install: flags.lean ? "lean" : "host"});
 
                     // reboots from inside the guest are handled by the hypervisor, so this only ends on a power off or a panic
                     const end_reason = await guest.run({

@@ -42,7 +42,7 @@ const get_verified_code = async (source: BuiltinCodeSource, name: string, hash: 
 
 /**
  * Writes the code of builtins to /bin/<name>.js, so they run isolated like any program found on disk. Only builtins whose code changed since the last boot are fetched.
- * Run it after initial_fs_setup. If the manifest can't be fetched (e.g. offline), /bin is left as it was.
+ * Run it after distro_fs_setup. If the manifest can't be fetched (e.g. offline), /bin is left as it was.
  */
 export const sync_builtin_code = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>, source: BuiltinCodeSource): Promise<void> => {
     let manifest: Record<string, string>;
@@ -97,7 +97,7 @@ export const sync_builtin_code = async (fs: AbstractFileSystem, builtin_programs
 
     await Promise.all(updates);
 
-    // builtins that no longer exist are removed by initial_fs_setup, so only those still present are kept
+    // builtins that no longer exist are removed by distro_fs_setup, so only those still present are kept
     for (const name of Object.keys(stored)) {
         if (!(name in builtin_programs)) {
             delete stored[name];

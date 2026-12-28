@@ -75,7 +75,7 @@ export const get_programs_options = (programs, {dev = false} = {}) => ({
 });
 
 /**
- * The entry point of each builtin, by name. Every builtin is listed in @ALL.
+ * The entry point of each builtin, by name. Every builtin is listed in the index of its package.
  */
 export const get_builtins = () => {
     const builtins = {};

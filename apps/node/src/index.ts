@@ -5,7 +5,7 @@ import {set_location_url_opener} from "./browser_polyfills";
 
 import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
-import {distro_fs_setup, distro_programs} from "@ollieos/distro-full";
+import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
 import * as node_programs from "./node_programs/@ALL";
 
 import { Kernel, type VirtualProgram } from "@ollieos/kernel";
@@ -65,6 +65,7 @@ const main = async () => {
         fs: oo_fs,
         platform,
         virtual_programs,
+        guest_systems,
     });
     kernel.set_env_info(version, "node");
 

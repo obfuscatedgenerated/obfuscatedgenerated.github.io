@@ -32,7 +32,7 @@
 
     "Completions"
   ],
-  "readme": "../../README.md",
+  "readme": "src/README.md",
   "headings": {
     "readme": false
   },
