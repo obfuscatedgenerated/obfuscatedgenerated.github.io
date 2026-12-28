@@ -1,4 +1,4 @@
-import { AbstractFileSystem, type UserspaceFileSystem } from "../kernel/filesystem";
+import { AbstractFileSystem, type UserspaceFileSystem } from "../filesystem";
 /**
  * What a {@link ScopedFileSystem} can wrap: a filesystem in the kernel, or a filesystem stub in userspace. Only the members both have are required.
  * Members only the kernel's filesystems have are used when present (events, readiness and cache control).

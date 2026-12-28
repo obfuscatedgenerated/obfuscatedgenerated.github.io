@@ -1,6 +1,6 @@
-import { AbstractTerminal, KeyEvent } from "../kernel/term_ctl";
+import { AbstractTerminal, KeyEvent } from "../../kernel/term_ctl";
 import { ITerminalAddon, ITerminalOptions } from "@xterm/xterm";
-import { AbstractFileSystem } from "../kernel/filesystem";
+import { AbstractFileSystem } from "../../kernel/filesystem";
 export declare class XTermTerminal extends AbstractTerminal {
     #private;
     get css(): string;

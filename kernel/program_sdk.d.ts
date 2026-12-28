@@ -1,4 +1,4 @@
-import { AbstractShell } from "../abstract_shell";
+import { AbstractShell } from "./abstract_shell";
 import { AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, PortInUseError, SocketReadyState } from "./network";
 import { AbstractTerminal } from "./term_ctl";
 import { AbstractWindow, AbstractWindowManager } from "./windowing";
@@ -15,6 +15,6 @@ export declare const sdk: Readonly<{
     AbstractWindowManager: typeof AbstractWindowManager;
     AbstractPlatformAPI: typeof AbstractPlatformAPI;
     lazy: {
-        XTermTerminal: () => Promise<typeof import("../term_impl/xterm").XTermTerminal>;
+        XTermTerminal: () => Promise<typeof import("../platform-web/term_impl/xterm").XTermTerminal>;
     };
 }>;

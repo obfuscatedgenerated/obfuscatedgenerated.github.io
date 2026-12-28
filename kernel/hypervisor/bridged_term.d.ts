@@ -1,4 +1,4 @@
-import { AbstractTerminal, type KeyEvent } from "../kernel/term_ctl";
+import { AbstractTerminal, type KeyEvent } from "../term_ctl";
 /**
  * Options for a {@link BridgedTerminal}.
  */

@@ -1,7 +1,7 @@
-import { FoundProgram } from "./index";
-import { ProcessContext } from "./processes";
+import { FoundProgram } from "../index";
+import { ProcessContext } from "../processes";
 import { CompletionData, ProgramMainData, ThreadData } from "../types";
-import { KernelEndpoint } from "./rpc";
+import { KernelEndpoint } from "../rpc";
 /**
  * Which export of the program a thread runs: main for processes, completion for tab completion, thread for one of its thread functions.
  */

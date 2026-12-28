@@ -1,22 +1,34 @@
-import type { EndReason, Kernel } from "./index";
-import { AbstractFileSystem, type UserspaceFileSystem } from "./filesystem";
-import type { AbstractIsoThreadManager } from "./isothreads";
-import type { ProcessContext } from "./processes";
-import type { AbstractTerminal } from "./term_ctl";
-import type { AbstractWindowManager } from "./windowing";
-import type { AbstractNetworkManager } from "./network";
-import type { AbstractPlatformAPI } from "./platform";
-import { type sync_members } from "./rpc";
+import type { EndReason, Kernel } from "../index";
+import { AbstractFileSystem, type UserspaceFileSystem } from "../filesystem";
+import type { AbstractIsoThreadManager } from "../isothreads";
+import type { ProcessContext } from "../processes";
+import type { AbstractTerminal } from "../term_ctl";
+import type { AbstractWindowManager } from "../windowing";
+import type { AbstractNetworkManager } from "../network";
+import type { AbstractPlatformAPI } from "../platform";
+import { type sync_members } from "../rpc";
+/**
+ * A system that can be put on a guest's disk. The kernel is given these by whatever boots it, as it doesn't know what a system is made of.
+ *
+ * @group Kernel (Privileged)
+ * @category Hypervisor
+ */
+export interface GuestSystem {
+    /** The names of the host's programs to copy. Defaults to all of them. */
+    programs?: readonly string[];
+    /** Creates the files the system needs. Runs before each boot, so it should leave files that already exist alone. */
+    setup: (disk: AbstractFileSystem) => Promise<void>;
+}
 /**
  * What to put on a guest's disk before each boot:
- * - host (default): the base system (/boot/init etc) and a fresh copy of the host's programs, so the guest runs the same ones as the host
- * - none: the disk is left as it is, e.g. for a guest that was set up before or installs its own
+ * - the name of a system: its files, and a fresh copy of its programs from the host. "host" has all of the host's programs, and "lean" only has the core ones
+ * - "none": the disk is left as it is, e.g. for a guest that was set up before or installs its own
  * - an image: the files of a directory on the host are copied onto the disk (over what is already there), optionally followed by the host's programs
  *
  * @group Userspace
  * @category Hypervisor
  */
-export type GuestInstall = "host" | "none" | {
+export type GuestInstall = string | {
     image: string;
     host_programs?: boolean;
 };
@@ -137,7 +149,8 @@ interface DiskPaths {
     metadata: string;
 }
 type ResolvedInstall = {
-    kind: "host";
+    kind: "system";
+    system: GuestSystem;
 } | {
     kind: "none";
 } | {
@@ -191,12 +204,9 @@ export declare class Guest {
  */
 export declare class Hypervisor {
     #private;
-    /**
-     * Kernel only: the kernel makes its own.
-     * @param create_kernel Constructs a guest kernel, so this module needs no runtime import of the kernel it belongs to.
-     * @hidden
-     */
-    constructor(host: Kernel, create_kernel: CreateKernel);
+    /** The systems that can be installed on a guest, by name. */
+    readonly guest_systems: Record<string, GuestSystem>;
+    constructor(host: Kernel, create_kernel: CreateKernel, guest_systems?: Record<string, GuestSystem>);
     /**
      * Lists a process's disks, by name.
      * Rejects with a "NotAllowedError" for a process without private storage (see {@link Kernel.get_private_storage_path}).

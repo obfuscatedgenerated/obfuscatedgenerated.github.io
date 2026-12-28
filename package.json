@@ -16,7 +16,6 @@
   "homepage": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io#readme",
   "dependencies": {
     "@xterm/xterm": "^5.5.0",
-    "fake-indexeddb": "^6.2.9",
-    "@types/html-to-text": "^9.0.1"
+    "fake-indexeddb": "^6.2.9"
   }
 }

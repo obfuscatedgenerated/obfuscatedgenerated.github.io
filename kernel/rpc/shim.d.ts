@@ -1,7 +1,7 @@
 import { type RPCInitMessage, type RPCKernelToProgramMessage, type RPCProgramToKernelMessage } from "./protocol";
 import type { RPCEndpoint } from "./transport";
 import { type ErrorConstructorMap } from "./marshal";
-import type { ProgramMainData } from "../../types";
+import type { ProgramMainData } from "../types";
 export type ProgramEndpoint = RPCEndpoint<RPCProgramToKernelMessage, RPCKernelToProgramMessage>;
 export type ProgramMain = (data: ProgramMainData) => Promise<number> | number;
 export interface RPCShimOptions {

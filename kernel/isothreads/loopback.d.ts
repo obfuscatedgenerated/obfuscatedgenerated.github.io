@@ -1,6 +1,6 @@
-import { AbstractIsoThreadManager, type ThreadEntry } from "../kernel/isothreads";
-import type { FoundProgram } from "../kernel";
-import { type KernelEndpoint } from "../kernel/rpc";
+import { AbstractIsoThreadManager, type ThreadEntry } from "./index";
+import type { FoundProgram } from "../index";
+import { type KernelEndpoint } from "../rpc/index";
 /**
  * Runs programs in-realm, but still through the RPC session and shim. Not isolated at all: useful for debugging the RPC layer and as a fallback where workers aren't available.
  */

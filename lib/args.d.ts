@@ -1,10 +1,4 @@
 /**
- * Reads the flags and other arguments a program was run with.
- *
- * @module
- */
-import type { ProgramMainData } from "../types";
-/**
  * A flag a program takes. One that is only on or off can be written as just its name (e.g. "-n"), or a list of names (e.g. ["-f", "--force"]).
  *
  * @group Arguments
@@ -43,11 +37,30 @@ export interface SplitArgs<Options extends FlagOptions> {
  */
 export declare const split_args: <const Options extends FlagOptions>(args: readonly string[], options: Options) => SplitArgs<Options>;
 /**
- * The parts of a program's data needed to read its arguments.
+ * The parts of a program's data needed to read its arguments. Written out here so that lib doesn't depend on the kernel.
  *
  * @group Arguments
  */
-export type ArgsData = Pick<ProgramMainData, "args" | "kernel" | "process" | "shell" | "term">;
+export interface ArgsData {
+    args: readonly string[];
+    shell?: unknown;
+    kernel: {
+        spawn(command: string, args?: string[], shell?: unknown): Promise<{
+            completion: Promise<number>;
+            process: {
+                kill(exit_code: number): unknown;
+            };
+        }>;
+    };
+    process: {
+        source_command: {
+            command: string;
+        };
+    };
+    term: {
+        writeln(text: string): unknown;
+    };
+}
 /**
  * Runs the help command.
  *

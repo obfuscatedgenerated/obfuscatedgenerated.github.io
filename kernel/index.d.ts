@@ -3,12 +3,12 @@ import { AbstractWindowManager, UserspaceWindowManager } from "./windowing";
 import { AbstractNetworkManager, UserspaceNetworkManager } from "./network";
 import { AbstractPlatformAPI, UserspacePlatformAPI } from "./platform";
 import { IPCManager, ProcessContext, ProcessManager, UserspaceIPCManager, UserspaceOtherProcessContext, UserspaceProcessContext, UserspaceProcessManager, UserspaceSpawnedProcessContext } from "./processes";
-import { AbstractShell, ParentShell } from "../abstract_shell";
-import { CompletionRequest, CompletionGenerator, KernelFuncs, Program, ProgramMain, ProgramMetadata, RequestKernelFunc, ThreadFuncs } from "../types";
+import { AbstractShell, ParentShell } from "./abstract_shell";
+import { CompletionRequest, CompletionGenerator, KernelFuncs, Program, ProgramMain, ProgramMetadata, RequestKernelFunc, ThreadFuncs } from "./types";
 import { type AbstractTerminal } from "./term_ctl";
 import { type remote_as_declared, type sync_members } from "./rpc";
 import { AbstractIsoThreadManager } from "./isothreads";
-import { type DiskInfo, type GuestSpec, Hypervisor, type UserspaceGuest } from "./hypervisor";
+import { type DiskInfo, type GuestSpec, type GuestSystem, Hypervisor, type UserspaceGuest } from "./hypervisor";
 /**
  * Result of a spawned process.
  * @property process The {@link ProcessContext} of the spawned process.
@@ -398,6 +398,7 @@ export declare class Kernel {
         net_manager?: AbstractNetworkManager;
         platform?: AbstractPlatformAPI;
         virtual_programs?: Map<string, VirtualProgram>;
+        guest_systems?: Record<string, GuestSystem>;
         isothread_manager?: AbstractIsoThreadManager;
     });
     /**

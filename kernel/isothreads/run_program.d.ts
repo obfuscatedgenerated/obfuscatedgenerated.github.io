@@ -1,5 +1,5 @@
-import { type ProgramEndpoint } from "../../kernel/rpc/shim";
-import type { ThreadEntry } from "../../kernel/isothreads";
+import { type ProgramEndpoint } from "../rpc/shim";
+import type { ThreadEntry } from "./index";
 /**
  * Runs a program's module source against an endpoint: builds the shim, imports the module, runs the entry, and reports load failures as an exit.
  *
