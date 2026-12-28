@@ -18,6 +18,15 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.11.2",
+          "buildVersion": "3.11.2",
+          "date": "2026-12-28T20:02:51Z",
+          "localizedDescription": "OllieOS 3.11.2",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.2/OllieOS-ios-3.11.2.ipa",
+          "size": 1150538,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.11.1",
           "buildVersion": "3.11.1",
           "date": "2026-12-28T01:57:48Z",
@@ -40,11 +49,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.11.1",
-      "versionDate": "2026-12-28T01:57:48Z",
-      "versionDescription": "OllieOS 3.11.1",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.1/OllieOS-ios-3.11.1.ipa",
-      "size": 1150530
+      "version": "3.11.2",
+      "versionDate": "2026-12-28T20:02:51Z",
+      "versionDescription": "OllieOS 3.11.2",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.2/OllieOS-ios-3.11.2.ipa",
+      "size": 1150538
     }
   ],
   "news": []
