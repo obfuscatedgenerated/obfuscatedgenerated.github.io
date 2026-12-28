@@ -49,11 +49,15 @@ def build_versions(releases):
             continue
 
         version = release["tag_name"].lstrip("v")
+
+        # the rest is about where to download it (see bin/release_notes.mjs)
+        changes = (release.get("body") or "").split("## Downloads")[0].strip()
+
         versions.append({
             "version": version,
             "buildVersion": version,
             "date": release["published_at"],
-            "localizedDescription": release.get("body") or f"OllieOS {version}",
+            "localizedDescription": changes or f"OllieOS {version}",
             "downloadURL": ipa_asset["browser_download_url"],
             "size": ipa_asset["size"],
             "minOSVersion": MIN_OS_VERSION,

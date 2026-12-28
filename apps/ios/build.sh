@@ -5,6 +5,7 @@
 #
 # environment:
 #   BUNDLE_ID     app bundle identifier (default: codes.ollieg.ollieos)
+#   SITE_DIR      use a site that is already built, instead of building it (e.g. the dist folder)
 #   SDK_PATH      linux only, path to iPhoneOS.sdk (default: ~/sdk/sdks/iPhoneOS16.5.sdk)
 set -euo pipefail
 
@@ -27,8 +28,14 @@ mkdir -p "$BUILD_DIR"
 
 VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 
-echo "==> building the site (v$VERSION)"
-(cd "$ROOT_DIR" && pnpm run build)
+if [ -n "${SITE_DIR:-}" ]; then
+    SITE_DIR="$(cd "$SITE_DIR" && pwd)"
+    echo "==> using the site in $SITE_DIR (v$VERSION)"
+else
+    SITE_DIR="$ROOT_DIR/dist"
+    echo "==> building the site (v$VERSION)"
+    (cd "$ROOT_DIR" && pnpm run build)
+fi
 
 echo "==> type checking app code"
 (cd "$SCRIPT_DIR" && pnpm run typecheck)
@@ -37,13 +44,13 @@ echo "==> bundling app boot entry"
 rm -rf "$WWW_STAGING_DIR"
 mkdir -p "$WWW_STAGING_DIR"
 for path in index.html 404.html privacy.html LICENSE public recover_fs; do
-    cp -r "$ROOT_DIR/dist/$path" "$WWW_STAGING_DIR/"
+    cp -r "$SITE_DIR/$path" "$WWW_STAGING_DIR/"
 done
 
 # replace the site's scripts with the app's own build
 rm -rf "$WWW_STAGING_DIR/public/script"
 node "$SCRIPT_DIR/web/build.mjs" "$WWW_STAGING_DIR"
-cp "$ROOT_DIR/dist/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
+cp "$SITE_DIR/public/script/3rdpartylicenses.txt" "$WWW_STAGING_DIR/public/script/"
 find "$WWW_STAGING_DIR" -name '*.map' -delete
 
 echo "==> compiling native code"
@@ -93,7 +100,7 @@ sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/" -e "s/__VERSION__/$VERSION/g" -e "s/__MIN_I
 printf 'APPL????' > "$APP_DIR/PkgInfo"
 
 echo "==> packaging"
-IPA_PATH="$BUILD_DIR/$APP_NAME-$VERSION.ipa"
+IPA_PATH="$BUILD_DIR/$APP_NAME-ios-$VERSION.ipa"
 rm -f "$IPA_PATH"
 (cd "$BUILD_DIR" && zip -qr "$IPA_PATH" Payload)
 echo "built $IPA_PATH"

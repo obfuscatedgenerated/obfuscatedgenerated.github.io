@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  site:
     runs-on: ubuntu-latest
     outputs:
       do_deploy: ${{ steps.mode.outputs.do_deploy }}
@@ -108,8 +108,17 @@ jobs:
           branch: gh-pages
           folder: dist
           clean: true
+          # put there by the publish job
+          clean-exclude: altstore.json
           git-config-email: "github-actions[bot]@users.noreply.github.com"
           git-config-name: "github-actions[bot]"
+
+      - name: Upload Site
+        if: steps.mode.outputs.do_deploy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
 
       # ONLY runs if we are in "Auto Mode" (Branch push), NOT manual tag mode
       - name: Auto-Create Git Tag
@@ -122,14 +131,10 @@ jobs:
           git tag -a "$TAG" -m "Auto-release $TAG"
           git push origin "$TAG"
 
-  # tags made by the job above don't start workflows, so the app is built here rather than when a tag is pushed
   ios:
-    needs: release
-    if: needs.release.outputs.do_deploy == 'true'
+    needs: site
+    if: needs.site.outputs.do_deploy == 'true'
     runs-on: macos-15
-    env:
-      GH_TOKEN: ${{ github.token }}
-      TAG: ${{ needs.release.outputs.tag_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -148,36 +153,74 @@ jobs:
           pnpm install --frozen-lockfile
           python3 -m pip install --break-system-packages pillow
 
+      # the app has the same files that were just tested and deployed
+      - name: Download Site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
       - name: Build App
+        env:
+          SITE_DIR: ${{ github.workspace }}/dist
         run: pnpm --filter @ollieos/ios run build
 
       - name: Upload App
         uses: actions/upload-artifact@v4
         with:
-          name: OllieOS-ipa
+          name: ios
           path: apps/ios/build/*.ipa
           if-no-files-found: error
 
-      # manual runs have no tag to release
+  # one release for everything. tags made by the site job don't start workflows, so it is part of this one. manual runs have no tag to release
+  publish:
+    needs: [site, ios]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.site.outputs.tag_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: build/site
+
+      - name: Download App
+        uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: build/assets
+
       - name: Publish Release
-        if: github.event_name == 'push'
-        working-directory: apps/ios
         run: |
-          # the release might already have been written by hand
+          # CNAME is only for ollieg.codes
+          (cd build/site && zip -qr "../assets/OllieOS-web-${TAG#v}.zip" . -x CNAME)
+
+          # the release might already have been written by hand, or this might be a rerun
           if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag --title "OllieOS $TAG" --generate-notes
+            node bin/release_notes.mjs build
+            gh release create "$TAG" --verify-tag --title "$(cat build/title.txt)" --notes-file build/notes.md --generate-notes
           fi
 
-          gh release upload "$TAG" build/*.ipa --clobber
+          gh release upload "$TAG" build/assets/* --clobber
 
-      - name: Publish AltStore Source
-        if: github.event_name == 'push'
-        working-directory: apps/ios
+      - name: Make AltStore Source
         run: |
+          mkdir -p build/altstore
           gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[]' > build/releases.jsonl
-          python3 scripts/make_altstore_source.py build/releases.jsonl Info.plist build/altstore.json
+          python3 apps/ios/scripts/make_altstore_source.py build/releases.jsonl apps/ios/Info.plist build/altstore/altstore.json
 
-          # always attached to the latest release, so this url stays the same:
-          # https://github.com/<owner>/<repo>/releases/latest/download/altstore.json
-          latest_tag="$(gh release view --json tagName --jq .tagName)"
-          gh release upload "$latest_tag" build/altstore.json --clobber
+      # kept on the site so that its address never changes: https://ollieg.codes/altstore.json
+      - name: Deploy AltStore Source
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: build/altstore
+          clean: false
+          git-config-email: "github-actions[bot]@users.noreply.github.com"
+          git-config-name: "github-actions[bot]"
