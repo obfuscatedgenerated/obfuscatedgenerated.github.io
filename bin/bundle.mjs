@@ -79,8 +79,8 @@ export const get_programs_options = (programs, {dev = false} = {}) => ({
  */
 export const get_builtins = () => {
     const builtins = {};
-    for (const package_name of ["programs-core", "programs-standard", "portfolio"]) {
-        const src_dir = path.join(ROOT, "packages", package_name, "src");
+    for (const programs_dir of ["programs-core/src", "programs-standard/src", "portfolio/src/programs"]) {
+        const src_dir = path.join(ROOT, "packages", programs_dir);
         const index = readFileSync(path.join(src_dir, "index.ts"), "utf8");
 
         for (const [, name, import_path] of index.matchAll(/^export \* as (\w+) from "(.+)";\r?$/gm)) {

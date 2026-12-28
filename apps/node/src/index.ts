@@ -5,16 +5,13 @@ import {set_location_url_opener} from "./browser_polyfills";
 
 import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
-import * as core_programs from "@ollieos/programs-core";
-import * as standard_programs from "@ollieos/programs-standard";
-import * as portfolio_programs from "@ollieos/portfolio/programs";
+import {distro_fs_setup, distro_programs} from "@ollieos/distro-full";
 import * as node_programs from "./node_programs/@ALL";
 
 import { Kernel, type VirtualProgram } from "@ollieos/kernel";
 import { ANSI } from "@ollieos/lib/ansi";
 
 import { RealFS } from "./real_fs";
-import { initial_fs_setup } from "@ollieos/kernel/initial_fs_setup";
 
 import { NodeTerminal } from "./node_terminal";
 import { NodePlatformAPI } from "./node_platform";
@@ -35,7 +32,7 @@ const main = async () => {
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...portfolio_programs, ...node_programs})) {
+    for (const [name, module] of Object.entries({...distro_programs, ...node_programs})) {
         const program = module.default as Program;
 
         // some builtins only make sense in a browser
@@ -53,7 +50,7 @@ const main = async () => {
     const oo_fs = new RealFS();
 
     // create initial files
-    await initial_fs_setup(oo_fs, builtin_programs);
+    await distro_fs_setup(oo_fs, builtin_programs);
 
     // create a terminal that draws to stdout
     const term = new NodeTerminal();

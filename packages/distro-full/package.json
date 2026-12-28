@@ -1,0 +1,17 @@
+{
+  "name": "@ollieos/distro-full",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/portfolio": "workspace:*",
+    "@ollieos/programs-core": "workspace:*",
+    "@ollieos/programs-standard": "workspace:*"
+  }
+}

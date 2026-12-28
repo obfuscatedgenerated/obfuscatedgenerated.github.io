@@ -5,7 +5,6 @@ import {Kernel, VirtualProgram} from "@ollieos/kernel";
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import { LocalStorageFS } from "@ollieos/platform-web/fs_impl/localstorage";
 import { OPFSFileSystem } from "@ollieos/platform-web/fs_impl/opfs";
-import { initial_fs_setup } from "@ollieos/kernel/initial_fs_setup";
 import {type BuiltinCodeSource, sync_builtin_code} from "./builtin_code";
 
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
@@ -13,9 +12,7 @@ import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
 import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
 
-import * as core_programs from "@ollieos/programs-core";
-import * as standard_programs from "@ollieos/programs-standard";
-import * as portfolio_programs from "@ollieos/portfolio/programs";
+import {distro_fs_setup, distro_programs} from "@ollieos/distro-full";
 
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import {WebPlatformAPI} from "@ollieos/platform-web/platform_impl/web";
@@ -61,7 +58,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...portfolio_programs})) {
+    for (const [name, module] of Object.entries(distro_programs)) {
         const {kernel_funcs, threads} = module as {kernel_funcs?: KernelFuncs, threads?: ThreadFuncs};
 
         builtin_programs[name] = module.default;
@@ -69,7 +66,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     }
 
     // create initial files
-    await initial_fs_setup(fs, builtin_programs);
+    await distro_fs_setup(fs, builtin_programs);
 
     // put the code of builtins that can run isolated into /bin
     const update_builtin_code = () => sync_builtin_code(fs, builtin_programs, web_builtin_code_source(version));

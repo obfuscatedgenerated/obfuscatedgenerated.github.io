@@ -1,0 +1,15 @@
+{
+  "name": "@ollieos/distro-lean",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/programs-core": "workspace:*"
+  }
+}

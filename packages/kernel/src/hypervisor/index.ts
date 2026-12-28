@@ -9,7 +9,7 @@ import type {AbstractPlatformAPI} from "../platform";
 import {finalise_userspace_proxy, type sync_members} from "../rpc";
 import {ScopedFileSystem} from "./scoped_fs";
 import {BridgedTerminal} from "./bridged_term";
-import {base_fs_setup} from "../initial_fs_setup";
+import {base_fs_setup} from "@ollieos/programs-core/initial_fs_setup";
 
 /**
  * What to put on a guest's disk before each boot:

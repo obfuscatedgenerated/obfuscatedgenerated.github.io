@@ -73,6 +73,9 @@ importers:
 
   apps/ios:
     dependencies:
+      '@ollieos/distro-full':
+        specifier: workspace:*
+        version: link:../../packages/distro-full
       '@ollieos/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -82,36 +85,21 @@ importers:
       '@ollieos/platform-web':
         specifier: workspace:*
         version: link:../../packages/platform-web
-      '@ollieos/portfolio':
-        specifier: workspace:*
-        version: link:../../packages/portfolio
-      '@ollieos/programs-core':
-        specifier: workspace:*
-        version: link:../../packages/programs-core
-      '@ollieos/programs-standard':
-        specifier: workspace:*
-        version: link:../../packages/programs-standard
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
 
   apps/node:
     dependencies:
+      '@ollieos/distro-full':
+        specifier: workspace:*
+        version: link:../../packages/distro-full
       '@ollieos/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../../packages/lib
-      '@ollieos/portfolio':
-        specifier: workspace:*
-        version: link:../../packages/portfolio
-      '@ollieos/programs-core':
-        specifier: workspace:*
-        version: link:../../packages/programs-core
-      '@ollieos/programs-standard':
-        specifier: workspace:*
-        version: link:../../packages/programs-standard
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
@@ -134,6 +122,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@ollieos/distro-full':
+        specifier: workspace:*
+        version: link:../../packages/distro-full
       '@ollieos/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -143,15 +134,30 @@ importers:
       '@ollieos/platform-web':
         specifier: workspace:*
         version: link:../../packages/platform-web
+
+  packages/distro-full:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
       '@ollieos/portfolio':
         specifier: workspace:*
-        version: link:../../packages/portfolio
+        version: link:../portfolio
       '@ollieos/programs-core':
         specifier: workspace:*
-        version: link:../../packages/programs-core
+        version: link:../programs-core
       '@ollieos/programs-standard':
         specifier: workspace:*
-        version: link:../../packages/programs-standard
+        version: link:../programs-standard
+
+  packages/distro-lean:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:../programs-core
 
   packages/kernel:
     dependencies:

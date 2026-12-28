@@ -1,142 +1,5 @@
-import { AbstractFileSystem } from "@ollieos/kernel/filesystem";
+import {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import {ANSI} from "@ollieos/lib/ansi";
-
-import {Program} from "./types";
-
-const setup_boot = async (fs: AbstractFileSystem) => {
-    // create boot directory if it doesn't exist
-    const absolute_boot = fs.absolute("/boot");
-    if (!(await fs.dir_exists(absolute_boot))) {
-        await fs.make_dir(absolute_boot);
-    }
-
-    // create init file if it doesn't exist
-    const init_content = "ignition";
-    const absolute_init = fs.absolute("/boot/init");
-    if (!(await fs.exists(absolute_init))) {
-        await fs.write_file(absolute_init, init_content);
-    }
-
-    // create etc directory if it doesn't exist
-    const absolute_etc = fs.absolute("/etc");
-    if (!(await fs.dir_exists(absolute_etc))) {
-        await fs.make_dir(absolute_etc);
-    }
-
-    // create boot_target file if it doesn't exist
-    const boot_target_content = "jetty";
-    const absolute_boot_target = fs.absolute("/etc/boot_target");
-    if (!(await fs.exists(absolute_boot_target))) {
-        await fs.write_file(absolute_boot_target, boot_target_content);
-    }
-
-    // create default_shell file if it doesn't exist
-    const default_shell_content = "ash --login";
-    const absolute_default_shell = fs.absolute("/etc/default_shell");
-    if (!(await fs.exists(absolute_default_shell))) {
-        await fs.write_file(absolute_default_shell, default_shell_content);
-    }
-
-    // create sys directory if it doesn't exist
-    const absolute_sys = fs.absolute("/sys");
-    if (!(await fs.dir_exists(absolute_sys))) {
-        await fs.make_dir(absolute_sys);
-    }
-
-    // create privilege_agent file if it doesn't exist
-    const privilege_agent_content = "default_privilege_agent";
-    const absolute_privilege_agent = fs.absolute("/sys/privilege_agent");
-    if (!(await fs.exists(absolute_privilege_agent))) {
-        await fs.write_file(absolute_privilege_agent, privilege_agent_content);
-    }
-
-    // create /etc/services directory if it doesn't exist
-    const absolute_services = fs.absolute("/etc/services");
-    if (!(await fs.dir_exists(absolute_services))) {
-        await fs.make_dir(absolute_services);
-    }
-
-    // create /etc/services/privileged directory if it doesn't exist
-    const absolute_privileged_services = fs.absolute("/etc/services/privileged");
-    if (!(await fs.dir_exists(absolute_privileged_services))) {
-        await fs.make_dir(absolute_privileged_services);
-    }
-
-    // create /etc/enable_services file if it doesn't exist
-    const enable_services_content = "# List service IDs in this file to explicitly enable them at boot. Services not set to auto-start and aren't listed in this file won't be started at boot. This file overrides disable_services, but is overridden by auto-start services. Lines starting with # are comments.\n\n";
-    const absolute_enable_services = fs.absolute("/etc/enable_services");
-    if (!(await fs.exists(absolute_enable_services))) {
-        await fs.write_file(absolute_enable_services, enable_services_content);
-    }
-
-    // create /etc/disable_services file if it doesn't exist
-    const disabled_services_content = "# List service IDs of auto-starting services in this file to explicitly disable them at boot. Services set to auto-start that are listed in this file won't be started at boot. This file is overridden by enable_services. Lines starting with # are comments.\n\n";
-    const absolute_disabled_services = fs.absolute("/etc/disable_services");
-    if (!(await fs.exists(absolute_disabled_services))) {
-        await fs.write_file(absolute_disabled_services, disabled_services_content);
-    }
-
-    // create /etc/services/privileged/telnetd.service.json file if it doesn't exist
-    const telnetd_service_content = `{
-  "name": "Telnet Server",
-  "dependencies": [],
-  "exec": "telnetd",
-  "auto_start": false,
-  "oneshot": false,
-  "restart": {
-    "on": "failure",
-    "delay_ms": 1000,
-    "max_retries": 5
-  }
-}`;
-    const absolute_telnetd_service = fs.absolute("/etc/services/privileged/telnetd.service.json");
-    if (!(await fs.exists(absolute_telnetd_service))) {
-        await fs.write_file(absolute_telnetd_service, telnetd_service_content);
-    }
-
-    // create /etc/services/fingerd.service.json file if it doesn't exist
-    const fingerd_service_content = `{
-  "name": "Finger Server",
-  "dependencies": [],
-  "exec": "fingerd",
-  "auto_start": false,
-  "oneshot": false,
-  "restart": {
-    "on": "failure",
-    "delay_ms": 1000,
-    "max_retries": 5
-  }
-}`;
-    const absolute_fingerd_service = fs.absolute("/etc/services/fingerd.service.json");
-    if (!(await fs.exists(absolute_fingerd_service))) {
-        await fs.write_file(absolute_fingerd_service, fingerd_service_content);
-    }
-
-    // create /etc/services/privileged/sshd.service.json file if it doesn't exist
-    const ssh_service_content = `{
-  "name": "SSH Server",
-  "dependencies": [],
-  "exec": "sshd",
-  "auto_start": true,
-  "oneshot": false,
-  "restart": {
-    "on": "failure",
-    "delay_ms": 1000,
-    "max_retries": 5
-  }
-}`;
-    const absolute_ssh_service = fs.absolute("/etc/services/privileged/sshd.service.json");
-    if (!(await fs.exists(absolute_ssh_service))) {
-        await fs.write_file(absolute_ssh_service, ssh_service_content);
-    }
-
-    // create /home/.plan file if it doesn't exist
-    const plan_content = "Hello! I am using OllieOS!";
-    const absolute_plan = fs.absolute("/home/.plan");
-    if (!(await fs.exists(absolute_plan))) {
-        await fs.write_file(absolute_plan, plan_content);
-    }
-}
 
 const setup_motd = async (fs: AbstractFileSystem) => {
     // create etc directory if it doesn't exist
@@ -158,46 +21,15 @@ const setup_motd = async (fs: AbstractFileSystem) => {
         await fs.write_file(absolute_motd, motd_content);
     }
 };
-
-const migrate_rc_profile = async (fs: AbstractFileSystem) => {
-    // if .ollie_profile exists, and .ash_profile doesn't, rename it to .ash_profile
-    const absolute_ollie_profile = fs.absolute("~/.ollie_profile");
-    const absolute_ash_profile = fs.absolute("~/.ash_profile");
-    if (await fs.exists(absolute_ollie_profile) && !(await fs.exists(absolute_ash_profile))) {
-        await fs.move_file(absolute_ollie_profile, absolute_ash_profile);
-    }
-
-    // if .ollierc exists, and .ashrc doesn't, rename it to .ashrc
-    const absolute_ollierc = fs.absolute("~/.ollierc");
-    const absolute_ashrc = fs.absolute("~/.ashrc");
-    if (await fs.exists(absolute_ollierc) && !(await fs.exists(absolute_ashrc))) {
-        await fs.move_file(absolute_ollierc, absolute_ashrc);
-    }
-};
-
 const setup_credits = async (fs: AbstractFileSystem) => {
     // create credits file
     const credits_content = `
 Credits
 =======
 
-This website was created by obfuscatedgenerated using the following technologies:
+OllieOS was created by obfuscatedgenerated.
 
-- TypeScript
-- xterm.js
-- esbuild
-
-As well as the following libraries:
-
-- imgToAscii (modified)
-- node-sixel
-- @xterm/addon-fit
-- @xterm/addon-web-links
-- @xterm/addon-image
-- html-to-text
-- some code from rss-parser (modified)
-
-Please consult https://ollieg.codes/public/script/3rdpartylicenses.txt for full license information.
+It uses open source libraries, and some code from rss-parser (modified). Their licenses are at https://ollieg.codes/public/script/3rdpartylicenses.txt.
 
 The source code is available on GitHub at https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io.
 `;
@@ -209,7 +41,6 @@ The source code is available on GitHub at https://github.com/obfuscatedgenerated
         await fs.set_readonly(absolute_credits, true);
     }
 };
-
 // syncs the data repository from the data service (data.ollieg.codes)
 const setup_data_repo = async (fs: AbstractFileSystem) => {
     console.log("Syncing data repository...");
@@ -318,8 +149,7 @@ const setup_data_repo = async (fs: AbstractFileSystem) => {
 
     return null;
 }
-
-const fetch_file_with_ttl = async (url: string, skip_cache: boolean) => {
+export const fetch_file_with_ttl = async (url: string, skip_cache: boolean) => {
     // check if url exists in TTL cache
     const ttl_cache = localStorage.getItem("fetch_ttl_cache");
     const ttl_cache_obj = ttl_cache ? JSON.parse(ttl_cache) : {};
@@ -342,7 +172,6 @@ const fetch_file_with_ttl = async (url: string, skip_cache: boolean) => {
 
     return new Uint8Array(array_buffer);
 };
-
 const generate_project_folder = async (fs: AbstractFileSystem, base_dir: string, data_projects_dir: string, project_entry: string, project_data: any = null): Promise<boolean> => {
     console.log(`Generating project folder for ${project_entry}...`);
 
@@ -407,7 +236,6 @@ ${project_data.live_url ? `\nLive URL: ${project_data.live_url}` : ""}${project_
 
     return true;
 }
-
 const setup_projects = async (fs: AbstractFileSystem, data_rev: string | null) => {
     // if data_rev is null, try read it from the data repo
     if (!data_rev) {
@@ -513,86 +341,6 @@ const setup_projects = async (fs: AbstractFileSystem, data_rev: string | null) =
         return;
     }
 };
-
-const setup_program_icons = async (fs: AbstractFileSystem) => {
-    // create icons directory if it doesn't exist
-    const absolute_program_icons = fs.absolute("/var/lib/icons");
-    if (!(await fs.dir_exists(absolute_program_icons))) {
-        await fs.make_dir(absolute_program_icons);
-    }
-
-    // download prog_icon/windowed_terminal.svg
-    if (!(await fs.exists(fs.join(absolute_program_icons, "windowed_terminal.svg")))) {
-        try {
-            const content = await fetch_file_with_ttl("/public/prog_icon/windowed_terminal.svg", false);
-            if (content) {
-                await fs.write_file(fs.join(absolute_program_icons, "windowed_terminal.svg"), content, true);
-            }
-        } catch (e) {
-            console.error("Failed to fetch icon for windowed_terminal:");
-            console.error(e);
-        }
-    }
-}
-
-const setup_bin = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>) => {
-    // create bin directory if it doesn't exist
-    const absolute_bin = fs.absolute("/bin");
-    if (!(await fs.dir_exists(absolute_bin))) {
-        await fs.make_dir(absolute_bin);
-    }
-
-    // for each builtin program, put the json metadata in /bin/<program_name>.json
-    // the code goes in /bin/<program_name>.js where the platform provides it (see builtin_code.ts), otherwise the kernel runs its own copy
-    for (const [program_name, prog] of Object.entries(builtin_programs)) {
-        const program = prog as Program;
-        const program_metadata = {
-            ...program,
-            main: undefined,
-            completion: undefined,
-        };
-
-        const program_metadata_json = JSON.stringify(program_metadata, null, 2);
-        const program_metadata_file = fs.join(absolute_bin, `${program_name}.json`);
-        await fs.write_file(program_metadata_file, program_metadata_json, true);
-    }
-
-    // remove any files in /bin that are not in the builtin programs list
-    const bin_files = await fs.list_dir(absolute_bin);
-    for (const file of bin_files) {
-        const file_name = file.split("/").pop() || "";
-        const program_name = file_name.replace(/\.(json|js)$/, "");
-        if (!(program_name in builtin_programs)) {
-            await fs.delete_file(fs.join(absolute_bin, file_name));
-        }
-    }
-};
-
-const setup_tmp = async (fs: AbstractFileSystem) => {
-    // TODO: opening another tab will wipe all /tmp. solve this later when adding mounts + tmpfs (in memory)
-    if (await fs.dir_exists("/tmp")) {
-        await fs.delete_dir("/tmp", true);
-    }
-
-    await fs.make_dir("/tmp");
-};
-
-/**
- * Sets up what any OllieOS system needs to boot and run its programs: /boot/init, /etc/boot_target, program icons, and /bin from the given builtins.
- * @param builtin_programs The builtins to describe in /bin, or null to leave /bin alone (e.g. when its files are copied from elsewhere, as for a guest).
- */
-export const base_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program> | null) => {
-    await setup_tmp(fs);
-    await setup_boot(fs);
-
-    if (builtin_programs) {
-        await setup_bin(fs, builtin_programs);
-    }
-
-    await migrate_rc_profile(fs);
-    await setup_program_icons(fs);
-};
-
 /**
  * Sets up the content of the portfolio site: the motd, credits, and the projects from the data repository (which needs the network).
  */
@@ -602,13 +350,4 @@ export const portfolio_fs_setup = async (fs: AbstractFileSystem) => {
 
     const latest_rev = await setup_data_repo(fs);
     await setup_projects(fs, latest_rev);
-};
-
-/**
- * Sets up the whole system as the site runs it: the base system, then the portfolio content.
- */
-export const initial_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>) => {
-    // TODO: parallelise these if they are independent (check first)
-    await base_fs_setup(fs, builtin_programs);
-    await portfolio_fs_setup(fs);
 };
