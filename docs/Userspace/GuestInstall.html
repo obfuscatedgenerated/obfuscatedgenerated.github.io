@@ -10,16 +10,16 @@
 <ul class="tsd-breadcrumb" aria-label="Breadcrumb">
 <li><a href="" aria-current="page">GuestInstall</a></li></ul>
 <h1>Type Alias GuestInstall</h1></div>
-<div class="tsd-signature"><span class="tsd-kind-type-alias">GuestInstall</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;host&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;none&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">image</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">host_programs</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">}</span></div>
+<div class="tsd-signature"><span class="tsd-kind-type-alias">GuestInstall</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">image</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">host_programs</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">}</span></div>
 <div class="tsd-comment tsd-typography"><p>What to put on a guest's disk before each boot:</p>
 <ul>
-<li>host (default): the base system (/boot/init etc) and a fresh copy of the host's programs, so the guest runs the same ones as the host</li>
-<li>none: the disk is left as it is, e.g. for a guest that was set up before or installs its own</li>
+<li>the name of a system: its files, and a fresh copy of its programs from the host. &quot;host&quot; has all of the host's programs, and &quot;lean&quot; only has the core ones</li>
+<li>&quot;none&quot;: the disk is left as it is, e.g. for a guest that was set up before or installs its own</li>
 <li>an image: the files of a directory on the host are copied onto the disk (over what is already there), optionally followed by the host's programs</li>
 </ul>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/7abd2e453f98bad0966167d4a7c83bc6e8b4f27f/src/kernel/hypervisor.ts#L23">src/kernel/hypervisor.ts:23</a></li></ul></aside></div>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/89df696f685703d48901ee2450cc1e774b390c08/packages/kernel/src/hypervisor/index.ts#L36">packages/kernel/src/hypervisor/index.ts:36</a></li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
