@@ -1484,7 +1484,8 @@ export class Kernel {
             this.#isothread_manager_is_real = true;
         }
 
-        this.#hypervisor = new Hypervisor(this, (guest_opts) => new Kernel(guest_opts), opts.guest_systems);
+        // guests inherit virtual programs, as where builtins have no code in /bin (e.g. node and ios) there is none to copy to their disks
+        this.#hypervisor = new Hypervisor(this, (guest_opts) => new Kernel({virtual_programs: this.#virtual_programs, ...guest_opts}), opts.guest_systems);
     }
 
     /**
