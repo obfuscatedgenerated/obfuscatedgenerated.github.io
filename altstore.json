@@ -1,0 +1,51 @@
+{
+  "name": "OllieOS",
+  "identifier": "codes.ollieg.ollieos.source",
+  "subtitle": "The OllieOS terminal, as an iOS app.",
+  "description": "OllieOS running on iOS! With a terminal key bar and platform programs (share, haptics, files, camera scanning and more).",
+  "iconURL": "https://ollieg.codes/public/logo.png",
+  "website": "https://ollieg.codes",
+  "tintColor": "#A855F7",
+  "apps": [
+    {
+      "name": "OllieOS",
+      "bundleIdentifier": "codes.ollieg.ollieos",
+      "developerName": "obfuscatedgenerated",
+      "subtitle": "The OllieOS terminal, as an iOS app.",
+      "localizedDescription": "OllieOS running on iOS! With a terminal key bar and platform programs (share, haptics, files, camera scanning and more).",
+      "iconURL": "https://ollieg.codes/public/logo.png",
+      "tintColor": "#A855F7",
+      "category": "developer",
+      "versions": [
+        {
+          "version": "3.11.1",
+          "buildVersion": "3.11.1",
+          "date": "2026-12-28T01:57:48Z",
+          "localizedDescription": "OllieOS 3.11.1",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.1/OllieOS-ios-3.11.1.ipa",
+          "size": 1150530,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "OllieOS programs use the camera to scan QR codes and barcodes.",
+          "NSLocationWhenInUseUsageDescription": "OllieOS programs can read your location when you run them.",
+          "NSFaceIDUsageDescription": "OllieOS uses Face ID when a program needs to check that it is you.",
+          "NSContactsUsageDescription": "OllieOS programs can read your contacts when you allow them.",
+          "NSCalendarsUsageDescription": "OllieOS programs can read and add calendar events when you allow them.",
+          "NSCalendarsFullAccessUsageDescription": "OllieOS programs can read and add calendar events when you allow them.",
+          "NSMotionUsageDescription": "OllieOS programs can read motion sensors for tilt controls.",
+          "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
+        }
+      },
+      "version": "3.11.1",
+      "versionDate": "2026-12-28T01:57:48Z",
+      "versionDescription": "OllieOS 3.11.1",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.1/OllieOS-ios-3.11.1.ipa",
+      "size": 1150530
+    }
+  ],
+  "news": []
+}
