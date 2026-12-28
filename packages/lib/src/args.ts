@@ -3,8 +3,6 @@
  *
  * @module
  */
-
-import type {ProgramMainData} from "@ollieos/kernel/types";
 import {ANSI} from "./ansi";
 
 /**
@@ -133,11 +131,24 @@ export const split_args = <const Options extends FlagOptions>(args: readonly str
 };
 
 /**
- * The parts of a program's data needed to read its arguments.
+ * The parts of a program's data needed to read its arguments. Written out here so that lib doesn't depend on the kernel.
  *
  * @group Arguments
  */
-export type ArgsData = Pick<ProgramMainData, "args" | "kernel" | "process" | "shell" | "term">;
+export interface ArgsData {
+    args: readonly string[];
+    shell?: unknown;
+
+    kernel: {
+        spawn(command: string, args?: string[], shell?: unknown): Promise<{
+            completion: Promise<number>;
+            process: {kill(exit_code: number): unknown};
+        }>;
+    };
+
+    process: {source_command: {command: string}};
+    term: {writeln(text: string): unknown};
+}
 
 /**
  * Runs the help command.

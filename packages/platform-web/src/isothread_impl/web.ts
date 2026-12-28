@@ -1,5 +1,5 @@
 import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothreads";
-import type {FoundProgram} from "@ollieos/kernel/index";
+import type {FoundProgram} from "@ollieos/kernel";
 import type {ProcessContext} from "@ollieos/kernel/processes";
 import type {KernelEndpoint} from "@ollieos/kernel/rpc";
 import {WebWorkerIsoThreadManager} from "./web_worker";

@@ -1,8 +1,8 @@
-import type {Program} from "ollieos/src/types";
-import type {UserspaceFileSystem} from "ollieos/src/kernel/filesystem";
-import type {Remote} from "ollieos/src/kernel/rpc";
-import {ANSI} from "ollieos/src/lib/ansi";
-import {helper_completion_directories} from "ollieos/src/lib/completion_helpers";
+import type {Program} from "@ollieos/kernel/types";
+import type {UserspaceFileSystem} from "@ollieos/kernel/filesystem";
+import type {Remote} from "@ollieos/kernel/rpc";
+import {ANSI} from "@ollieos/lib/ansi";
+import {helper_completion_directories} from "@ollieos/lib/completion_helpers";
 import {base64_to_bytes, call_privileged_capability, privileged_capability_kernel_funcs, write_error} from "./platform_helpers";
 
 interface PhotoResult {

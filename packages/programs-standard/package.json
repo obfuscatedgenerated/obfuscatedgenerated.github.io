@@ -3,12 +3,22 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
-    "fake-indexeddb": "^6.2.9"
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/lib": "workspace:*",
+    "@ollieos/programs-core": "workspace:*",
+    "html-to-text": "^10.0.1",
+    "htmlparser2": "^10.1.0",
+    "imgToAscii": "github:obfuscatedgenerated/imgToAscii",
+    "sixel": "^0.16.0"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "^9.0.1"
   }
 }

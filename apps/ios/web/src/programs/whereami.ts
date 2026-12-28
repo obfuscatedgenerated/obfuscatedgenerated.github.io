@@ -1,4 +1,4 @@
-import type {Program} from "ollieos/src/types";
+import type {Program} from "@ollieos/kernel/types";
 import {call_privileged_capability, privileged_capability_kernel_funcs} from "./platform_helpers";
 
 interface LocationResult {

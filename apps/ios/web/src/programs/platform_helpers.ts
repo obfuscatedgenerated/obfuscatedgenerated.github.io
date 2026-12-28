@@ -1,9 +1,9 @@
-import type {UserspaceKernel} from "ollieos/src/kernel";
-import type {UserspacePlatformAPI} from "ollieos/src/kernel/platform";
-import type {UserspaceTerminal} from "ollieos/src/kernel/term_ctl";
-import type {Remote} from "ollieos/src/kernel/rpc";
-import type {KernelFuncData} from "ollieos/src/types";
-import {ANSI} from "ollieos/src/lib/ansi";
+import type {UserspaceKernel} from "@ollieos/kernel";
+import type {UserspacePlatformAPI} from "@ollieos/kernel/platform";
+import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {Remote} from "@ollieos/kernel/rpc";
+import type {KernelFuncData} from "@ollieos/kernel/types";
+import {ANSI} from "@ollieos/lib/ansi";
 
 interface PrivilegedCapabilityCall {
     capability_name: string;

@@ -1,6 +1,6 @@
 import type { Program } from "@ollieos/kernel/types";
 
-import { ANSI, NEWLINE } from "ollieos/src/lib/ansi";
+import { ANSI, NEWLINE } from "@ollieos/lib/ansi";
 
 import { exec } from "node:child_process";
 import { promisify } from "node:util";

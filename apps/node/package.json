@@ -1,20 +1,24 @@
 {
   "name": "@ollieos/node",
   "version": "3.0.0",
+  "private": true,
   "description": "",
   "main": "src/index.ts",
   "scripts": {
     "start": "tsx src/index.ts",
-    "start:no-clear": "npm run start -- -- --no-clear"
+    "start:no-clear": "npm run start -- -- --no-clear",
+    "typecheck": "tsc"
   },
-  "keywords": [],
   "author": "obfuscatedgenerated",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
+    "@ollieos/kernel": "workspace:*",
     "@ollieos/lib": "workspace:*",
+    "@ollieos/programs-core": "workspace:*",
+    "@ollieos/programs-standard": "workspace:*",
+    "@xterm/xterm": "^5.5.0",
     "canvas": "^3.1.0",
     "node-localstorage": "^3.0.5",
-    "ollieos": "workspace:*",
     "open": "^11.0.0"
   },
   "devDependencies": {

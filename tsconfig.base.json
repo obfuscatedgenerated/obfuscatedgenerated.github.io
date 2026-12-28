@@ -1,4 +1,5 @@
 {
+  "files": ["./raw.d.ts"],
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": false,

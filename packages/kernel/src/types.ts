@@ -1,4 +1,4 @@
-import type {Kernel, UserspaceKernel} from "@ollieos/kernel/index";
+import type {Kernel, UserspaceKernel} from "@ollieos/kernel";
 import type {AbstractTerminal, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import type {ProcessContext, UserspaceProcessContext} from "@ollieos/kernel/processes";
 import type {AbstractShell, ParentShell} from "./abstract_shell";

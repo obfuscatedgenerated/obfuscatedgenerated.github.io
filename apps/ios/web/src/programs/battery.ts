@@ -1,5 +1,5 @@
-import type {Program} from "ollieos/src/types";
-import {ANSI} from "ollieos/src/lib/ansi";
+import type {Program} from "@ollieos/kernel/types";
+import {ANSI} from "@ollieos/lib/ansi";
 import {call_capability, require_capability} from "./platform_helpers";
 
 interface BatteryInfo {

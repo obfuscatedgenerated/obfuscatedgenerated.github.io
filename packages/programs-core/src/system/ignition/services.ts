@@ -1,4 +1,4 @@
-import type {Kernel, SpawnResult} from "@ollieos/kernel/index";
+import type {Kernel, SpawnResult} from "@ollieos/kernel";
 import type {ProcessContext} from "@ollieos/kernel/processes";
 
 const SERVICES_DIR = "/etc/services/";

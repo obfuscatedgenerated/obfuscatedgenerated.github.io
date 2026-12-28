@@ -1,21 +1,22 @@
 // builds and boots the kernel for the ios app. mirrors upstream's os_loader, with the app's own programs registered
 // and the ios platform api passed to the kernel
 
-import {ANSI, NEWLINE, word_wrap} from "ollieos/src/lib/ansi";
-import {Kernel, type VirtualProgram} from "ollieos/src/kernel";
-import * as builtin_modules from "ollieos/src/programs/@ALL";
-import type {AbstractFileSystem} from "ollieos/src/kernel/filesystem";
-import {LocalStorageFS} from "ollieos/src/fs_impl/localstorage";
-import {OPFSFileSystem} from "ollieos/src/fs_impl/opfs";
+import {ANSI, NEWLINE, word_wrap} from "@ollieos/lib/ansi";
+import {Kernel, type VirtualProgram} from "@ollieos/kernel";
+import * as core_programs from "@ollieos/programs-core";
+import * as standard_programs from "@ollieos/programs-standard";
+import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
+import {LocalStorageFS} from "@ollieos/platform-web/fs_impl/localstorage";
+import {OPFSFileSystem} from "@ollieos/platform-web/fs_impl/opfs";
 import {initial_fs_setup} from "ollieos/src/initial_fs_setup";
-import {DOMWindowManager} from "ollieos/src/window_impl/dom";
-import {PorterBridgeNetworkManager} from "ollieos/src/network_impl/porter";
-import {XTermTerminal} from "ollieos/src/term_impl/xterm";
-import {WebIsoThreadManager} from "ollieos/src/isothread_impl/web";
-import type {KernelFuncs, Program, ThreadFuncs} from "ollieos/src/types";
+import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
+import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
+import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
+import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
+import type {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
 
 import {IOSPlatformAPI} from "./ios_platform";
-import * as ios_modules from "./programs/@ALL";
+import * as ios_programs from "./programs/@ALL";
 import {IOS_PRIVILEGE_AGENT_NAME} from "./programs/ios_privilege_agent";
 
 const PRIVILEGE_AGENT_PATH = "/sys/privilege_agent";
@@ -38,7 +39,7 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...builtin_modules, ...ios_modules})) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...ios_programs})) {
         const {kernel_funcs, threads} = module as {kernel_funcs?: KernelFuncs, threads?: ThreadFuncs};
 
         builtin_programs[name] = module.default as Program;

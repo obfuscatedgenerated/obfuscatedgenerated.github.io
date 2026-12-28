@@ -15,7 +15,7 @@ import {kernel_funcs} from "./batch";
 
 export {kernel_funcs};
 
-import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel/index";
+import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel";
 import type {ParentShell} from "@ollieos/kernel/abstract_shell";
 import type {Remote} from "@ollieos/kernel/rpc";
 import {helper_completion_options} from "@ollieos/lib/completion_helpers";

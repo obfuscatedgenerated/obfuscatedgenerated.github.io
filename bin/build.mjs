@@ -10,10 +10,12 @@ import {get_licenses} from "./licenses.mjs";
 import {read_file_in, serve} from "./serve.mjs";
 
 const DIST_DIR = path.join(ROOT, "dist");
+const WEB_DIR = path.join(ROOT, "apps/web");
+
 const DEV_PORT = 3005;
 
 // copied into the site as they are
-const STATIC_PATHS = ["public", "recover_fs", "404.html", "privacy.html", "LICENSE", "CNAME", "_config.yml", ".nojekyll"];
+const STATIC_PATHS = ["public", "recover_fs", "404.html", "privacy.html", "CNAME", "_config.yml", ".nojekyll"];
 
 const get_index_html = () => {
     const {version} = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
@@ -24,7 +26,7 @@ const get_index_html = () => {
         build_year: new Date().getFullYear(),
     };
 
-    return readFileSync(path.join(ROOT, "src/index.html"), "utf8").replace(/{{(\w+)}}/g, (_match, name) => {
+    return readFileSync(path.join(WEB_DIR, "src/index.html"), "utf8").replace(/{{(\w+)}}/g, (_match, name) => {
         if (!(name in values)) {
             throw new Error(`Unknown value {{${name}}} in src/index.html`);
         }
@@ -47,8 +49,10 @@ const build_site = async () => {
 
     rmSync(DIST_DIR, {recursive: true, force: true});
     for (const static_path of STATIC_PATHS) {
-        cpSync(path.join(ROOT, static_path), path.join(DIST_DIR, static_path), {recursive: true});
+        cpSync(path.join(WEB_DIR, static_path), path.join(DIST_DIR, static_path), {recursive: true});
     }
+
+    cpSync(path.join(ROOT, "LICENSE"), path.join(DIST_DIR, "LICENSE"));
 
     for (const [file_path, contents] of files) {
         const out_path = path.join(DIST_DIR, file_path);
@@ -76,7 +80,7 @@ const serve_dev_site = async () => {
     let last_checked = Date.now();
     const non_program_changed = ({inputs}) => {
         const changed = Object.keys(inputs)
-            .filter((input) => !input.startsWith("src/programs/"))
+            .filter((input) => !input.startsWith("packages/programs-"))
             .map((input) => path.resolve(ROOT, input.replace(/^raw:/, "")))
             .some((input) => existsSync(input) && statSync(input).mtimeMs > last_checked);
 
@@ -141,7 +145,7 @@ const serve_dev_site = async () => {
             return files.get(file_path);
         }
 
-        return STATIC_PATHS.includes(file_path.split("/")[0]) ? await read_file_in(ROOT, file_path) : null;
+        return STATIC_PATHS.includes(file_path.split("/")[0]) ? await read_file_in(WEB_DIR, file_path) : null;
     };
 
     serve(DEV_PORT, get_file, (request, response) => {

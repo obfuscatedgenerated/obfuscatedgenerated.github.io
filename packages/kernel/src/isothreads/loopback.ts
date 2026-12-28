@@ -1,5 +1,5 @@
 import {AbstractIsoThreadManager, type ThreadEntry} from "@ollieos/kernel/isothreads";
-import type {FoundProgram} from "@ollieos/kernel/index";
+import type {FoundProgram} from "@ollieos/kernel";
 import {
     type KernelEndpoint,
     type RPCKernelToProgramMessage,

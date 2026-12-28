@@ -44,7 +44,7 @@ const get_license_text = (package_dir) => {
  * The licences of everything the site ships, including the dependencies of dependencies.
  */
 export const get_licenses = () => {
-    const listed = execFileSync("pnpm", ["licenses", "list", "--prod", "--json"], {
+    const listed = execFileSync("pnpm", ["--filter", "@ollieos/web...", "licenses", "list", "--prod", "--json"], {
         cwd: ROOT,
         encoding: "utf8",
 

@@ -1,4 +1,4 @@
-import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {UserspaceKernel} from "@ollieos/kernel";
 import type {ReadLineBuffer, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import type {Remote} from "@ollieos/kernel/rpc";
 import type {AshShell} from "./core";

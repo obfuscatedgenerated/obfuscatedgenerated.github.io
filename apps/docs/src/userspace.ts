@@ -4,7 +4,7 @@
  *
  * @category Kernel
  */
-export {type UserspaceKernel, type UserspaceSpawnResult, type ParsedCommandLine, type ListedProgram, type PrivilegeRequestKind, type PrivilegeAgentRequest} from "@ollieos/kernel/index";
+export {type UserspaceKernel, type UserspaceSpawnResult, type ParsedCommandLine, type ListedProgram, type PrivilegeRequestKind, type PrivilegeAgentRequest} from "@ollieos/kernel";
 
 /**
  * @group Userspace

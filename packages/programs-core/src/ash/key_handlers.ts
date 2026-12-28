@@ -1,7 +1,7 @@
 import type {UserspaceReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 import type {AshShell} from "./core";
-import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {UserspaceKernel} from "@ollieos/kernel";
 import {TabCompleter} from "./tab_completion";
 import type {Remote} from "@ollieos/kernel/rpc";
 import {KEYS} from "@ollieos/lib/keys";

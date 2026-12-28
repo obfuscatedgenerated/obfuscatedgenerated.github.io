@@ -8,52 +8,28 @@ importers:
 
   .:
     dependencies:
-      '@ollieos/lib':
-        specifier: workspace:*
-        version: link:packages/lib
-      '@xterm/addon-fit':
-        specifier: ^0.10.0
-        version: 0.10.0(@xterm/xterm@5.5.0)
-      '@xterm/addon-image':
-        specifier: ^0.8.0
-        version: 0.8.0(@xterm/xterm@5.5.0)
-      '@xterm/addon-web-links':
-        specifier: ^0.11.0
-        version: 0.11.0(@xterm/xterm@5.5.0)
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
       fake-indexeddb:
         specifier: ^6.2.9
         version: 6.2.9
-      html-to-text:
-        specifier: ^10.0.1
-        version: 10.0.1
-      htmlparser2:
-        specifier: ^10.1.0
-        version: 10.1.0
-      imgToAscii:
-        specifier: github:obfuscatedgenerated/imgToAscii
-        version: imgtoascii@https://codeload.github.com/obfuscatedgenerated/imgToAscii/tar.gz/786ec5757e553a57ece9505ae767d45471af771a
-      semver:
-        specifier: ^7.8.6
-        version: 7.8.6
-      sixel:
-        specifier: ^0.16.0
-        version: 0.16.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:packages/lib
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:packages/programs-core
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.63.0
       '@stylistic/eslint-plugin':
         specifier: ^6.1.1
         version: 6.1.1(eslint@10.17.0)
-      '@types/html-to-text':
-        specifier: ^9.0.1
-        version: 9.0.1
       '@types/node':
         specifier: 22.7.4
         version: 22.7.4
@@ -69,6 +45,22 @@ importers:
       globals:
         specifier: ^17.15.1
         version: 17.15.1
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      typescript-eslint:
+        specifier: ^8.77.0
+        version: 8.77.0(eslint@10.17.0)(typescript@5.9.3)
+
+  apps/docs:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+    devDependencies:
       typedoc:
         specifier: ^0.28.20
         version: 0.28.20(typescript@5.9.3)
@@ -78,24 +70,30 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.77.0
-        version: 8.77.0(eslint@10.17.0)(typescript@5.9.3)
 
   apps/node:
     dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:../../packages/programs-core
+      '@ollieos/programs-standard':
+        specifier: workspace:*
+        version: link:../../packages/programs-standard
+      '@xterm/xterm':
+        specifier: ^5.5.0
+        version: 5.5.0
       canvas:
         specifier: ^3.1.0
         version: 3.2.5
       node-localstorage:
         specifier: ^3.0.5
         version: 3.0.5
-      ollieos:
-        specifier: workspace:*
-        version: link:../..
       open:
         specifier: ^11.0.0
         version: 11.0.4
@@ -107,11 +105,99 @@ importers:
         specifier: ^4.20.3
         version: 4.23.16
 
+  apps/web:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@ollieos/platform-web':
+        specifier: workspace:*
+        version: link:../../packages/platform-web
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:../../packages/programs-core
+      '@ollieos/programs-standard':
+        specifier: workspace:*
+        version: link:../../packages/programs-standard
+
+  packages/kernel:
+    dependencies:
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../lib
+      '@ollieos/platform-web':
+        specifier: workspace:*
+        version: link:../platform-web
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
+
   packages/lib:
     dependencies:
       fake-indexeddb:
         specifier: ^6.2.9
         version: 6.2.9
+
+  packages/platform-web:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../lib
+      '@xterm/addon-fit':
+        specifier: ^0.10.0
+        version: 0.10.0(@xterm/xterm@5.5.0)
+      '@xterm/addon-image':
+        specifier: ^0.8.0
+        version: 0.8.0(@xterm/xterm@5.5.0)
+      '@xterm/addon-web-links':
+        specifier: ^0.11.0
+        version: 0.11.0(@xterm/xterm@5.5.0)
+      '@xterm/xterm':
+        specifier: ^5.5.0
+        version: 5.5.0
+
+  packages/programs-core:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../lib
+
+  packages/programs-standard:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../lib
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:../programs-core
+      html-to-text:
+        specifier: ^10.0.1
+        version: 10.0.1
+      htmlparser2:
+        specifier: ^10.1.0
+        version: 10.1.0
+      imgToAscii:
+        specifier: github:obfuscatedgenerated/imgToAscii
+        version: imgtoascii@https://codeload.github.com/obfuscatedgenerated/imgToAscii/tar.gz/786ec5757e553a57ece9505ae767d45471af771a
+      sixel:
+        specifier: ^0.16.0
+        version: 0.16.0
+    devDependencies:
+      '@types/html-to-text':
+        specifier: ^9.0.1
+        version: 9.0.1
 
 packages:
 

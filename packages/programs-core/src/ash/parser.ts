@@ -1,5 +1,5 @@
 import {AshMemory} from "./memory";
-import type {ParsedCommandLine} from "@ollieos/kernel/index";
+import type {ParsedCommandLine} from "@ollieos/kernel";
 
 export interface LineParseResultCommand extends ParsedCommandLine {
     type: "command";

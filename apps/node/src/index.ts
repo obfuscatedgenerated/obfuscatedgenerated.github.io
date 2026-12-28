@@ -5,11 +5,12 @@ import {set_location_url_opener} from "./browser_polyfills";
 
 import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
-import * as builtin_modules from "ollieos/src/programs/@ALL";
-import * as node_modules from "./node_programs/@ALL";
+import * as core_programs from "@ollieos/programs-core";
+import * as standard_programs from "@ollieos/programs-standard";
+import * as node_programs from "./node_programs/@ALL";
 
-import { Kernel, type VirtualProgram } from "@ollieos/kernel/index";
-import { ANSI } from "ollieos/src/lib/ansi";
+import { Kernel, type VirtualProgram } from "@ollieos/kernel";
+import { ANSI } from "@ollieos/lib/ansi";
 
 import { RealFS } from "./real_fs";
 import { initial_fs_setup } from "@ollieos/kernel/initial_fs_setup";
@@ -18,7 +19,7 @@ import { NodeTerminal } from "./node_terminal";
 import { NodePlatformAPI } from "./node_platform";
 import {setup_keypress_events} from "./keyboard";
 
-import { version } from "ollieos/package.json";
+import { version } from "../../../package.json";
 
 const main = async () => {
     // surpress console logs TODO: add command line flag to not do this. however they can use jsdbg once the os is running
@@ -33,7 +34,7 @@ const main = async () => {
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...builtin_modules, ...node_modules})) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...node_programs})) {
         const program = module.default as Program;
 
         // some builtins only make sense in a browser

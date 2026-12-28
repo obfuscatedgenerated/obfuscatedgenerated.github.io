@@ -3,12 +3,18 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
+    "./hypervisor": "./src/hypervisor/index.ts",
+    "./isothreads": "./src/isothreads/index.ts",
+    "./rpc": "./src/rpc/index.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
-    "fake-indexeddb": "^6.2.9"
+    "@ollieos/lib": "workspace:*",
+    "@ollieos/platform-web": "workspace:*",
+    "semver": "^7.8.6"
   }
 }

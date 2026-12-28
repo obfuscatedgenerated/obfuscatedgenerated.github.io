@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "OllieOS API Documentation",
-  "entryPoints": ["src/api_docs/index.ts"],
+  "entryPoints": ["src/index.ts"],
   "sort": ["required-first"],
   "navigation": {
     "includeGroups": true,
@@ -32,7 +32,7 @@
 
     "Completions"
   ],
-  "readme": "src/api_docs/README.md",
+  "readme": "../../README.md",
   "headings": {
     "readme": false
   },

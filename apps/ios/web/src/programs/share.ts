@@ -1,5 +1,5 @@
-import type {Program} from "ollieos/src/types";
-import type {ShareArgs} from "ollieos/src/kernel/platform_capabilities";
+import type {Program} from "@ollieos/kernel/types";
+import type {ShareArgs} from "@ollieos/kernel/platform_capabilities";
 import {call_capability, file_name_from_path, require_capability, write_error} from "./platform_helpers";
 
 export default {

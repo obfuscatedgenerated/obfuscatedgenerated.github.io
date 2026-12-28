@@ -44,7 +44,7 @@ const get_shared_options = (dev) => ({
 /**
  * The page's code. The boot screen loads first, then the os in its own chunk.
  */
-export const get_main_options = ({entry = "src/index.ts", dev = false} = {}) => ({
+export const get_main_options = ({entry = "apps/web/src/index.ts", dev = false} = {}) => ({
     ...get_shared_options(dev),
     entryPoints: {"main.bundle": entry},
     outdir: "public/script",
@@ -58,7 +58,7 @@ export const get_main_options = ({entry = "src/index.ts", dev = false} = {}) => 
  */
 export const get_worker_options = ({dev = false} = {}) => ({
     ...get_shared_options(dev),
-    entryPoints: {"isothread_worker.bundle": "src/isothread_impl/web_worker/worker.ts"},
+    entryPoints: {"isothread_worker.bundle": "packages/platform-web/src/isothread_impl/web_worker/worker.ts"},
     outdir: "public/script",
     format: "iife",
 });
@@ -78,10 +78,14 @@ export const get_programs_options = (programs, {dev = false} = {}) => ({
  * The entry point of each builtin, by name. Every builtin is listed in @ALL.
  */
 export const get_builtins = () => {
-    const all = readFileSync(path.join(ROOT, "src/programs/@ALL.ts"), "utf8");
     const builtins = {};
-    for (const [, name, import_path] of all.matchAll(/^export \* as (\w+) from "(.+)";\r?$/gm)) {
-        builtins[name] = path.join(ROOT, "src/programs", import_path);
+    for (const package_name of ["programs-core", "programs-standard"]) {
+        const src_dir = path.join(ROOT, "packages", package_name, "src");
+        const index = readFileSync(path.join(src_dir, "index.ts"), "utf8");
+
+        for (const [, name, import_path] of index.matchAll(/^export \* as (\w+) from "(.+)";\r?$/gm)) {
+            builtins[name] = path.join(src_dir, import_path);
+        }
     }
 
     return builtins;

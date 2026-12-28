@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import type {KernelFuncData} from "@ollieos/kernel/types";
-import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {UserspaceKernel} from "@ollieos/kernel";
 import type {AbstractFileSystem, UserspaceFileSystem} from "@ollieos/kernel/filesystem";
 import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import type {Remote} from "@ollieos/kernel/rpc";

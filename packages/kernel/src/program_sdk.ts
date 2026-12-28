@@ -10,7 +10,7 @@ import {
 import {AbstractTerminal} from "./term_ctl";
 import {AbstractWindow, AbstractWindowManager} from "./windowing";
 import {AbstractPlatformAPI} from "./platform";
-//import {DOMWindowManager} from "../window_impl/dom";
+//import {DOMWindowManager} from ".@ollieos/platform-web/window_impl/dom";
 
 export const sdk = Object.freeze({
     AbstractShell,
@@ -27,6 +27,6 @@ export const sdk = Object.freeze({
     //DOMWindowManager
 
     lazy: {
-        XTermTerminal: () => import("../../../src/term_impl/xterm").then(m => m.XTermTerminal),
+        XTermTerminal: () => import("@ollieos/platform-web/term_impl/xterm").then(m => m.XTermTerminal),
     }
 });

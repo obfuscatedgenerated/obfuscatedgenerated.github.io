@@ -1,12 +1,4 @@
 {
   "extends": "./tsconfig.base.json",
-  "exclude": [
-    "node_modules",
-    "dist/",
-    "types/",
-    "apps/",
-    "packages/",
-    "apps/docs/typedoc_remote_tags.mjs",
-    "eslint.config.mjs"
-  ]
+  "include": ["bin", "tests", "playwright.config.ts"]
 }

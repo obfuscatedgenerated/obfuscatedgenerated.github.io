@@ -1,4 +1,4 @@
-import type {Program} from "ollieos/src/types";
+import type {Program} from "@ollieos/kernel/types";
 import {call_capability, call_privileged_capability, privileged_capability_kernel_funcs, require_capability} from "./platform_helpers";
 
 export default {

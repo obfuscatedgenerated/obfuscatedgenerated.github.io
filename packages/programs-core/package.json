@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
-    "fake-indexeddb": "^6.2.9"
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/lib": "workspace:*"
   }
 }

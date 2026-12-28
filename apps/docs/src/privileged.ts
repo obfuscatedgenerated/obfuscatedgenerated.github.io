@@ -4,14 +4,14 @@
  *
  * @category Kernel
  */
-export { Kernel, type SpawnResult } from "@ollieos/kernel/index";
+export { Kernel, type SpawnResult } from "@ollieos/kernel";
 
 /**
  * @group Kernel (Privileged)
  * @category Filesystem
  */
 export { AbstractFileSystem } from "@ollieos/kernel/filesystem";
-export { ScopedFileSystem, type ScopedFileSystemOptions, type ScopedFileSystemTarget } from "@ollieos/kernel/hypervisor/scoped";
+export { ScopedFileSystem, type ScopedFileSystemOptions, type ScopedFileSystemTarget } from "@ollieos/kernel/hypervisor/scoped_fs";
 
 /**
  * @group Kernel (Privileged)
@@ -58,5 +58,5 @@ export {type CapabilityImplementations} from "@ollieos/kernel/platform_capabilit
  * @category Hypervisor
  */
 export {Hypervisor, Guest, type GuestDrivers} from "@ollieos/kernel/hypervisor";
-export {type EndReason, type EndReasonPower, type EndReasonPanic} from "@ollieos/kernel/index";
-export {BridgedTerminal, type BridgedTerminalOptions} from "@ollieos/kernel/hypervisor/bridged";
+export {type EndReason, type EndReasonPower, type EndReasonPanic} from "@ollieos/kernel";
+export {BridgedTerminal, type BridgedTerminalOptions} from "@ollieos/kernel/hypervisor/bridged_term";

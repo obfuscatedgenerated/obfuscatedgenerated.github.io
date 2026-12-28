@@ -1,5 +1,5 @@
-import {AbstractPlatformAPI, type PlatformCapability} from "ollieos/src/kernel/platform";
-import type {CapabilityImplementations, PickFilesArgs, PlatformFile, ShareArgs} from "ollieos/src/kernel/platform_capabilities";
+import {AbstractPlatformAPI, type PlatformCapability} from "@ollieos/kernel/platform";
+import type {CapabilityImplementations, PickFilesArgs, PlatformFile, ShareArgs} from "@ollieos/kernel/platform_capabilities";
 import {base64_to_bytes, bytes_to_base64} from "./programs/platform_helpers";
 
 interface PlatformHandoff {

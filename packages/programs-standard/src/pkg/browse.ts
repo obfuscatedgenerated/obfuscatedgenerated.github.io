@@ -3,7 +3,7 @@ import {KEYS, normalise_key} from "@ollieos/lib/keys";
 import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query, repo_query} from "./index";
-import type {UserspaceKernel} from "@ollieos/kernel/index";
+import type {UserspaceKernel} from "@ollieos/kernel";
 import type {ParentShell} from "@ollieos/kernel/abstract_shell";
 import type {Remote} from "@ollieos/kernel/rpc";
 

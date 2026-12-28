@@ -1,11 +1,11 @@
-import type {Program} from "ollieos/src/types";
-import type {PrivilegeAgentRequest} from "ollieos/src/kernel";
-import type {UserspaceOtherProcessContext} from "ollieos/src/kernel/processes";
-import type {UserspaceTerminal} from "ollieos/src/kernel/term_ctl";
-import type {UserspacePlatformAPI} from "ollieos/src/kernel/platform";
-import type {Remote} from "ollieos/src/kernel/rpc";
-import {ANSI, NEWLINE} from "ollieos/src/lib/ansi";
-import {REQUEST_STYLES, type RequestStyle} from "ollieos/src/programs/core/default_privilege_agent";
+import type {Program} from "@ollieos/kernel/types";
+import type {PrivilegeAgentRequest} from "@ollieos/kernel";
+import type {UserspaceOtherProcessContext} from "@ollieos/kernel/processes";
+import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {UserspacePlatformAPI} from "@ollieos/kernel/platform";
+import type {Remote} from "@ollieos/kernel/rpc";
+import {ANSI, NEWLINE} from "@ollieos/lib/ansi";
+import {REQUEST_STYLES, type RequestStyle} from "@ollieos/programs-core/system/default_privilege_agent";
 import {describe_error} from "./platform_helpers";
 
 export const IOS_PRIVILEGE_AGENT_NAME = "ios_privilege_agent";

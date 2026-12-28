@@ -1,5 +1,5 @@
 import {AbstractShell} from "@ollieos/kernel/abstract_shell";
-import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel/index";
+import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel";
 import {UserspaceProcessContext} from "@ollieos/kernel/processes";
 
 import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";

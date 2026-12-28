@@ -1,4 +1,4 @@
-import type {KernelFuncs, Program} from "../../src/types";
+import type {KernelFuncs, Program} from "@ollieos/kernel/types";
 
 export default {
     name: "windowed_terminal",

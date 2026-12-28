@@ -1,8 +1,8 @@
 import type {Program} from "@ollieos/kernel/types";
 import type {KeyEvent} from "@ollieos/kernel/term_ctl";
 import type {UserspaceClientSocket} from "@ollieos/kernel/network";
-import type {SpawnResult} from "@ollieos/kernel/index";
-import {parse_line} from "../../../programs-core/src/ash/parser";
+import type {SpawnResult} from "@ollieos/kernel";
+import {parse_line} from "@ollieos/programs-core/ash/parser";
 import {split_keys} from "@ollieos/lib/keys";
 
 interface SSHMessageBase {

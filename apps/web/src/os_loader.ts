@@ -1,21 +1,23 @@
 import {ANSI, word_wrap} from "@ollieos/lib/ansi";
 
-import {Kernel, VirtualProgram} from "@ollieos/kernel/index";
+import {Kernel, VirtualProgram} from "@ollieos/kernel";
 
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
-import { LocalStorageFS } from "./fs_impl/localstorage";
-import { OPFSFileSystem } from "./fs_impl/opfs";
+import { LocalStorageFS } from "@ollieos/platform-web/fs_impl/localstorage";
+import { OPFSFileSystem } from "@ollieos/platform-web/fs_impl/opfs";
 import { initial_fs_setup } from "@ollieos/kernel/initial_fs_setup";
 import {type BuiltinCodeSource, sync_builtin_code} from "./builtin_code";
 
-import {DOMWindowManager} from "./window_impl/dom";
+import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 
-import {PorterBridgeNetworkManager} from "./network_impl/porter";
-import {XTermTerminal} from "./term_impl/xterm";
+import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
+import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
 
-import * as builtin_modules from "../packages/programs-standard/@ALL";
+import * as core_programs from "@ollieos/programs-core";
+import * as standard_programs from "@ollieos/programs-standard";
+
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
-import {WebPlatformAPI} from "./platform_impl/web";
+import {WebPlatformAPI} from "@ollieos/platform-web/platform_impl/web";
 import {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
 
 // builtins are built as their own bundles into public/bin, with a manifest of their hashes
@@ -58,7 +60,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries(builtin_modules)) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs})) {
         const {kernel_funcs, threads} = module as {kernel_funcs?: KernelFuncs, threads?: ThreadFuncs};
 
         builtin_programs[name] = module.default;
