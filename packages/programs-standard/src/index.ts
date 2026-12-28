@@ -1,13 +1,11 @@
 export * as edit from "./edit";
 export * as webget from "./webget";
 export * as hex from "./hex";
-export * as mefetch from "./mefetch";
 export * as imagine from "./imagine";
 export * as ascmagine from "./ascmagine";
 export * as bugreport from "./bugreport";
 export * as repo from "./repo";
 export * as rss from "./rss";
-export * as tour from "./tour";
 export * as pkg from "./pkg";
 export * as window from "./window";
 export * as hello_http from "./hello_http";

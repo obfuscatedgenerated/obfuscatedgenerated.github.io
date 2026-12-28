@@ -5,10 +5,11 @@ import {ANSI, NEWLINE, word_wrap} from "@ollieos/lib/ansi";
 import {Kernel, type VirtualProgram} from "@ollieos/kernel";
 import * as core_programs from "@ollieos/programs-core";
 import * as standard_programs from "@ollieos/programs-standard";
+import * as portfolio_programs from "@ollieos/portfolio/programs";
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import {LocalStorageFS} from "@ollieos/platform-web/fs_impl/localstorage";
 import {OPFSFileSystem} from "@ollieos/platform-web/fs_impl/opfs";
-import {initial_fs_setup} from "ollieos/src/initial_fs_setup";
+import {initial_fs_setup} from "@ollieos/kernel/initial_fs_setup";
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
 import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
@@ -39,7 +40,7 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...ios_programs})) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...portfolio_programs, ...ios_programs})) {
         const {kernel_funcs, threads} = module as {kernel_funcs?: KernelFuncs, threads?: ThreadFuncs};
 
         builtin_programs[name] = module.default as Program;

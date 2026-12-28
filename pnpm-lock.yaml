@@ -71,6 +71,30 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  apps/ios:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@ollieos/platform-web':
+        specifier: workspace:*
+        version: link:../../packages/platform-web
+      '@ollieos/portfolio':
+        specifier: workspace:*
+        version: link:../../packages/portfolio
+      '@ollieos/programs-core':
+        specifier: workspace:*
+        version: link:../../packages/programs-core
+      '@ollieos/programs-standard':
+        specifier: workspace:*
+        version: link:../../packages/programs-standard
+      '@xterm/xterm':
+        specifier: ^5.5.0
+        version: 5.5.0
+
   apps/node:
     dependencies:
       '@ollieos/kernel':
@@ -79,6 +103,9 @@ importers:
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@ollieos/portfolio':
+        specifier: workspace:*
+        version: link:../../packages/portfolio
       '@ollieos/programs-core':
         specifier: workspace:*
         version: link:../../packages/programs-core
@@ -116,6 +143,9 @@ importers:
       '@ollieos/platform-web':
         specifier: workspace:*
         version: link:../../packages/platform-web
+      '@ollieos/portfolio':
+        specifier: workspace:*
+        version: link:../../packages/portfolio
       '@ollieos/programs-core':
         specifier: workspace:*
         version: link:../../packages/programs-core
@@ -161,6 +191,18 @@ importers:
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
+
+  packages/portfolio:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../lib
+      imgToAscii:
+        specifier: github:obfuscatedgenerated/imgToAscii
+        version: imgtoascii@https://codeload.github.com/obfuscatedgenerated/imgToAscii/tar.gz/786ec5757e553a57ece9505ae767d45471af771a
 
   packages/programs-core:
     dependencies:

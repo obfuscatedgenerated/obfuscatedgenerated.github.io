@@ -79,7 +79,7 @@ export const get_programs_options = (programs, {dev = false} = {}) => ({
  */
 export const get_builtins = () => {
     const builtins = {};
-    for (const package_name of ["programs-core", "programs-standard"]) {
+    for (const package_name of ["programs-core", "programs-standard", "portfolio"]) {
         const src_dir = path.join(ROOT, "packages", package_name, "src");
         const index = readFileSync(path.join(src_dir, "index.ts"), "utf8");
 

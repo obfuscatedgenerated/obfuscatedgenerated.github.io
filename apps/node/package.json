@@ -16,6 +16,7 @@
     "@ollieos/lib": "workspace:*",
     "@ollieos/programs-core": "workspace:*",
     "@ollieos/programs-standard": "workspace:*",
+    "@ollieos/portfolio": "workspace:*",
     "@xterm/xterm": "^5.5.0",
     "canvas": "^3.1.0",
     "node-localstorage": "^3.0.5",

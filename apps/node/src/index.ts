@@ -7,6 +7,7 @@ import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
 import * as core_programs from "@ollieos/programs-core";
 import * as standard_programs from "@ollieos/programs-standard";
+import * as portfolio_programs from "@ollieos/portfolio/programs";
 import * as node_programs from "./node_programs/@ALL";
 
 import { Kernel, type VirtualProgram } from "@ollieos/kernel";
@@ -34,7 +35,7 @@ const main = async () => {
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...node_programs})) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...portfolio_programs, ...node_programs})) {
         const program = module.default as Program;
 
         // some builtins only make sense in a browser

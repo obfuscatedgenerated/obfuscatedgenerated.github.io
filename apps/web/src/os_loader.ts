@@ -15,6 +15,7 @@ import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
 
 import * as core_programs from "@ollieos/programs-core";
 import * as standard_programs from "@ollieos/programs-standard";
+import * as portfolio_programs from "@ollieos/portfolio/programs";
 
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import {WebPlatformAPI} from "@ollieos/platform-web/platform_impl/web";
@@ -60,7 +61,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     const builtin_programs: Record<string, Program> = {};
     const virtual_programs = new Map<string, VirtualProgram>();
 
-    for (const [name, module] of Object.entries({...core_programs, ...standard_programs})) {
+    for (const [name, module] of Object.entries({...core_programs, ...standard_programs, ...portfolio_programs})) {
         const {kernel_funcs, threads} = module as {kernel_funcs?: KernelFuncs, threads?: ThreadFuncs};
 
         builtin_programs[name] = module.default;

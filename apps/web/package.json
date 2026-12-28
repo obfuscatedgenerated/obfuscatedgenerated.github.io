@@ -10,6 +10,7 @@
     "@ollieos/lib": "workspace:*",
     "@ollieos/platform-web": "workspace:*",
     "@ollieos/programs-core": "workspace:*",
-    "@ollieos/programs-standard": "workspace:*"
+    "@ollieos/programs-standard": "workspace:*",
+    "@ollieos/portfolio": "workspace:*"
   }
 }

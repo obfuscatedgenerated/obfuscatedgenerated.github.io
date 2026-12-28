@@ -1,0 +1,17 @@
+{
+  "name": "@ollieos/ios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p web"
+  },
+  "dependencies": {
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/lib": "workspace:*",
+    "@ollieos/platform-web": "workspace:*",
+    "@ollieos/programs-core": "workspace:*",
+    "@ollieos/programs-standard": "workspace:*",
+    "@ollieos/portfolio": "workspace:*",
+    "@xterm/xterm": "^5.5.0"
+  }
+}
