@@ -1,5 +1,5 @@
 import type {Kernel, UserspaceKernel} from "@ollieos/kernel";
-import type {AbstractTerminal, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {TTY, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
 import type {ProcessContext, UserspaceProcessContext} from "@ollieos/kernel/processes";
 import type {AbstractShell, ParentShell} from "./abstract_shell";
 import type {sdk} from "@ollieos/kernel/program_sdk";
@@ -20,7 +20,7 @@ export interface ProgramMainData<K extends EitherKernel = UserspaceKernel, T ext
     /**
      * Terminal I/O methods.
      */
-    term: K extends Kernel ? AbstractTerminal : Remote<UserspaceTerminal>;
+    term: K extends Kernel ? TTY : Remote<UserspaceTerminal>;
 
     /**
      * The shell that invoked the program, if any.
@@ -63,7 +63,7 @@ export type ProgramMain<K extends EitherKernel = UserspaceKernel> = (data: Progr
 export interface KernelFuncData {
     kernel: Kernel;
     process: ProcessContext;
-    term: AbstractTerminal;
+    term: TTY;
     sdk: typeof sdk;
     shell?: AbstractShell;
 }

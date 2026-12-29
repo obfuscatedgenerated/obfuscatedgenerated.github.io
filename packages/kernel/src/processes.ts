@@ -8,7 +8,7 @@ import {
     UserspaceClientSocket,
     UserspaceServerSocket
 } from "./network";
-import {AbstractTerminal, UserspaceTerminal} from "./term_ctl";
+import {TTY, UserspaceTerminal} from "./term_ctl";
 import {finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type remote_as_declared, type sync_members} from "./rpc";
 import * as timers from "@ollieos/lib/timers";
 import type {RunThread, ThreadFuncs} from "./types";
@@ -460,7 +460,7 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
     readonly #pid: number;
     readonly #manager: ProcessManager;
 
-    readonly #terminal: AbstractTerminal;
+    readonly #terminal: TTY;
     readonly #source_command: ParsedCommandLine;
     readonly #program_path: string;
     readonly #created_at: Date = new Date();
@@ -494,7 +494,7 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
 
     #cwd = "/";
 
-    constructor(pid: number, terminal: AbstractTerminal, source_command: ParsedCommandLine, registry: ProcessManager, program_path: string, shell?: AbstractShell, initial_cwd = "/") {
+    constructor(pid: number, terminal: TTY, source_command: ParsedCommandLine, registry: ProcessManager, program_path: string, shell?: AbstractShell, initial_cwd = "/") {
         this.#pid = pid;
         this.#terminal = terminal;
         this.#source_command = source_command;
@@ -535,7 +535,7 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
         notify_mirror_change(this);
     }
 
-    get terminal(): AbstractTerminal {
+    get terminal(): TTY {
         return this.#terminal;
     }
 
@@ -968,7 +968,7 @@ export class ProcessManager implements MirrorSource {
         this.#ipc_manager.dispose();
     }
 
-    create_process(terminal: AbstractTerminal, source_command: ParsedCommandLine, program_path: string, shell?: AbstractShell, initial_cwd = "/"): ProcessContext {
+    create_process(terminal: TTY, source_command: ParsedCommandLine, program_path: string, shell?: AbstractShell, initial_cwd = "/"): ProcessContext {
         const pid = this.#next_pid++;
         const context = new ProcessContext(pid, terminal, source_command, this, program_path, shell, initial_cwd);
         this.#processes.set(pid, context);

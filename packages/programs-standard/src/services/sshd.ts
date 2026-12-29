@@ -1,9 +1,8 @@
 import type {Program} from "@ollieos/kernel/types";
-import type {KeyEvent} from "@ollieos/kernel/term_ctl";
+import {TTY} from "@ollieos/kernel/term_ctl";
 import type {UserspaceClientSocket} from "@ollieos/kernel/network";
 import type {SpawnResult} from "@ollieos/kernel";
 import {parse_line} from "@ollieos/programs-core/ash/parser";
-import {split_keys} from "@ollieos/lib/keys";
 
 interface SSHMessageBase {
     type: string;
@@ -930,184 +929,27 @@ export default {
                     return;
                 }
 
-                const AbstractTerminal = sdk.AbstractTerminal;
+                const create_tty = (channel_id: number): TTY => {
+                    const tty = new sdk.TTY();
 
-                class SSHTerminal extends AbstractTerminal {
-                    #x = 0;
-                    #y = 0;
-
-                    #cols = 80;
-                    #rows = 24;
-
-                    input_enabled = true;
-
-                    #channel_id: number;
-
-                    get cursor_x() {
-                        return this.#x;
-                    }
-
-                    get cursor_y() {
-                        return this.#y;
-                    }
-
-                    get rows() {
-                        return this.#rows;
-                    }
-
-                    get cols() {
-                        return this.#cols;
-                    }
-
-                    resize(cols: number, rows: number) {
-                        this.#cols = cols;
-                        this.#rows = rows;
-                    }
-
-                    constructor(channel_id: number) {
-                        super();
-                        this.#channel_id = channel_id;
-                        this.resume_input_processing();
-                    }
-
-                    write(msg_data: string | Uint8Array, callback?: () => void) {
-                        const text = typeof msg_data === "string" ? msg_data : new TextDecoder().decode(msg_data);
-                        const newline_fmt = text.replace(/\r?\n/g, "\r\n");
-                        const data_msg: ChannelDataMessage = {
+                    tty.connect({
+                        write: (text) => send_encrypted_message_atomic({
                             type: "CHANNEL_DATA",
-                            recipient_channel: this.#channel_id,
-                            data: new TextEncoder().encode(newline_fmt)
-                        };
+                            recipient_channel: channel_id,
+                            data: new TextEncoder().encode(text)
+                        }),
+                        dispose: () => {
+                            socket.close();
+                        },
+                    });
 
-                        send_encrypted_message_atomic(data_msg).then(callback);
-                    }
-
-                    writeln(msg_data: string | Uint8Array, callback?: () => void) {
-                        const text = typeof msg_data === "string" ? msg_data : new TextDecoder().decode(msg_data);
-                        const newline_fmt = text.replace(/\r?\n/g, "\r\n") + "\r\n";
-                        const data_msg: ChannelDataMessage = {
-                            type: "CHANNEL_DATA",
-                            recipient_channel: this.#channel_id,
-                            data: new TextEncoder().encode(newline_fmt)
-                        };
-
-                        send_encrypted_message_atomic(data_msg).then(callback);
-                    }
-
-                    focus() {
-                        // noop
-                    }
-
-                    dispose() {
-                        this.pause_input_processing();
-                        socket.close();
-                    }
-
-                    #data_buffer: Uint8Array = new Uint8Array();
-
-                    #submit_data = (msg_data: Uint8Array) => {
-                        const text = new TextDecoder().decode(msg_data).replace(/\r(\n)?/g, "\n");
-                        this._simulate_typing(text);
-                    }
-
-                    #processing = false;
-
-                    resume_input_processing() {
-                        if (this.#processing) {
-                            return;
-                        }
-
-                        this.#processing = true;
-
-                        // if there's data in the buffer, submit it and clear the buffer
-                        if (this.#data_buffer.length > 0) {
-                            this.#submit_data(this.#data_buffer);
-                            this.#data_buffer = new Uint8Array();
-                        }
-                    }
-
-                    pause_input_processing() {
-                        this.#processing = false;
-                    }
-
-                    #on_data: ((msg_data: Uint8Array) => void) | null = null;
-
-                    protected async _read_raw_key(): Promise<KeyEvent> {
-                        return new Promise((resolve) => {
-                            this.#on_data = (msg_data: Uint8Array) => {
-                                this.#on_data = null;
-
-                                const string = new TextDecoder().decode(msg_data).replace(/\r(\n)?/g, "\n");
-                                resolve({
-                                    key: split_keys(string).at(-1) ?? "", // take last key in case of multiple (e.g. pasting)
-                                    domEvent: {} as KeyboardEvent // TODO: dom event translation. or should this be removed from keyEvent entirely? i remember the same problem for node
-                                });
-                            }
-                        });
-                    }
-
-                    feed_input(new_data: Uint8Array) {
-                        // append to buffer
-                        this.#data_buffer = new Uint8Array([...this.#data_buffer, ...new_data]);
-
-                        if (this.#on_data) {
-                            this.#on_data(new_data);
-                        }
-
-                        // if processing, submit data and clear buffer
-                        if (this.#processing) {
-                            this.#submit_data(this.#data_buffer);
-                            this.#data_buffer = new Uint8Array();
-                        }
-                    }
-
-                    clear() {
-                        this.write("\x1bc");
-                    }
-
-                    reset() {
-                        this.clear();
-                        this.#x = 0;
-                        this.#y = 0;
-                    }
-
-                    get_custom_flag(flag: string): any {
-                        return undefined;
-                    }
-
-                    set_custom_flag(flag: string, value: any) {
-                        // noop
-                    }
-
-                    supports_custom_flag(flag: string): boolean {
-                        return false;
-                    }
-
-                    get_selection(): string {
-                        return "";
-                    }
-
-                    has_selection(): boolean {
-                        return false;
-                    }
-
-                    clear_selection() {
-                        // noop
-                    }
-
-                    copy() {
-                        // noop
-                    }
-
-                    paste() {
-                        // noop
-                    }
-                }
+                    return tty;
+                };
 
                 const channels: Map<number, {
                     window_size: number;
                     max_packet_size: number;
-                    terminal?: SSHTerminal
+                    terminal?: TTY;
                     shell?: SpawnResult
                 }> = new Map();
 
@@ -1268,7 +1110,7 @@ export default {
                                     return;
                                 }
 
-                                channel.terminal = new SSHTerminal(message.recipient_channel);
+                                channel.terminal = create_tty(message.recipient_channel);
 
                                 if (message.want_reply) {
                                     const success_message: ChannelSuccessMessage = {
@@ -1353,7 +1195,7 @@ export default {
                             } else if (message.request_type === "exec") {
                                 if (!channel.terminal) {
                                     // create a terminal if it doesn't exist, since exec can be used without pty-req
-                                    channel.terminal = new SSHTerminal(message.recipient_channel);
+                                    channel.terminal = create_tty(message.recipient_channel);
                                 }
 
                                 // TODO: bit of a smell to import from ash
@@ -1432,7 +1274,7 @@ export default {
                                 return;
                             }
 
-                            channel.terminal.feed_input(message.data);
+                            channel.terminal.receive(new TextDecoder().decode(message.data));
                             break;
                         }
                     }

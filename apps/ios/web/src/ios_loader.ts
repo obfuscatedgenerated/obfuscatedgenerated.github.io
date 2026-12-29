@@ -9,12 +9,13 @@ import {LocalStorageFS} from "@ollieos/platform-web/fs_impl/localstorage";
 import {OPFSFileSystem} from "@ollieos/platform-web/fs_impl/opfs";
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
-import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
+import {XTermTerminalDriver} from "@ollieos/platform-web/term_impl/xterm";
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import type {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
 
 import {IOSPlatformAPI} from "./ios_platform";
 import * as ios_programs from "./programs";
+import {TTY} from "@ollieos/kernel/term_ctl";
 
 const PRIVILEGE_AGENT_PATH = "/sys/privilege_agent";
 
@@ -58,13 +59,16 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
     const version = document.body.dataset.version || "unknown";
     const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`) : undefined;
 
-    const term = new XTermTerminal({
+    const term_driver = new XTermTerminalDriver({
         cursorBlink: true,
     });
 
+    const term = new TTY();
+    term.connect(term_driver);
+
     const render = <HTMLElement>document.querySelector("#terminal");
-    term.open(render);
-    term.fit_to_parent();
+    term_driver.open(render);
+    term_driver.fit_to_parent();
 
     if (window.innerWidth < 600) {
         const wrapped = word_wrap(`${ANSI.BG.red + ANSI.FG.white}Warning: The screen that the terminal is running on is rather small!${NEWLINE + NEWLINE}Some programs may not display correctly, consider using a larger screen such as a computer or tablet.${NEWLINE + NEWLINE}An alternative interface is in the works.${ANSI.STYLE.reset_all}`, term.cols);

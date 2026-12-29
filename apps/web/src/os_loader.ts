@@ -10,13 +10,14 @@ import {type BuiltinCodeSource, sync_builtin_code} from "./builtin_code";
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
-import {XTermTerminal} from "@ollieos/platform-web/term_impl/xterm";
+import {XTermTerminalDriver} from "@ollieos/platform-web/term_impl/xterm";
 
 import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
 
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import {WebPlatformAPI} from "@ollieos/platform-web/platform_impl/web";
 import {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
+import {TTY} from "@ollieos/kernel/term_ctl";
 
 // builtins are built as their own bundles into public/bin, with a manifest of their hashes
 const web_builtin_code_source = (version: string): BuiltinCodeSource => ({
@@ -87,24 +88,26 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     // create isothread manager if workers are available
     const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`) : undefined;
 
-    // create a terminal using the registry and filesystem
-    const term = new XTermTerminal({
+    const term_driver = new XTermTerminalDriver({
         cursorBlink: true,
     });
 
+    const term = new TTY();
+    term.connect(term_driver);
+
     // the main terminal's title is the page's title, falling back to the original when cleared
     const page_title = document.title;
-    term.on_title_change((title) => {
+    term_driver.on_title_change((title) => {
         document.title = title || page_title;
     });
 
     // wire up drag n drop
-    term.attach_default_file_drop(fs);
+    term_driver.attach_default_file_drop(fs);
 
     // open the terminal
     const render = <HTMLElement>document.querySelector("#terminal");
-    term.open(render);
-    term.fit_to_parent();
+    term_driver.open(render);
+    term_driver.fit_to_parent();
 
 
     // if this is a small screen, show a message

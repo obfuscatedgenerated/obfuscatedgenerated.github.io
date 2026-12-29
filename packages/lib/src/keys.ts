@@ -81,3 +81,42 @@ export const split_keys = (text: string): string[] =>
     // a special key is escape followed by [ and its parameters, by O and a letter, or by the key held with alt
     // eslint-disable-next-line no-control-regex
     text.match(/\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Z]|\x1b[a-z\x7f]|[^]/g) ?? [];
+
+// codes of keys that aren't letters or digits
+const NAMED_KEY_CODES: ReadonlyMap<string, string> = new Map([
+    [KEYS.enter, "Enter"],
+    [KEYS.backspace, "Backspace"],
+    [KEYS.delete, "Delete"],
+    [KEYS.home, "Home"],
+    [KEYS.end, "End"],
+    [KEYS.up, "ArrowUp"],
+    [KEYS.down, "ArrowDown"],
+    [KEYS.left, "ArrowLeft"],
+    [KEYS.right, "ArrowRight"],
+    [" ", "Space"],
+    ["\t", "Tab"],
+    ["\x1b", "Escape"],
+]);
+
+/**
+ * Works out the code a browser would give the physical key (e.g. "KeyC" for both "c" and ctrl+c). Expects a key from {@link normalise_key}.
+ * Empty for keys it can't tell, such as symbols, as where those are depends on the keyboard.
+ *
+ * @group Keys
+ */
+export const get_key_code = (key: string): string => {
+    const named_code = NAMED_KEY_CODES.get(key);
+    if (named_code) {
+        return named_code;
+    }
+
+    if (/^[0-9]$/.test(key)) {
+        return `Digit${key}`;
+    }
+
+    // ctrl and a letter is sent as the letter's place in the alphabet
+    const is_ctrl_letter = key.length === 1 && key >= "\x01" && key <= "\x1a";
+    const letter = is_ctrl_letter ? String.fromCharCode(key.charCodeAt(0) + 64) : key.toUpperCase();
+
+    return /^[A-Z]$/.test(letter) ? `Key${letter}` : "";
+};

@@ -1,13 +1,11 @@
-import {AbstractTerminal, KeyEvent} from "@ollieos/kernel/term_ctl";
+import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
+import type {ConnectedTTY, TerminalDriver} from "@ollieos/kernel/term_ctl";
 import {FitAddon} from "@xterm/addon-fit";
 import {ImageAddon} from "@xterm/addon-image";
 import {WebLinksAddon} from "@xterm/addon-web-links";
-import {IDisposable, ITerminalAddon, ITerminalOptions, Terminal} from "@xterm/xterm";
+import {type ITerminalAddon, type ITerminalOptions, Terminal} from "@xterm/xterm";
 
 import xterm_css from "@xterm/xterm/css/xterm.css?raw";
-import {notify_mirror_change} from "@ollieos/kernel/rpc";
-import {AbstractFileSystem} from "@ollieos/kernel/filesystem";
-
 
 // quotes would break the shell's parsing, and control characters would act as keys (e.g. a newline as enter)
 // eslint-disable-next-line no-control-regex
@@ -27,118 +25,73 @@ const find_free_path = async (fs: AbstractFileSystem, dir: string, name: string)
     return path;
 };
 
-export class XTermTerminal extends AbstractTerminal {
-    #xterm: Terminal;
-    #disposable_onkey: IDisposable;
+export class XTermTerminalDriver implements TerminalDriver {
+    readonly #xterm: Terminal;
+    #tty: ConnectedTTY | null = null;
 
     #files_dropped_listener: ((files: File[]) => void) | null = null;
     #fit_observer: ResizeObserver | null = null;
+
+    constructor(xterm_opts?: ITerminalOptions) {
+        // screen reader support is always on, as it costs nothing and there is no way to tell who needs it
+        this.#xterm = new Terminal({...xterm_opts, screenReaderMode: true, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
+
+        this.#xterm.onData((text) => this.#tty?.receive(text));
+        this.#xterm.onResize(({cols, rows}) => this.#tty?.resize(cols, rows));
+
+        this.loadAddon(new WebLinksAddon());
+        this.loadAddon(new ImageAddon());
+    }
 
     get css(): string {
         return xterm_css;
     }
 
-    write(data: string | Uint8Array, callback?: () => void) {
-        this.#xterm.write(data, callback);
+    on_connect(tty: ConnectedTTY): void {
+        this.#tty = tty;
+        tty.resize(this.#xterm.cols, this.#xterm.rows);
     }
 
-    writeln(data: string | Uint8Array, callback?: () => void) {
-        this.#xterm.writeln(data, callback);
+    write(text: string): Promise<void> {
+        return new Promise((resolve) => {
+            this.#xterm.write(text, resolve);
+        });
     }
 
-    reset() {
-        // writes are parsed asynchronously but reset acts immediately, so queue it behind anything already written
-        // xterm's reset leaves the cursor hidden if something hid it, so show it again
-        this.#xterm.write("\x1b[?25h", () => this.#xterm.reset());
+    focus(): void {
+        this.#xterm.focus();
     }
 
-    clear() {
-        this.#xterm.write("", () => this.#xterm.clear());
+    dispose(): void {
+        this.#tty = null;
+        this.#fit_observer?.disconnect();
+        this.#xterm.dispose();
+    }
+
+    get_cursor_pos(): {x: number, y: number} {
+        const {cursorX, cursorY} = this.#xterm.buffer.active;
+        return {x: cursorX, y: cursorY};
     }
 
     get_selection(): string {
         return this.#xterm.getSelection();
     }
 
-    clear_selection() {
+    clear_selection(): void {
         this.#xterm.clearSelection();
     }
 
-    has_selection(): boolean {
-        return this.#xterm.hasSelection();
-    }
-
-    get cols(): number {
-        return this.#xterm.cols;
-    }
-
-    get rows(): number {
-        return this.#xterm.rows;
-    }
-
-    get cursor_x(): number {
-        return this.#xterm.buffer.active.cursorX;
-    }
-
-    get cursor_y(): number {
-        return this.#xterm.buffer.active.cursorY;
-    }
-
-    get_custom_flag(_flag: string): any {
-        return undefined;
-    }
-
-    set_custom_flag(_flag: string, _value: any) {
-        // there are none to set
-    }
-
-    supports_custom_flag(_flag: string): boolean {
-        return false;
-    }
-
-    get input_enabled() {
-        return this.#xterm.textarea ? !this.#xterm.textarea.disabled : false;
-    }
-
-    set input_enabled(enabled: boolean) {
-        if (this.#xterm.textarea) {
-            this.#xterm.textarea.disabled = !enabled;
-        }
-    }
-
-    pause_input_processing() {
-        this.#disposable_onkey.dispose();
-    }
-
-    resume_input_processing() {
-        this.#disposable_onkey = this.#xterm.onKey(this._enqueue_key_event);
-    }
-
-    protected async _read_raw_key(): Promise<KeyEvent> {
-        return new Promise((resolve) => {
-            const disposable = this.#xterm.onKey((e) => {
-                // dispose of this handler
-                disposable.dispose();
-
-                // resolve the promise
-                resolve(e);
-            });
-        });
-    }
-
-    copy() {
-        // copy the selected text to the clipboard
+    copy(): void {
         navigator.clipboard.writeText(this.get_selection()).then(() => {
-            // clear the selection
             this.clear_selection();
         });
     }
 
-    paste() {
-        // TODO: sometimes has issues with large text (queue consumption not restarted properly after execution)
-        // read the clipboard
+    paste(): void {
         navigator.clipboard.readText().then((text) => {
-            this.type_text(text);
+            // pasting shouldn't be able to interrupt what is running
+            // eslint-disable-next-line no-control-regex
+            this.#tty?.receive(text.replace(/\x03/g, ""));
         });
     }
 
@@ -154,7 +107,12 @@ export class XTermTerminal extends AbstractTerminal {
         // bind right click to copy/paste
         element.addEventListener("contextmenu", (e) => {
             e.preventDefault();
-            this.copy_or_paste();
+
+            if (this.#xterm.hasSelection()) {
+                this.copy();
+            } else {
+                this.paste();
+            }
         });
 
         // bind drag n drop events
@@ -228,15 +186,6 @@ export class XTermTerminal extends AbstractTerminal {
         });
     }
 
-    focus() {
-        this.#xterm.focus();
-    }
-
-    dispose() {
-        this.#fit_observer?.disconnect();
-        this.#xterm.dispose();
-    }
-
     /**
      * Keeps the terminal the same size as the element it was opened in. Call this after open().
      */
@@ -305,24 +254,8 @@ export class XTermTerminal extends AbstractTerminal {
                 return;
             }
 
-            this.type_text(`${clean_paths.join(" ")} `);
+            this.#tty?.receive(`${clean_paths.join(" ")} `);
             this.focus();
         });
-    }
-
-    constructor(xterm_opts?: ITerminalOptions) {
-        super();
-
-        // programs end lines with "\n", which xterm would otherwise only move straight down for
-        // screen reader support is always on, as it costs nothing and there is no way to tell who needs it
-        this.#xterm = new Terminal({convertEol: true, ...xterm_opts, screenReaderMode: true, windowOptions: {...xterm_opts?.windowOptions, pushTitle: true, popTitle: true}});
-        this.#xterm.onResize((_size) => {
-            notify_mirror_change(this);
-        });
-
-        this.loadAddon(new WebLinksAddon());
-        this.loadAddon(new ImageAddon());
-
-        this.resume_input_processing();
     }
 }

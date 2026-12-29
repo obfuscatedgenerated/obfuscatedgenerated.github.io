@@ -26,7 +26,7 @@ import {
     ThreadFuncs
 } from "./types";
 
-import {type AbstractTerminal} from "./term_ctl";
+import {type TTY} from "./term_ctl";
 
 import semver_validate from "semver/functions/valid";
 import semver_compare from "semver/functions/compare"
@@ -381,7 +381,7 @@ export type EndReason = EndReasonPower | EndReasonPanic;
  * @category Kernel
  */
 export class Kernel {
-    readonly #term: AbstractTerminal;
+    readonly #term: TTY;
     readonly #process_manager: ProcessManager;
     readonly #fs: AbstractFileSystem;
     readonly #wm: AbstractWindowManager | null = null;
@@ -799,10 +799,10 @@ export class Kernel {
      * @param explicit_args Ignored if cmd_or_parse is a {@link ParsedCommandLine}. Otherwise, the explicit arguments to pass to the command.
      * @param given_shell The shell that is spawning this process, if any.
      * @param start_privileged Whether the spawner vouches for the program, so it isn't asked about: a kernelspace program runs without the prompt to allow it, and a userspace program's kernel funcs run without asking. It never gives a userspace program the kernel.
-     * @param term_override An optional {@link AbstractTerminal} to use for this process instead of the default kernel terminal. This is useful for daemons running virtual terminals.
+     * @param term_override An optional {@link TTY} to use for this process instead of the default kernel terminal. This is useful for daemons running virtual terminals.
      * @returns A {@link SpawnResult} containing the process context and a promise for its completion. You are responsible for terminating the process on an error or after execution.
      */
-    async spawn(spawning_process: ProcessContext | UserspaceProcessContext | null, cmd_or_parse: string | ParsedCommandLine, explicit_args?: string[], given_shell?: AbstractShell | ParentShell, start_privileged?: boolean, term_override?: AbstractTerminal): Promise<SpawnResult> {
+    async spawn(spawning_process: ProcessContext | UserspaceProcessContext | null, cmd_or_parse: string | ParsedCommandLine, explicit_args?: string[], given_shell?: AbstractShell | ParentShell, start_privileged?: boolean, term_override?: TTY): Promise<SpawnResult> {
         // a userspace program passes on the proxy of its shell, so resolve it back to the real one
         const shell = given_shell ? unwrap_shell(given_shell) : undefined;
 
@@ -1021,7 +1021,7 @@ export class Kernel {
         process_info = process_info.trimEnd();
 
         // collect all terminals in use
-        const terminals = new Set<AbstractTerminal>();
+        const terminals = new Set<TTY>();
         terminals.add(this.#term);
 
         for (const pid of pids) {
@@ -1461,7 +1461,7 @@ export class Kernel {
     }
 
     constructor(opts: {
-        term: AbstractTerminal,
+        term: TTY,
         fs: AbstractFileSystem,
         wm?: AbstractWindowManager,
         net_manager?: AbstractNetworkManager,

@@ -13,11 +13,12 @@ import { ANSI } from "@ollieos/lib/ansi";
 
 import { RealFS } from "./real_fs";
 
-import { NodeTerminal } from "./node_terminal";
+import { NodeTerminalDriver } from "./node_terminal";
 import { NodePlatformAPI } from "./node_platform";
 import {setup_keypress_events} from "./keyboard";
 
 import { version } from "../../../package.json";
+import {TTY} from "@ollieos/kernel/term_ctl";
 
 const main = async () => {
     // surpress console logs TODO: add command line flag to not do this. however they can use jsdbg once the os is running
@@ -53,7 +54,10 @@ const main = async () => {
     await distro_fs_setup(oo_fs, builtin_programs);
 
     // create a terminal that draws to stdout
-    const term = new NodeTerminal();
+    const term_driver = new NodeTerminalDriver();
+
+    const term = new TTY();
+    term.connect(term_driver);
 
     // opening urls (including from the few places still using location) goes through the platform api
     const platform = new NodePlatformAPI();

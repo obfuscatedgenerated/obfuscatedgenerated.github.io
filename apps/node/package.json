@@ -15,7 +15,6 @@
     "@ollieos/kernel": "workspace:*",
     "@ollieos/lib": "workspace:*",
     "@ollieos/distro-full": "workspace:*",
-    "@xterm/xterm": "^5.5.0",
     "canvas": "^3.1.0",
     "node-localstorage": "^3.0.5",
     "open": "^11.0.0"

@@ -2,13 +2,13 @@ import type {EndReason, Kernel} from "../index";
 import {AbstractFileSystem, type UserspaceFileSystem} from "../filesystem";
 import type {AbstractIsoThreadManager} from "../isothreads";
 import type {ProcessContext} from "../processes";
-import type {AbstractTerminal} from "../term_ctl";
+import {TerminalDriver, TTY} from "../term_ctl";
 import type {AbstractWindowManager} from "../windowing";
 import type {AbstractNetworkManager} from "../network";
 import type {AbstractPlatformAPI} from "../platform";
 import {finalise_userspace_proxy, type sync_members} from "../rpc";
 import {ScopedFileSystem} from "./scoped_fs";
-import {BridgedTerminal} from "./bridged_term";
+import {BridgedTerminalDriver} from "./bridged_term";
 
 /**
  * A system that can be put on a guest's disk. The kernel is given these by whatever boots it, as it doesn't know what a system is made of.
@@ -142,9 +142,9 @@ export interface GuestDrivers {
     fs?: (host_fs: AbstractFileSystem, disk_path: string) => Promise<AbstractFileSystem>;
 
     /**
-     * Makes the guest's terminal, given the console it should appear in. Defaults to a {@link BridgedTerminal} over the console, whose Ctrl+] calls power_off.
+     * Makes the guest's terminal, given the console it should appear in. Defaults to a {@link BridgedTerminalDriver} over the console, whose Ctrl+] calls power_off.
      */
-    term?: (console: AbstractTerminal, power_off: () => void) => AbstractTerminal;
+    term?: (console: TTY, power_off: () => void) => TerminalDriver;
 
     /**
      * The isothread manager for the guest's programs. Defaults to a sibling of the host's (so the guest's programs are isolated and their pids can't collide), or none if the host has none.
@@ -252,7 +252,7 @@ type ResolvedInstall =
 interface GuestOptions {
     disk: DiskPaths;
     install: ResolvedInstall;
-    console: AbstractTerminal;
+    console: TTY;
     drivers: GuestDrivers;
 
     // made by the hypervisor for this guest, so it disposes it when the guest is done
@@ -369,7 +369,9 @@ export class Guest {
 
         // what is made here (rather than given by the caller) is disposed here
         const disk = drivers.fs ? await drivers.fs(host_fs, this.#options.disk.root) : await ScopedFileSystem.create(host_fs, {root: this.#options.disk.root});
-        const term = drivers.term ? drivers.term(guest_console, power_off) : new BridgedTerminal(guest_console, {on_escape: power_off});
+
+        const term = new TTY();
+        const terminal_driver = drivers.term ? drivers.term(guest_console, power_off) : new BridgedTerminalDriver(guest_console, {on_escape: power_off});
 
         try {
             await this.#prepare_disk(disk);
@@ -379,9 +381,8 @@ export class Guest {
                 return {kind: "power_off", reboot: false};
             }
 
-            if (term instanceof BridgedTerminal) {
-                term.attach();
-            }
+            // only now, as this takes over the console's keys
+            term.connect(terminal_driver);
 
             const kernel = this.#create_kernel({
                 term,

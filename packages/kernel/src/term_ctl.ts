@@ -1,14 +1,19 @@
 import {ANSI, NEWLINE, ansi_escape_regex, ansi_unescaped_regex, is_printable, non_printable_regex, word_wrap} from "@ollieos/lib/ansi";
 import {as_remote, finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type Remote, type sync_members} from "./rpc";
-import {KEYS, normalise_key, split_keys} from "@ollieos/lib/keys";
+import {get_key_code, KEYS, normalise_key, split_keys} from "@ollieos/lib/keys";
 import {set_buffer_index, set_buffer_line} from "@ollieos/lib/read_line_buffer";
 
 export interface KeyEvent {
     key: string;
-    domEvent: KeyboardEvent;
+
+    /** The physical key, as the browser would name it (e.g. "KeyC") computed from the key. */
+    code: string;
+
+    /** @deprecated Plain-object stand-in for the old DOM event. Use `key` and `code` instead. */
+    domEvent: { key: string; code: string };
 }
 
-export type KeyEventHandler = (event: KeyEvent, term: AbstractTerminal) => void | Promise<void>;
+export type KeyEventHandler = (event: KeyEvent, term: TTY) => void | Promise<void>;
 
 export interface RegisteredKeyEventIdentifier {
     key?: string;
@@ -22,7 +27,7 @@ export interface ReadLineBuffer {
     set_current_index: (new_index: number) => void;
 }
 
-export type ReadLineKeyHandler = (event: KeyEvent, term: AbstractTerminal, buffer: ReadLineBuffer & MirrorSource) => void | Promise<void> | boolean | Promise<boolean>;
+export type ReadLineKeyHandler = (event: KeyEvent, term: TTY, buffer: ReadLineBuffer & MirrorSource) => void | Promise<void> | boolean | Promise<boolean>;
 
 /**
  * How the RPC layer accesses a read_line buffer's userspace proxy. The line and index are kept in step, and the setters run where they are called.
@@ -94,15 +99,11 @@ export interface UserspaceKeyHandlerProps {
 }
 
 // strips a kernel key event down to plain data, so no DOM object ever reaches userspace
-const to_userspace_key_event = (event: KeyEvent): UserspaceKeyEvent => {
-    const code = (event.domEvent as Partial<KeyboardEvent> | undefined)?.code;
-
-    return Object.freeze({
-        key: event.key,
-        code,
-        domEvent: Object.freeze({ key: event.key, code }),
-    });
-};
+const to_userspace_key_event = ({key, code}: KeyEvent): UserspaceKeyEvent => Object.freeze({
+    key,
+    code,
+    domEvent: Object.freeze({key, code}),
+});
 
 /**
  * The terminal as seen by userspace programs.
@@ -179,15 +180,23 @@ export interface UserspaceTerminal {
     word_wrap(text: string, width: number): string;
 }
 
-// dom event codes of simulated keys that aren't letters
-const SIMULATED_KEY_CODES: ReadonlyMap<string, string> = new Map([
-    [KEYS.enter, "Enter"],
-    [" ", "Space"],
-    [KEYS.up, "ArrowUp"],
-    [KEYS.down, "ArrowDown"],
-    [KEYS.left, "ArrowLeft"],
-    [KEYS.right, "ArrowRight"],
-]);
+// the code is empty rather than undefined if it isn't known, as undefined would match every handler registered without one
+const to_key_event = (typed_key: string): KeyEvent => {
+    const key = normalise_key(typed_key);
+    const code = get_key_code(key);
+    return {key, code, domEvent: {key, code}};
+};
+
+// these start a new line, or move the cursor off the one it was on
+// eslint-disable-next-line no-control-regex
+const line_change_regex = /\n|\x1bc|\x1b\[[0-9;]*[ABEFHJdf]|\x1b\[\?1049[hl]/g;
+
+// title changes and images. these don't print any text, and doing them twice isn't harmless (e.g. restoring a saved title)
+// eslint-disable-next-line no-control-regex
+const non_text_regex = /\x1b\[[0-9;]*t|\x1b[\]P][^\x07\x1b]*(?:\x07|\x1b\\)/g;
+
+// more than any real line. anything longer is a program drawing without newlines
+const MAX_TRACKED_LINE_LENGTH = 10_000;
 
 const previous_word_start = (line: string, index: number): number => {
     // skip any spaces, then the word itself
@@ -209,26 +218,46 @@ const next_word_start = (line: string, index: number): number => {
     }
 
     while (index < line.length && line[index] !== " ") {
-            index++;
+        index++;
     }
 
     return index;
 }
 
 /**
- * To implement in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.AbstractTerminal} passed via program main data.
+ * The kernel's side of a terminal: line editing, key handlers, interrupts and size. A {@link TerminalDriver} does the actual input and output.
+ *
+ * To make one in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.TTY} passed via program main data. An imported copy won't work, as the kernel doesn't recognise it.
  *
  * @group Kernel (Privileged)
  * @category Terminal
  */
-export abstract class AbstractTerminal implements MirrorSource {
+export class TTY implements MirrorSource {
     readonly [mirror_source] = true as const;
+
+    // null until connected, and again once disposed. anything written then goes nowhere, as code that is still winding down may write to it
+    #driver: TerminalDriver | null = null;
+
+    #cols = 80;
+    #rows = 24;
+    readonly #resize_listeners: Set<() => void> = new Set();
+
+    #input_enabled = true;
+
+    // keeps characters that are split across two writes together
+    readonly #decoder = new TextDecoder();
+
+    // what has been written to the line the cursor is on (e.g. the prompt), so clear can put it back
+    #current_line = "";
 
     readonly #key_handlers: Map<RegisteredKeyEventIdentifier, { handler: KeyEventHandler, block: boolean }[]> = new Map();
     readonly #on_printable_handlers: KeyEventHandler[] = [];
 
     readonly #key_event_queue: KeyEvent[] = [];
     #is_handling_key_events = false;
+
+    // wait_for_keypress takes the next key itself, before any handler
+    readonly #raw_key_waiters: ((event: KeyEvent) => void)[] = [];
 
     // ctrl+c goes to the top of this stack before any key handler runs, so a hung program can't swallow it
     readonly #interrupt_handlers: (() => void)[] = [];
@@ -263,41 +292,200 @@ export abstract class AbstractTerminal implements MirrorSource {
     }
 
     /**
-     * Writes to the terminal. Implementations must start a new line, from its beginning, for both "\n" and "\r\n".
+     * Connects the terminal this tty is used from. Can only be done once.
      */
-    abstract write(data: string | Uint8Array, callback?: () => void): void;
-    abstract writeln(data: string | Uint8Array, callback?: () => void): void;
+    connect(driver: TerminalDriver) {
+        if (this.#driver) {
+            throw new Error("This tty already has a terminal connected");
+        }
 
-    abstract clear(): void;
-    abstract reset(): void;
+        this.#driver = driver;
+        driver.on_connect?.(this);
+    }
 
-    abstract get_selection(): string;
-    abstract clear_selection(): void;
-    abstract has_selection(): boolean;
+    /**
+     * Takes what the user typed, as the text a terminal sends for it. Ctrl+C interrupts here, unlike in {@link type_text}.
+     */
+    receive(text: string) {
+        if (!this.input_enabled) {
+            return;
+        }
 
-    abstract copy(): void;
-    abstract paste(): void;
+        for (const typed_key of split_keys(text.replace(/\r\n?/g, "\n"))) {
+            const event = to_key_event(typed_key);
 
-    abstract focus(): void;
-    abstract dispose(): void;
+            const raw_key_waiter = this.#raw_key_waiters.shift();
+            if (raw_key_waiter) {
+                raw_key_waiter(event);
+            } else {
+                this._enqueue_key_event(event);
+            }
+        }
+    }
 
-    abstract get input_enabled(): boolean;
-    abstract set input_enabled(value: boolean);
+    /**
+     * Sets the size. For the terminal to call when it changes.
+     */
+    resize(cols: number, rows: number) {
+        if (cols === this.#cols && rows === this.#rows) {
+            return;
+        }
 
-    abstract pause_input_processing(): void;
-    abstract resume_input_processing(): void;
+        this.#cols = cols;
+        this.#rows = rows;
+        notify_mirror_change(this);
 
-    protected abstract _read_raw_key(): Promise<KeyEvent>;
+        for (const listener of this.#resize_listeners) {
+            listener();
+        }
+    }
 
-    abstract get cols(): number;
-    abstract get rows(): number;
+    /**
+     * Listens for the size changing.
+     * @returns A function that removes the listener.
+     */
+    on_resize(listener: () => void): () => void {
+        this.#resize_listeners.add(listener);
+        return () => {
+            this.#resize_listeners.delete(listener);
+        };
+    }
 
-    abstract get cursor_x(): number;
-    abstract get cursor_y(): number;
+    get cols(): number {
+        return this.#cols;
+    }
 
-    abstract get_custom_flag(flag: string): any;
-    abstract set_custom_flag(flag: string, value: any): void;
-    abstract supports_custom_flag(flag: string): boolean;
+    get rows(): number {
+        return this.#rows;
+    }
+
+    #track_current_line(text: string) {
+        let line = this.#current_line + text.replace(non_text_regex, "");
+
+        const last_change = [...line.matchAll(line_change_regex)].at(-1);
+        if (last_change) {
+            line = line.slice(last_change.index + last_change[0].length);
+        }
+
+        this.#current_line = line.length > MAX_TRACKED_LINE_LENGTH ? "" : line;
+    }
+
+    // starts writing straight away, so writes stay in order without waiting for each other
+    async #write_to_driver(text: string, callback?: () => void) {
+        try {
+            await this.#driver?.write(text);
+        } catch (e) {
+            console.error("Failed to write to the terminal:", e);
+        }
+
+        // even if it failed, or a program waiting for it would hang
+        callback?.();
+    }
+
+    /**
+     * Writes to the terminal. Both "\n" and "\r\n" start a new line, from its beginning.
+     */
+    write(data: string | Uint8Array, callback?: () => void): void {
+        const decoded = typeof data === "string" ? data : this.#decoder.decode(data, {stream: true});
+        const text = decoded.replace(/\r?\n/g, "\r\n");
+
+        this.#track_current_line(text);
+        this.#write_to_driver(text, callback);
+    }
+
+    writeln(data: string | Uint8Array, callback?: () => void): void {
+        this.write(data);
+        this.write("\n", callback);
+    }
+
+    /**
+     * Clears the screen and scrollback, keeping the line the cursor is on.
+     */
+    clear(): void {
+        const kept_line = this.#current_line;
+        this.write(`\x1b[H\x1b[2J\x1b[3J${kept_line}`);
+    }
+
+    /**
+     * Clears everything, and puts the terminal back to how it started.
+     */
+    reset(): void {
+        // some terminals leave the cursor hidden after a reset, so show it first
+        this.write("\x1b[?25h\x1bc");
+    }
+
+    get_selection(): string {
+        return this.#driver?.get_selection?.() ?? "";
+    }
+
+    clear_selection(): void {
+        this.#driver?.clear_selection?.();
+    }
+
+    has_selection(): boolean {
+        return this.get_selection() !== "";
+    }
+
+    copy(): void {
+        this.#driver?.copy?.();
+    }
+
+    paste(): void {
+        this.#driver?.paste?.();
+    }
+
+    focus(): void {
+        this.#driver?.focus?.();
+    }
+
+    dispose(): void {
+        // cleared first, as closing the terminal may dispose this again
+        const driver = this.#driver;
+        this.#driver = null;
+
+        this.#resize_listeners.clear();
+        driver?.dispose();
+    }
+
+    get input_enabled(): boolean {
+        return this.#input_enabled;
+    }
+
+    set input_enabled(value: boolean) {
+        this.#input_enabled = value;
+    }
+
+    // TODO: remove these two once no terminals extend this. receive only ever gives a key to one place, so it has nothing to pause
+    pause_input_processing(): void {}
+    resume_input_processing(): void {}
+
+    protected _read_raw_key(): Promise<KeyEvent> {
+        return new Promise((resolve) => {
+            this.#raw_key_waiters.push(resolve);
+        });
+    }
+
+    /** Undefined if the terminal can't tell. */
+    get cursor_x(): number | undefined {
+        return this.#driver?.get_cursor_pos?.()?.x;
+    }
+
+    /** Undefined if the terminal can't tell. */
+    get cursor_y(): number | undefined {
+        return this.#driver?.get_cursor_pos?.()?.y;
+    }
+
+    get_custom_flag(flag: string): any {
+        return this.#driver?.get_custom_flag?.(flag);
+    }
+
+    set_custom_flag(flag: string, value: any): void {
+        this.#driver?.set_custom_flag?.(flag, value);
+    }
+
+    supports_custom_flag(flag: string): boolean {
+        return this.#driver?.supports_custom_flag?.(flag) ?? false;
+    }
 
     // line discipline now completely handled by read_line, no global event loop
     read_line = async (custom_key_handlers: { [key_string: string]: ReadLineKeyHandler } = {}, custom_printable_handler?: ReadLineKeyHandler): Promise<string> => {
@@ -604,7 +792,7 @@ export abstract class AbstractTerminal implements MirrorSource {
         }
 
         // search the handlers for the key
-        const entries = this.#search_handlers(e.key, e.domEvent.code);
+        const entries = this.#search_handlers(e.key, e.code);
 
         // if there are any handlers, run them
         for (const entry of entries) {
@@ -702,10 +890,7 @@ export abstract class AbstractTerminal implements MirrorSource {
                 continue;
             }
 
-            const key = normalise_key(typed_key);
-            const code = SIMULATED_KEY_CODES.get(key) ?? `Key${key.toUpperCase()}`;
-
-            this.#key_event_queue.push(({ key, domEvent: { code } } as KeyEvent));
+            this.#key_event_queue.push(to_key_event(typed_key));
         }
 
         // if the queue is not being handled, handle it
@@ -908,10 +1093,47 @@ export abstract class AbstractTerminal implements MirrorSource {
     }
 }
 
-// TODO: emit resize events
+/**
+ * What a terminal driver can do to its tty.
+ *
+ * @group Kernel (Privileged)
+ * @category Terminal
+ */
+export type ConnectedTTY = Pick<TTY, "receive" | "resize">;
+
+/**
+ * What does the input and output of a {@link TTY}, e.g. xterm on a page or an SSH connection.
+ *
+ * @group Kernel (Privileged)
+ * @category Terminal
+ */
+export interface TerminalDriver {
+    /** Send the tty what the user types, and the size */
+    on_connect?(input: ConnectedTTY): void;
+
+    /** Line endings are already replaced. Called without waiting for the last write to finish, so keep them in order. */
+    write(text: string): void | Promise<void>;
+
+    dispose(): void;
+
+    focus?(): void;
+    get_cursor_pos?(): { x: number, y: number } | undefined;
+    get_selection?(): string;
+    clear_selection?(): void;
+    copy?(): void;
+    paste?(): void;
+
+    get_custom_flag?(flag: string): any;
+    set_custom_flag?(flag: string, value: any): void;
+    supports_custom_flag?(flag: string): boolean;
+}
+
+// TODO: emit resize events to programs
 
 // as of 09/01/2026, the god class of WrappedTerminal is no more!
 // this used to be the kernel, shell, tty, and bootstrap all in one
 
 // and as of 05/03/2026 this is now abstract, and all xterm behaviour is moved to XTermTerminal,
 // now allowing for virtual terminals without needing to implement all of xterm!
+
+// and as of 28/12/2026 this is a real class again, called TTY. terminals are now drivers that connect to it, rather than extending it

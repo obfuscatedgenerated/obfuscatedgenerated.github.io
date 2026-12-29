@@ -17,7 +17,7 @@ export { ScopedFileSystem, type ScopedFileSystemOptions, type ScopedFileSystemTa
  * @group Kernel (Privileged)
  * @category Terminal
  */
-export {AbstractTerminal, type KeyEvent, type KeyEventHandler, type RegisteredKeyEventIdentifier, type ReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
+export {TTY, type KeyEvent, type KeyEventHandler, type RegisteredKeyEventIdentifier, type ReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 /**
  * @group Kernel (Privileged)
@@ -59,4 +59,4 @@ export {type CapabilityImplementations} from "@ollieos/kernel/platform_capabilit
  */
 export {Hypervisor, Guest, type GuestDrivers} from "@ollieos/kernel/hypervisor";
 export {type EndReason, type EndReasonPower, type EndReasonPanic} from "@ollieos/kernel";
-export {BridgedTerminal, type BridgedTerminalOptions} from "@ollieos/kernel/hypervisor/bridged_term";
+export {BridgedTerminalDriver, type BridgedTerminalDriverOptions} from "@ollieos/kernel/hypervisor/bridged_term";
