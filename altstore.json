@@ -18,6 +18,15 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.12.0",
+          "buildVersion": "3.12.0",
+          "date": "2026-12-29T00:41:45Z",
+          "localizedDescription": "Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).\n\nCtrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.\n\nThe browser's own paste now works in the terminal, including on phones.\n\nFor privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.12.0/OllieOS-ios-3.12.0.ipa",
+          "size": 1241748,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.11.2",
           "buildVersion": "3.11.2",
           "date": "2026-12-28T20:02:51Z",
@@ -49,11 +58,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.11.2",
-      "versionDate": "2026-12-28T20:02:51Z",
-      "versionDescription": "OllieOS 3.11.2",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.2/OllieOS-ios-3.11.2.ipa",
-      "size": 1150538
+      "version": "3.12.0",
+      "versionDate": "2026-12-29T00:41:45Z",
+      "versionDescription": "Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).\n\nCtrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.\n\nThe browser's own paste now works in the terminal, including on phones.\n\nFor privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.12.0/OllieOS-ios-3.12.0.ipa",
+      "size": 1241748
     }
   ],
   "news": []
