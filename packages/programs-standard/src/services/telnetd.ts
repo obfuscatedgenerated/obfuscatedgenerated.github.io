@@ -83,7 +83,7 @@ export default {
     completion: async () => [],
     main: async (data) => {
         // extract from data to make code less verbose
-        const { term, process, kernel, sdk } = data;
+        const { term, process, kernel } = data;
 
         if (!kernel.privileged) {
             term.writeln(`${term.ansi.PREFABS.error}This program must be run with elevated privileges.${term.ansi.STYLE.reset_all}`);
@@ -98,8 +98,7 @@ export default {
         const start_server = async () => {
             const server = await process.network_listen(2323);
             server.add_event_listener("connection", async (socket) => {
-                const session_term = new sdk.TTY();
-                session_term.connect(new TelnetTerminalDriver(socket));
+                const session_term = process.create_tty(new TelnetTerminalDriver(socket));
 
                 await socket.send(new Uint8Array([
                     // i will echo

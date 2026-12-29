@@ -48,7 +48,7 @@ export default {
 
 export const kernel_funcs = {
     // the terminal needs the real kernel to spawn a process attached to a terminal of its own
-    open_terminal: async ({kernel, process, sdk}, input: {command: string, command_args: string[]}) => {
+    open_terminal: async ({kernel, process}, input: {command: string, command_args: string[]}) => {
         // input comes from userspace, so nothing about it is assumed
         if (typeof input?.command !== "string" || !Array.isArray(input.command_args) || !input.command_args.every((arg) => typeof arg === "string")) {
             throw new TypeError("open_terminal expects a command and its string arguments");
@@ -88,8 +88,7 @@ export const kernel_funcs = {
         const {XTermTerminalDriver} = await import("@ollieos/xterm-driver");
         const driver = new XTermTerminalDriver();
 
-        const subterm = new sdk.TTY();
-        subterm.connect(driver);
+        const subterm = process.create_tty(driver);
 
         // add xterm stylesheet
         const xterm_style = document.createElement("style");
@@ -149,7 +148,6 @@ export const kernel_funcs = {
 
         process.add_exit_listener((code) => {
             subproc.process.kill(code);
-            subterm.dispose();
         });
 
         wind.add_event_listener("close", () => {

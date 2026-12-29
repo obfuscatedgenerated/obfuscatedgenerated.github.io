@@ -227,7 +227,7 @@ const next_word_start = (line: string, index: number): number => {
 /**
  * The kernel's side of a terminal: line editing, key handlers, interrupts and size. A {@link TerminalDriver} does the actual input and output.
  *
- * To make one in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.TTY} passed via program main data. An imported copy won't work, as the kernel doesn't recognise it.
+ * To make one in a privileged program, use process.create_tty. An imported copy won't work, as the kernel doesn't recognise it.
  *
  * @group Kernel (Privileged)
  * @category Terminal
@@ -241,6 +241,7 @@ export class TTY implements MirrorSource {
     #cols = 80;
     #rows = 24;
     readonly #resize_listeners: Set<() => void> = new Set();
+    readonly #dispose_listeners: Set<() => void> = new Set();
 
     #input_enabled = true;
 
@@ -438,6 +439,13 @@ export class TTY implements MirrorSource {
         this.#driver?.focus?.();
     }
 
+    /**
+     * Listens for the tty being disposed.
+     */
+    on_dispose(listener: () => void): void {
+        this.#dispose_listeners.add(listener);
+    }
+
     dispose(): void {
         // cleared first, as closing the terminal may dispose this again
         const driver = this.#driver;
@@ -445,6 +453,12 @@ export class TTY implements MirrorSource {
 
         this.#resize_listeners.clear();
         driver?.dispose();
+
+        for (const listener of this.#dispose_listeners) {
+            listener();
+        }
+
+        this.#dispose_listeners.clear();
     }
 
     get input_enabled(): boolean {

@@ -618,7 +618,7 @@ export default {
     completion: async () => [],
     main: async (data) => {
         // extract from data to make code less verbose
-        const { term, process, kernel, sdk } = data;
+        const { term, process, kernel } = data;
 
         if (!kernel.privileged) {
             term.writeln(`${term.ansi.PREFABS.error}This program must be run with elevated privileges.${term.ansi.STYLE.reset_all}`);
@@ -930,9 +930,7 @@ export default {
                 }
 
                 const create_tty = (channel_id: number): TTY => {
-                    const tty = new sdk.TTY();
-
-                    tty.connect({
+                    return process.create_tty({
                         write: (text) => send_encrypted_message_atomic({
                             type: "CHANNEL_DATA",
                             recipient_channel: channel_id,
@@ -942,8 +940,6 @@ export default {
                             socket.close();
                         },
                     });
-
-                    return tty;
                 };
 
                 const channels: Map<number, {

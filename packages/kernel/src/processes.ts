@@ -8,7 +8,7 @@ import {
     UserspaceClientSocket,
     UserspaceServerSocket
 } from "./network";
-import {TTY, UserspaceTerminal} from "./term_ctl";
+import {type TerminalDriver, TTY, type UserspaceTerminal} from "./term_ctl";
 import {finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type remote_as_declared, type sync_members} from "./rpc";
 import * as timers from "@ollieos/lib/timers";
 import type {RunThread, ThreadFuncs} from "./types";
@@ -487,6 +487,7 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
     #detach_silently = false;
 
     readonly #windows: Set<AbstractWindow> = new Set();
+    readonly #ttys: Set<TTY> = new Set();
 
     readonly #port_map: Map<number, AbstractServerSocket> = new Map();
     readonly #network_clients: Set<AbstractClientSocket> = new Set();
@@ -584,6 +585,10 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
 
     dispose_resources(): void {
         timers.dispose_timers(this);
+
+        this.#ttys.forEach((tty) => {
+            tty.dispose();
+        });
 
         this.#windows.forEach((win) => {
             win.dispose();
@@ -712,6 +717,22 @@ export class ProcessContext<T extends ThreadFuncs = ThreadFuncs> implements Mirr
 
         this.#primary_window_claimed = true;
         return this.#primary_window;
+    }
+
+    /**
+     * Makes a tty for a terminal, to spawn other programs on. It is disposed along with this process.
+     */
+    create_tty(driver: TerminalDriver): TTY {
+        const tty = new TTY();
+        this.#ttys.add(tty);
+
+        // it can go sooner, e.g. when an ssh connection closes
+        tty.on_dispose(() => {
+            this.#ttys.delete(tty);
+        });
+
+        tty.connect(driver);
+        return tty;
     }
 
     create_window(): AbstractWindow {
