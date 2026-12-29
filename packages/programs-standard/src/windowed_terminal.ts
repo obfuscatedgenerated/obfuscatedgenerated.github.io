@@ -84,12 +84,16 @@ export const kernel_funcs = {
         `;
         wind.dom.appendChild(style);
 
-        const XTermTerminal = await sdk.lazy.XTermTerminal();
-        const subterm = new XTermTerminal();
+        // only loaded here, as there is nothing to show it on in node
+        const {XTermTerminalDriver} = await import("@ollieos/platform-web/term_impl/xterm");
+        const driver = new XTermTerminalDriver();
+
+        const subterm = new sdk.TTY();
+        subterm.connect(driver);
 
         // add xterm stylesheet
         const xterm_style = document.createElement("style");
-        xterm_style.textContent = subterm.css;
+        xterm_style.textContent = driver.css;
         wind.dom.appendChild(xterm_style);
 
         // fitting doesn't allow for padding on the element the terminal is in, so give it one without any
@@ -98,21 +102,21 @@ export const kernel_funcs = {
         terminal_host.style.height = "100%";
         terminal_root.appendChild(terminal_host);
 
-        subterm.open(terminal_host);
+        driver.open(terminal_host);
 
         // shown before anything runs, so the command starts with the right size
         wind.show();
-        subterm.fit_to_parent();
+        driver.fit_to_parent();
 
         // spawn the command in the subterm
         wind.title = `Terminal - ${command}`;
 
         // follow the title set by whatever is running in the terminal
-        subterm.on_title_change((title) => {
+        driver.on_title_change((title) => {
             wind.title = `Terminal - ${title || command}`;
         });
 
-        subterm.attach_default_file_drop(kernel.get_fs());
+        driver.attach_default_file_drop(kernel.get_fs());
 
         let close_exit_code = 0;
         const subproc = await kernel.spawn(process, command, command_args, undefined, false, subterm);
@@ -145,6 +149,7 @@ export const kernel_funcs = {
 
         process.add_exit_listener((code) => {
             subproc.process.kill(code);
+            subterm.dispose();
         });
 
         wind.add_event_listener("close", () => {

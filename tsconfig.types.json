@@ -9,8 +9,7 @@
     "paths": {
       "@ollieos/kernel": ["./packages/kernel/src/index.ts"],
       "@ollieos/kernel/*": ["./packages/kernel/src/*"],
-      "@ollieos/lib/*": ["./packages/lib/src/*"],
-      "@ollieos/platform-web/*": ["./packages/platform-web/src/*"]
+      "@ollieos/lib/*": ["./packages/lib/src/*"]
     }
   },
   "include": [],

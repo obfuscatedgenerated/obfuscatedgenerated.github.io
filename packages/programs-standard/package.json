@@ -13,6 +13,7 @@
     "@ollieos/kernel": "workspace:*",
     "@ollieos/lib": "workspace:*",
     "@ollieos/programs-core": "workspace:*",
+    "@ollieos/platform-web": "workspace:*",
     "html-to-text": "^10.0.1",
     "htmlparser2": "^10.1.0",
     "imgToAscii": "github:obfuscatedgenerated/imgToAscii",

@@ -104,9 +104,6 @@ importers:
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../../packages/lib
-      '@xterm/xterm':
-        specifier: ^5.5.0
-        version: 5.5.0
       canvas:
         specifier: ^3.1.0
         version: 3.2.5
@@ -174,9 +171,6 @@ importers:
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../lib
-      '@ollieos/platform-web':
-        specifier: workspace:*
-        version: link:../platform-web
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -237,6 +231,9 @@ importers:
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../lib
+      '@ollieos/platform-web':
+        specifier: workspace:*
+        version: link:../platform-web
       '@ollieos/programs-core':
         specifier: workspace:*
         version: link:../programs-core

@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@ollieos/lib": "workspace:*",
-    "@ollieos/platform-web": "workspace:*",
     "semver": "^7.8.6"
   }
 }
