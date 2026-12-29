@@ -455,16 +455,6 @@ export class TTY implements MirrorSource {
         this.#input_enabled = value;
     }
 
-    // TODO: remove these two once no terminals extend this. receive only ever gives a key to one place, so it has nothing to pause
-    pause_input_processing(): void {}
-    resume_input_processing(): void {}
-
-    protected _read_raw_key(): Promise<KeyEvent> {
-        return new Promise((resolve) => {
-            this.#raw_key_waiters.push(resolve);
-        });
-    }
-
     /** Undefined if the terminal can't tell. */
     get cursor_x(): number | undefined {
         return this.#driver?.get_cursor_pos?.()?.x;
@@ -908,18 +898,12 @@ export class TTY implements MirrorSource {
         this._simulate_typing(text);
     }
 
-    // note that this does not recieve pasted input, use a key event handler for that
-    wait_for_keypress = async (): Promise<KeyEvent> => {
-        // dispose of the current key handler (block bubbling)
-        this.pause_input_processing();
-
-        try {
-            const event = await this._read_raw_key();
-            return event;
-        } finally {
-            // re-register the original key handler
-            this.resume_input_processing();
-        }
+    // receive gives the next key to this rather than to any handlers
+    // note that this does not get text from type_text (i.e. pasted or driver inserted text), use a key event handler for that
+    wait_for_keypress = (): Promise<KeyEvent> => {
+        return new Promise((resolve) => {
+            this.#raw_key_waiters.push(resolve);
+        });
     }
 
     get_text = async (max_length?: number): Promise<string> => {
@@ -979,10 +963,7 @@ export class TTY implements MirrorSource {
 
         this.reset();
 
-        // stop reading key events
-        this.pause_input_processing();
         this.write(ANSI.CURSOR.invisible);
-
         this.input_enabled = false;
 
         this.writeln(`${ANSI.BG.red + ANSI.FG.white}Panic: ${message}`);
