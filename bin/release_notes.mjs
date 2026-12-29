@@ -3,6 +3,7 @@ import {readFileSync, writeFileSync} from "node:fs";
 import path from "node:path";
 
 import {ROOT} from "./bundle.mjs";
+import {parse_changelog} from "@ollieos/lib/changelog";
 
 const [out_dir] = process.argv.slice(2);
 if (!out_dir) {
@@ -11,21 +12,9 @@ if (!out_dir) {
 
 const {version} = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
 
-// each version in the changelog starts with "## <version>: <name>". small releases often aren't in it, so they only get the downloads
-const get_changelog_entry = () => {
-    const changelog = readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8").replaceAll("\r\n", "\n");
-
-    for (const section of changelog.split(/^## /m).slice(1)) {
-        const [heading, ...lines] = section.split("\n");
-        const [entry_version, ...name] = heading.split(": ");
-
-        if (entry_version.trim() === version) {
-            return {name: name.join(": ").trim(), text: lines.join("\n").trim()};
-        }
-    }
-
-    return {name: "", text: ""};
-};
+// small releases often aren't in the changelog, so they only get the downloads
+const changelog = readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+const entry = parse_changelog(changelog).find((changelog_entry) => changelog_entry.version === version);
 
 // make_altstore_source.py leaves out everything from this heading on
 const downloads = `## Downloads
@@ -35,6 +24,5 @@ const downloads = `## Downloads
 - **Node.js:** runs from the source, see [apps/node](https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/tree/v${version}/apps/node).
 `;
 
-const {name, text} = get_changelog_entry();
-writeFileSync(path.join(out_dir, "title.txt"), name ? `OllieOS ${version}: ${name}` : `OllieOS ${version}`);
-writeFileSync(path.join(out_dir, "notes.md"), text ? `${text}\n\n${downloads}` : downloads);
+writeFileSync(path.join(out_dir, "title.txt"), entry?.name ? `OllieOS ${version}: ${entry.name}` : `OllieOS ${version}`);
+writeFileSync(path.join(out_dir, "notes.md"), entry?.content ? `${entry.content}\n\n${downloads}` : downloads);

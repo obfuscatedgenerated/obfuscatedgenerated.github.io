@@ -17,9 +17,11 @@
     "html-to-text": "^10.0.1",
     "htmlparser2": "^10.1.0",
     "imgToAscii": "github:obfuscatedgenerated/imgToAscii",
-    "sixel": "^0.16.0"
+    "sixel": "^0.16.0",
+    "semver": "catalog:"
   },
   "devDependencies": {
-    "@types/html-to-text": "^9.0.1"
+    "@types/html-to-text": "^9.0.1",
+    "@types/semver": "catalog:"
   }
 }

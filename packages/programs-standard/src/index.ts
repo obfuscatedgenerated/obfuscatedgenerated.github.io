@@ -23,6 +23,8 @@ export * as telnetd from "./services/telnetd";
 export * as fingerd from "./services/fingerd";
 export * as sshd from "./services/sshd";
 
+export * as changelog from "./changelog";
+
 // shhhhh!
 export * as ipc_bg_test from "./ipc_bg_test";
 export * as ipc_fg_test from "./ipc_fg_test";

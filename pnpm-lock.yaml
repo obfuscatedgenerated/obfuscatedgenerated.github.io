@@ -4,6 +4,15 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@types/semver':
+      specifier: ^7.8.0
+      version: 7.8.0
+    semver:
+      specifier: ^7.8.6
+      version: 7.8.6
+
 importers:
 
   .:
@@ -178,8 +187,12 @@ importers:
         specifier: workspace:*
         version: link:../lib
       semver:
-        specifier: ^7.8.6
+        specifier: 'catalog:'
         version: 7.8.6
+    devDependencies:
+      '@types/semver':
+        specifier: 'catalog:'
+        version: 7.8.0
 
   packages/lib:
     dependencies:
@@ -240,6 +253,9 @@ importers:
       imgToAscii:
         specifier: github:obfuscatedgenerated/imgToAscii
         version: imgtoascii@https://codeload.github.com/obfuscatedgenerated/imgToAscii/tar.gz/786ec5757e553a57ece9505ae767d45471af771a
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       sixel:
         specifier: ^0.16.0
         version: 0.16.0
@@ -247,6 +263,9 @@ importers:
       '@types/html-to-text':
         specifier: ^9.0.1
         version: 9.0.1
+      '@types/semver':
+        specifier: 'catalog:'
+        version: 7.8.0
 
   packages/xterm-driver:
     dependencies:
@@ -558,6 +577,9 @@ packages:
 
   '@types/node@22.7.4':
     resolution: {integrity: sha512-y+NPi1rFzDs1NdQHHToqeiX2TIS79SWEAw9GYhkkx8bD0ChpfqC+n2j5OXOCpzfojBEBt6DnEnnG9MY0zk1XLg==}
+
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -1532,6 +1554,8 @@ snapshots:
   '@types/node@22.7.4':
     dependencies:
       undici-types: 6.19.8
+
+  '@types/semver@7.8.0': {}
 
   '@types/unist@3.0.3': {}
 

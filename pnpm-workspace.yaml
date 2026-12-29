@@ -2,6 +2,10 @@ packages:
   - packages/*
   - apps/*
 
+catalog:
+  semver: ^7.8.6
+  '@types/semver': ^7.8.0
+
 # esbuild works without its install script, but canvas needs its one to download its native code
 # TODO switch to napi-rs canvas
 allowBuilds:
