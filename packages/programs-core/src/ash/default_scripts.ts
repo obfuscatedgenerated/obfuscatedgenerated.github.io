@@ -6,11 +6,11 @@ echo "OllieOS v$VERSION ($ENV)"
 
 persist --load CHANGELOG_SEEN
 if test $VERSION > $CHANGELOG_SEEN
-echo
-echo "A new version has released since last login:"
+    echo
+    echo "A new version has released since last login:"
 
-changelog
-persist CHANGELOG_SEEN $VERSION
+    changelog
+    persist CHANGELOG_SEEN $VERSION
 end
 
 `;
