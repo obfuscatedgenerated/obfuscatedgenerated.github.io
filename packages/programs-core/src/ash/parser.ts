@@ -163,3 +163,89 @@ export const parse_line = (line: string, memory?: AshMemory): LineParseResult =>
         run_in_bg
     };
 }
+
+// check if the script has balanced if/end statements
+export const check_ifs = (script: string): {valid: true} | {valid: false, line: number, kind: "if" | "end"} => {
+    // stack will hold line numbers of if statements, and pop them when we see an end statement
+    const stack: number[] = [];
+
+    for (let line_idx = 0; line_idx < script.split("\n").length; line_idx++) {
+        const line = script.split("\n")[line_idx].trim();
+        const words = line.split(/ +(?=(?:(?:[^"']*["'][^"']*["'])*[^"']*$))/);
+
+        if (words[0] === "if") {
+            stack.push(line_idx + 1); // push line number (1-indexed)
+        } else if (words[0] === "end") {
+            if (stack.length === 0) {
+                // unmatched end statement
+                return {valid: false, line: line_idx + 1, kind: "end"};
+            }
+
+            stack.pop();
+        }
+    }
+
+    if (stack.length > 0) {
+        // unmatched if statement
+        return {valid: false, line: stack[stack.length - 1], kind: "if"};
+    }
+
+    return {valid: true};
+};
+
+export const validate_script = (script: string): {valid: true} | {valid: false, message: string} => {
+    const if_check = check_ifs(script);
+
+    if (!if_check.valid) {
+        return {valid: false, message: `Unmatched ${if_check.kind} statement on line ${if_check.line}`};
+    }
+
+    return {valid: true};
+}
+
+export class ConditionState {
+    skipping = false;
+    #branch_taken = false;
+    #skip_depth = 0;
+
+    async on_if(check: () => Promise<boolean>) {
+        if (this.skipping) {
+            this.#skip_depth++;
+            return;
+        }
+
+        this.skipping = !await check();
+        this.#branch_taken = false;
+    }
+
+    #can_take_branch(): boolean {
+        if (!this.skipping) {
+            this.skipping = true;
+            this.#branch_taken = true;
+            return false;
+        }
+
+        return this.#skip_depth === 0 && !this.#branch_taken;
+    }
+
+    async on_else_if(check: () => Promise<boolean>) {
+        if (this.#can_take_branch()) {
+            this.skipping = !await check();
+        }
+    }
+
+    on_else() {
+        if (this.#can_take_branch()) {
+            this.skipping = false;
+        }
+    }
+
+    on_end() {
+        if (this.#skip_depth > 0) {
+            this.#skip_depth--;
+            return;
+        }
+
+        this.skipping = false;
+    }
+}

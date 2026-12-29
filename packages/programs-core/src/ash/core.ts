@@ -7,7 +7,7 @@ import {ANSI} from "@ollieos/lib/ansi";
 import {show_help, split_args} from "@ollieos/lib/args";
 
 import {AshMemory} from "./memory";
-import {parse_line} from "./parser";
+import {ConditionState, parse_line, validate_script} from "./parser";
 import type {Remote} from "@ollieos/kernel/rpc";
 
 const {PREFABS, FG, STYLE} = ANSI;
@@ -296,15 +296,63 @@ export class AshShell extends AbstractShell {
         return true;
     }
 
+    async #succeeds(words: string[]): Promise<boolean> {
+        let exit_code: number | undefined;
+        await this.execute(words.join(" "), false, (code) => {
+            exit_code = code;
+        });
+
+        return exit_code === 0;
+    }
+
     async run_script(path: string) {
         const fs = this.#kernel.get_fs();
 
-        if (await fs.exists(path)) {
-            // iter through the lines of the file and execute them
-            const content = await fs.read_file(path) as string;
-            for (const line of content.split(/\r?\n/)) {
-                // TODO: catch errors
-                await this.execute(line);
+        if (!await fs.exists(path)) {
+            return;
+        }
+
+        const content = await fs.read_file(path) as string;
+        const validation = validate_script(content);
+
+        if (!validation.valid) {
+            this.#term.writeln(`${PREFABS.error}Script validation failed: ${FG.white + STYLE.italic}${validation.message}${STYLE.reset_all}`);
+            return;
+        }
+
+        const cond = new ConditionState();
+
+        // iter through the lines of the file and execute them
+        for (const line of content.split(/\r?\n/)) {
+            const trimmed_line = line.trim();
+
+            if (trimmed_line.length === 0 || trimmed_line.startsWith("#")) {
+                // skip empty lines and comments
+                continue;
+            }
+
+            const words = trimmed_line.split(/ +(?=(?:(?:[^"']*["'][^"']*["'])*[^"']*$))/);
+
+            switch (words[0]) {
+                case "if":
+                    // check if the condition succeeds
+                    await cond.on_if(() => this.#succeeds(words.slice(1)));
+                    break;
+                case "else":
+                    if (words[1] === "if") {
+                        await cond.on_else_if(() => this.#succeeds(words.slice(2)));
+                    } else {
+                        cond.on_else();
+                    }
+                    break;
+                case "end":
+                    cond.on_end();
+                    break;
+                default:
+                    if (!cond.skipping) {
+                        // TODO: catch errors
+                        await this.execute(trimmed_line);
+                    }
             }
         }
     }
