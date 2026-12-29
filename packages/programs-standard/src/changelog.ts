@@ -7,6 +7,7 @@ import type {Program} from "@ollieos/kernel/types";
 
 import {parse as parse_semver} from "semver";
 
+// TODO: completion
 export default {
     name: "changelog",
     description: "Shows the latest, specific, or all changelog entries.",
