@@ -6,8 +6,8 @@ import {render_markdown} from "@ollieos/lib/markdown";
 import type {Program} from "@ollieos/kernel/types";
 
 import {parse as parse_semver} from "semver";
+import {helper_completion_options} from "@ollieos/lib/completion_helpers";
 
-// TODO: completion
 export default {
     name: "changelog",
     description: "Shows the latest, specific, or all changelog entries.",
@@ -16,6 +16,18 @@ export default {
         "latest|all|<version>": "The version to show. If omitted, shows the latest. It will round down patch versions unless they have a specific entry.",
     },
     compat: "3.0.0",
+    completion: async (data) => {
+        if (data.arg_index > 0) {
+            return [];
+        }
+
+        // leaves out 0.x, as it isn't a version that can be asked for
+        const versions = parse_changelog(changelog)
+            .map((entry) => entry.version)
+            .filter((version) => parse_semver(version) !== null);
+
+        return helper_completion_options(["latest", "all", ...versions])(data);
+    },
     main: async (data) => {
         // extract from data to make code less verbose
         const { kernel, term } = data;

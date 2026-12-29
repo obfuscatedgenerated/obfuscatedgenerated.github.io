@@ -1,6 +1,11 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import type { Program } from "@ollieos/kernel/types";
 import {parse_args} from "@ollieos/lib/args";
+import {
+    helper_completion_directories,
+    helper_completion_options,
+    helper_completion_paths
+} from "@ollieos/lib/completion_helpers";
 
 // supports both numeric and string comparisons, but numeric comparisons are preferred for numbers
 const compare = (left: string, right: string): number => {
@@ -22,7 +27,8 @@ const COMPARATORS: Record<string, (left: string, right: string) => boolean> = {
     ">=": (left, right) => compare(left, right) >= 0,
 };
 
-// TODO: completion
+const CHECKS = ["empty", "exists", "file", "dir"];
+
 export default {
     name: "test",
     description: "Test an expression.",
@@ -41,6 +47,28 @@ export default {
         }
     },
     compat: "3.0.0",
+    completion: async (data) => {
+        if (data.arg_index === 0) {
+            return helper_completion_options(CHECKS)(data);
+        }
+
+        if (data.arg_index > 1) {
+            return [];
+        }
+
+        // the first argument decides whether this is a check's value or a comparator
+        switch (data.args[0]) {
+            case "empty":
+                return [];
+            case "exists":
+            case "file":
+                return helper_completion_paths(data);
+            case "dir":
+                return helper_completion_directories(data);
+            default:
+                return helper_completion_options(Object.keys(COMPARATORS))(data);
+        }
+    },
     main: async (data) => {
         // extract from data to make code less verbose
         const { args, term, kernel } = data;
