@@ -1,19 +1,19 @@
-export const PROFILE = `# ash configuration file (default v2)
+export const PROFILE = `# ash configuration file
 # This file is run at login.
-
-persist --load
 
 cat /etc/motd.txt
 echo "OllieOS v$VERSION ($ENV)"
 `;
 
-export const RC = `# ash configuration file
+export const RC = `# ash configuration file (default v2)
 # This file is run when a shell is created.
 
+persist --load
 `;
 
-// every default profile there has been. when changing PROFILE, add the old one here and bump the version in its comment, so that deleting the new lines doesn't turn it back into an old one
-const OLD_PROFILES = [
+// every default there has been. when changing PROFILE or RC, add the old one here and put a new version in its comment, so that deleting the new lines doesn't turn it back into an old one
+
+export const OLD_PROFILES = [
     `# OllieOS configuration file
 # This file is run when the OS starts.
 
@@ -40,15 +40,28 @@ echo "OllieOS v$VERSION ($ENV)"
 cat /etc/motd.txt
 echo "OllieOS v$VERSION ($ENV)"
 `,
-    `# ash configuration file
-# This file is run at login.
+];
 
-cat /etc/motd.txt
-echo "OllieOS v$VERSION ($ENV)"
+export const OLD_RCS = [
+    `# OllieOS configuration file
+# This file is run when the shell starts.
+
+`,
+    `# OllieOS configuration file
+# This file is run when a shell is created.
+
+`,
+    `# OllieOS configuration file
+# This file is run when a shell is created (after mounting /usr/bin).
+
+`,
+    `# ash configuration file
+# This file is run when a shell is created.
+
 `,
 ];
 
 /**
- * Whether a profile is an old default that was never edited, so it can be replaced with the new one.
+ * Whether a script is an old default that was never edited, so it can be replaced with the new one.
  */
-export const is_old_profile = (content: string): boolean => OLD_PROFILES.includes(content.replaceAll("\r\n", "\n"));
+export const is_old_default = (content: string, old_defaults: string[]): boolean => old_defaults.includes(content.replaceAll("\r\n", "\n"));

@@ -101,7 +101,7 @@ export default {
         const new_content = serialise(existing_vars);
         await fs.write_file(path, new_content);
 
-        // update the variable in the shell memory in case it changed in this command
+        // update the variable in the shell memory in case it changed in this command (or didnt exist before)
         shell.memory.set_variable(name, var_value);
 
         return 0;

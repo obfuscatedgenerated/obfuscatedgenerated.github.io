@@ -1,7 +1,7 @@
 import {parse_args} from "@ollieos/lib/args";
 import type {Program} from "@ollieos/kernel/types";
 
-import {is_old_profile, PROFILE, RC} from "./default_scripts";
+import {is_old_default, OLD_PROFILES, OLD_RCS, PROFILE, RC} from "./default_scripts";
 import {AshShell} from "./core";
 import {make_read_line_key_handlers} from "./key_handlers";
 
@@ -49,12 +49,12 @@ export default {
         };
 
         // create .ash_profile file if it doesn't exist, or update it if it was never edited
-        if (!(await fs.exists(absolute_profile)) || is_old_profile(await fs.read_file(absolute_profile) as string)) {
+        if (!(await fs.exists(absolute_profile)) || is_old_default(await fs.read_file(absolute_profile) as string, OLD_PROFILES)) {
             await write_script(absolute_profile, PROFILE);
         }
 
-        // create .ashrc file if it doesn't exist
-        if (!(await fs.exists(absolute_rc))) {
+        // create .ashrc file if it doesn't exist, or update it if it was never edited
+        if (!(await fs.exists(absolute_rc)) || is_old_default(await fs.read_file(absolute_rc) as string, OLD_RCS)) {
             await write_script(absolute_rc, RC);
         }
 
