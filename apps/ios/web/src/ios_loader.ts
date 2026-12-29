@@ -9,7 +9,7 @@ import {LocalStorageFS} from "@ollieos/platform-web/fs_impl/localstorage";
 import {OPFSFileSystem} from "@ollieos/platform-web/fs_impl/opfs";
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
-import {XTermTerminalDriver} from "@ollieos/platform-web/term_impl/xterm";
+import {XTermTerminalDriver} from "@ollieos/xterm-driver";
 import {WebIsoThreadManager} from "@ollieos/platform-web/isothread_impl/web";
 import type {KernelFuncs, Program, ThreadFuncs} from "@ollieos/kernel/types";
 

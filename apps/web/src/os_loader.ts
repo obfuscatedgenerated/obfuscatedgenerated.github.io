@@ -10,7 +10,7 @@ import {type BuiltinCodeSource, sync_builtin_code} from "./builtin_code";
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 
 import {PorterBridgeNetworkManager} from "@ollieos/platform-web/network_impl/porter";
-import {XTermTerminalDriver} from "@ollieos/platform-web/term_impl/xterm";
+import {XTermTerminalDriver} from "@ollieos/xterm-driver";
 
 import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
 

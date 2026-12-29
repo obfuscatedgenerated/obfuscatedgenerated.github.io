@@ -85,7 +85,7 @@ export const kernel_funcs = {
         wind.dom.appendChild(style);
 
         // only loaded here, as there is nothing to show it on in node
-        const {XTermTerminalDriver} = await import("@ollieos/platform-web/term_impl/xterm");
+        const {XTermTerminalDriver} = await import("@ollieos/xterm-driver");
         const driver = new XTermTerminalDriver();
 
         const subterm = new sdk.TTY();

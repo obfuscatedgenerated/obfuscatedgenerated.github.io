@@ -10,6 +10,7 @@
     "@ollieos/kernel": "workspace:*",
     "@ollieos/lib": "workspace:*",
     "@ollieos/platform-web": "workspace:*",
+    "@ollieos/xterm-driver": "workspace:*",
     "@ollieos/distro-full": "workspace:*",
     "@xterm/xterm": "^5.5.0"
   },

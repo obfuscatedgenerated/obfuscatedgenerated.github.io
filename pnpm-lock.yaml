@@ -85,6 +85,9 @@ importers:
       '@ollieos/platform-web':
         specifier: workspace:*
         version: link:../../packages/platform-web
+      '@ollieos/xterm-driver':
+        specifier: workspace:*
+        version: link:../../packages/xterm-driver
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
@@ -135,6 +138,9 @@ importers:
       '@ollieos/platform-web':
         specifier: workspace:*
         version: link:../../packages/platform-web
+      '@ollieos/xterm-driver':
+        specifier: workspace:*
+        version: link:../../packages/xterm-driver
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
@@ -231,12 +237,12 @@ importers:
       '@ollieos/lib':
         specifier: workspace:*
         version: link:../lib
-      '@ollieos/platform-web':
-        specifier: workspace:*
-        version: link:../platform-web
       '@ollieos/programs-core':
         specifier: workspace:*
         version: link:../programs-core
+      '@ollieos/xterm-driver':
+        specifier: workspace:*
+        version: link:../xterm-driver
       html-to-text:
         specifier: ^10.0.1
         version: 10.0.1
@@ -253,6 +259,24 @@ importers:
       '@types/html-to-text':
         specifier: ^9.0.1
         version: 9.0.1
+
+  packages/xterm-driver:
+    dependencies:
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@xterm/addon-fit':
+        specifier: ^0.10.0
+        version: 0.10.0(@xterm/xterm@5.5.0)
+      '@xterm/addon-image':
+        specifier: ^0.8.0
+        version: 0.8.0(@xterm/xterm@5.5.0)
+      '@xterm/addon-web-links':
+        specifier: ^0.11.0
+        version: 0.11.0(@xterm/xterm@5.5.0)
+      '@xterm/xterm':
+        specifier: ^5.5.0
+        version: 5.5.0
 
 packages:
 
