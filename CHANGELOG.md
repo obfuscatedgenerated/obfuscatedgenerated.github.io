@@ -2,6 +2,41 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.13.0: Ifs, persist, and changelog
+
+Added `test` to test an expression, returning exit code 0 if true and 1 if false.
+
+Added if, else if, and else into ash scripts.
+
+Added the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.
+
+Added the `changelog` command to read the latest, all, or a specific version of the changelog.
+
+The latest changelog is shown at login automatically if the version changed since the last login.
+
+Added automatic migration of .ash_profile and .ashrc if they are unedited.
+
+If you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.
+
+If you never edited them, they will be migrated automatically.
+
+`.ashrc` - add to the start
+```
+persist --load
+```
+
+`.ash_profile` - add to the end
+```
+persist --load CHANGELOG_SEEN
+if test $VERSION > $CHANGELOG_SEEN
+    echo
+    echo "A new version has released since last login:"
+
+    changelog
+    persist CHANGELOG_SEEN $VERSION
+end
+```
+
 ## 3.12.0: A proper TTY
 
 Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).
