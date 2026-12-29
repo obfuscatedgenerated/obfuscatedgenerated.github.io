@@ -1,4 +1,4 @@
-import type { ConnectedTTY, KeyEvent, TerminalDriver } from "@ollieos/kernel/term_ctl";
+import type { ConnectedTTY, TerminalDriver } from "@ollieos/kernel/term_ctl";
 
 export class NodeTerminalDriver implements TerminalDriver {
     #tty: ConnectedTTY | null = null;

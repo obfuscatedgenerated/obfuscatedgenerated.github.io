@@ -103,7 +103,7 @@ const main = async () => {
         }
 
         // add keypress events
-        setup_keypress_events(term);
+        setup_keypress_events(term_driver);
 
         // boot the kernel and check for a false return (indicating boot failure). should probably never return true as the os should hopefully always run!
         const successful_finish = await kernel.boot();

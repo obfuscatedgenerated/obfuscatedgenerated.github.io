@@ -17,7 +17,7 @@ export { ScopedFileSystem, type ScopedFileSystemOptions, type ScopedFileSystemTa
  * @group Kernel (Privileged)
  * @category Terminal
  */
-export {TTY, type KeyEvent, type KeyEventHandler, type RegisteredKeyEventIdentifier, type ReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
+export {TTY, type TerminalDriver, type ConnectedTTY, type KeyEvent, type KeyEventHandler, type RegisteredKeyEventIdentifier, type ReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 /**
  * @group Kernel (Privileged)
