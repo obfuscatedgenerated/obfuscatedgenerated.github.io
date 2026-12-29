@@ -141,9 +141,10 @@ export const parse_line = (line: string, memory?: AshMemory): LineParseResult =>
             const var_name = var1 || var2;
             const var_value = memory ? memory.get_variable(var_name) : undefined;
 
-            if (!var_value) {
-                // if the variable is not set, return the original match
-                return match;
+            if (var_value === undefined) {
+                // unset variables are empty
+                // without a shell there is nowhere to look them up, so leave them as the original text
+                return memory ? "" : match;
             }
 
             return var_value;
