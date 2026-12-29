@@ -1,6 +1,7 @@
 import {parse_args} from "@ollieos/lib/args";
 import type {Program} from "@ollieos/kernel/types";
 
+import {is_old_profile, PROFILE, RC} from "./default_scripts";
 import {AshShell} from "./core";
 import {make_read_line_key_handlers} from "./key_handlers";
 
@@ -39,25 +40,23 @@ export default {
         const absolute_rc = fs.absolute("~/.ashrc");
 
         // the shell works without these files, so being unable to write them (e.g. the disk is full) doesn't stop it starting
-        const create_script = async (path: string, content: string) => {
-            if (await fs.exists(path)) {
-                return;
-            }
-
+        const write_script = async (path: string, content: string) => {
             try {
                 await fs.write_file(path, content);
             } catch (e) {
-                console.error(`Failed to create ${path}:`, e);
+                console.error(`Failed to write ${path}:`, e);
             }
         };
 
-        // create .ash_profile file if it doesn't exist
-        const profile_content = "# ash configuration file\n# This file is run at login.\n\ncat /etc/motd.txt\necho \"OllieOS v$VERSION ($ENV)\"\n";
-        await create_script(absolute_profile, profile_content);
+        // create .ash_profile file if it doesn't exist, or update it if it was never edited
+        if (!(await fs.exists(absolute_profile)) || is_old_profile(await fs.read_file(absolute_profile) as string)) {
+            await write_script(absolute_profile, PROFILE);
+        }
 
         // create .ashrc file if it doesn't exist
-        const rc_content = "# ash configuration file\n# This file is run when a shell is created.\n\n";
-        await create_script(absolute_rc, rc_content);
+        if (!(await fs.exists(absolute_rc))) {
+            await write_script(absolute_rc, RC);
+        }
 
         if (flags.login) {
             // run .ash_profile, checking it exists again just in case (because why not)
