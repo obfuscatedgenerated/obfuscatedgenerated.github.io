@@ -2,6 +2,16 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.12.0: A proper TTY
+
+Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).
+
+Ctrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.
+
+The browser's own paste now works in the terminal, including on phones.
+
+For privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.
+
 ## 3.11.0: Friendlier terminals and markdown
 
 Terminal windows now resize properly when maximised, and support clickable links and images like the main terminal does.
