@@ -136,7 +136,7 @@ export interface UserspaceTerminal {
 /**
  * The kernel's side of a terminal: line editing, key handlers, interrupts and size. A {@link TerminalDriver} does the actual input and output.
  *
- * To make one in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.TTY} passed via program main data. An imported copy won't work, as the kernel doesn't recognise it.
+ * To make one in a privileged program, use process.create_tty. An imported copy won't work, as the kernel doesn't recognise it.
  *
  * @group Kernel (Privileged)
  * @category Terminal
@@ -249,6 +249,10 @@ export declare class TTY implements MirrorSource {
     copy(): void;
     paste(): void;
     focus(): void;
+    /**
+     * Listens for the tty being disposed.
+     */
+    on_dispose(listener: () => void): void;
     dispose(): void;
     get input_enabled(): boolean;
     set input_enabled(value: boolean);

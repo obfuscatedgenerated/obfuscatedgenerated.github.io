@@ -2,7 +2,7 @@ import type { AbstractWindow, AbstractWindowManager, UserspaceWindow } from "./w
 import type { AbstractShell } from "./abstract_shell";
 import type { ParsedCommandLine } from "./index";
 import { AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, NetworkManagerEvent, NetworkManagerEventListener, UserspaceClientSocket, UserspaceServerSocket } from "./network";
-import { TTY, UserspaceTerminal } from "./term_ctl";
+import { type TerminalDriver, TTY, type UserspaceTerminal } from "./term_ctl";
 import { mirror_source, MirrorSource, type remote_as_declared, type sync_members } from "./rpc";
 import type { RunThread, ThreadFuncs } from "./types";
 type ThreadRunner = (process: ProcessContext, name: string, input: unknown) => Promise<unknown>;
@@ -212,6 +212,10 @@ export declare class ProcessContext<T extends ThreadFuncs = ThreadFuncs> impleme
      * Used when the program runs inside its window (a frame isothread).
      */
     set_primary_window(wind: AbstractWindow): void;
+    /**
+     * Makes a tty for a terminal, to spawn other programs on. It is disposed along with this process.
+     */
+    create_tty(driver: TerminalDriver): TTY;
     create_window(): AbstractWindow;
     network_listen(port: number): Promise<AbstractServerSocket>;
     network_connect(host: string, port: number): Promise<AbstractClientSocket>;
