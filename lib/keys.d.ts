@@ -51,3 +51,10 @@ export declare const normalise_key: (key: string) => string;
  * @group Keys
  */
 export declare const split_keys: (text: string) => string[];
+/**
+ * Works out the code a browser would give the physical key (e.g. "KeyC" for both "c" and ctrl+c). Expects a key from {@link normalise_key}.
+ * Empty for keys it can't tell, such as symbols, as where those are depends on the keyboard.
+ *
+ * @group Keys
+ */
+export declare const get_key_code: (key: string) => string;

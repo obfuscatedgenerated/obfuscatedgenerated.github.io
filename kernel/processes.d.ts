@@ -2,7 +2,7 @@ import type { AbstractWindow, AbstractWindowManager, UserspaceWindow } from "./w
 import type { AbstractShell } from "./abstract_shell";
 import type { ParsedCommandLine } from "./index";
 import { AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, NetworkManagerEvent, NetworkManagerEventListener, UserspaceClientSocket, UserspaceServerSocket } from "./network";
-import { AbstractTerminal, UserspaceTerminal } from "./term_ctl";
+import { TTY, UserspaceTerminal } from "./term_ctl";
 import { mirror_source, MirrorSource, type remote_as_declared, type sync_members } from "./rpc";
 import type { RunThread, ThreadFuncs } from "./types";
 type ThreadRunner = (process: ProcessContext, name: string, input: unknown) => Promise<unknown>;
@@ -174,11 +174,11 @@ export declare class ProcessContext<T extends ThreadFuncs = ThreadFuncs> impleme
      * The killed flag is set immediately, the terminated flag is set once the process is fully cleaned up.
      */
     get terminated(): Promise<void>;
-    constructor(pid: number, terminal: AbstractTerminal, source_command: ParsedCommandLine, registry: ProcessManager, program_path: string, shell?: AbstractShell, initial_cwd?: string);
+    constructor(pid: number, terminal: TTY, source_command: ParsedCommandLine, registry: ProcessManager, program_path: string, shell?: AbstractShell, initial_cwd?: string);
     get pid(): number;
     get cwd(): string;
     set cwd(path: string);
-    get terminal(): AbstractTerminal;
+    get terminal(): TTY;
     get source_command(): ParsedCommandLine;
     get program_path(): string;
     get created_at(): Date;
@@ -255,7 +255,7 @@ export declare class ProcessManager implements MirrorSource {
      * Drops every process and stops anything still running in the background (e.g. the IPC cleanup). The manager must not be used after this.
      */
     dispose(): void;
-    create_process(terminal: AbstractTerminal, source_command: ParsedCommandLine, program_path: string, shell?: AbstractShell, initial_cwd?: string): ProcessContext;
+    create_process(terminal: TTY, source_command: ParsedCommandLine, program_path: string, shell?: AbstractShell, initial_cwd?: string): ProcessContext;
     get_process(pid: number): ProcessContext | undefined;
     list_pids(): number[];
     mark_terminated(pid: number, terminated?: Promise<void>): void;

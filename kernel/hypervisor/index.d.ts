@@ -2,7 +2,7 @@ import type { EndReason, Kernel } from "../index";
 import { AbstractFileSystem, type UserspaceFileSystem } from "../filesystem";
 import type { AbstractIsoThreadManager } from "../isothreads";
 import type { ProcessContext } from "../processes";
-import type { AbstractTerminal } from "../term_ctl";
+import { TerminalDriver, TTY } from "../term_ctl";
 import type { AbstractWindowManager } from "../windowing";
 import type { AbstractNetworkManager } from "../network";
 import type { AbstractPlatformAPI } from "../platform";
@@ -127,9 +127,9 @@ export interface GuestDrivers {
      */
     fs?: (host_fs: AbstractFileSystem, disk_path: string) => Promise<AbstractFileSystem>;
     /**
-     * Makes the guest's terminal, given the console it should appear in. Defaults to a {@link BridgedTerminal} over the console, whose Ctrl+] calls power_off.
+     * Makes the guest's terminal, given the console it should appear in. Defaults to a {@link BridgedTerminalDriver} over the console, whose Ctrl+] calls power_off.
      */
-    term?: (console: AbstractTerminal, power_off: () => void) => AbstractTerminal;
+    term?: (console: TTY, power_off: () => void) => TerminalDriver;
     /**
      * The isothread manager for the guest's programs. Defaults to a sibling of the host's (so the guest's programs are isolated and their pids can't collide), or none if the host has none.
      */
@@ -162,7 +162,7 @@ type ResolvedInstall = {
 interface GuestOptions {
     disk: DiskPaths;
     install: ResolvedInstall;
-    console: AbstractTerminal;
+    console: TTY;
     drivers: GuestDrivers;
     owned_isothread_manager: AbstractIsoThreadManager | undefined;
     on_finished: () => void;

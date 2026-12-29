@@ -5,7 +5,7 @@ import { AbstractPlatformAPI, UserspacePlatformAPI } from "./platform";
 import { IPCManager, ProcessContext, ProcessManager, UserspaceIPCManager, UserspaceOtherProcessContext, UserspaceProcessContext, UserspaceProcessManager, UserspaceSpawnedProcessContext } from "./processes";
 import { AbstractShell, ParentShell } from "./abstract_shell";
 import { CompletionRequest, CompletionGenerator, KernelFuncs, Program, ProgramMain, ProgramMetadata, RequestKernelFunc, ThreadFuncs } from "./types";
-import { type AbstractTerminal } from "./term_ctl";
+import { type TTY } from "./term_ctl";
 import { type remote_as_declared, type sync_members } from "./rpc";
 import { AbstractIsoThreadManager } from "./isothreads";
 import { type DiskInfo, type GuestSpec, type GuestSystem, Hypervisor, type UserspaceGuest } from "./hypervisor";
@@ -352,10 +352,10 @@ export declare class Kernel {
      * @param explicit_args Ignored if cmd_or_parse is a {@link ParsedCommandLine}. Otherwise, the explicit arguments to pass to the command.
      * @param given_shell The shell that is spawning this process, if any.
      * @param start_privileged Whether the spawner vouches for the program, so it isn't asked about: a kernelspace program runs without the prompt to allow it, and a userspace program's kernel funcs run without asking. It never gives a userspace program the kernel.
-     * @param term_override An optional {@link AbstractTerminal} to use for this process instead of the default kernel terminal. This is useful for daemons running virtual terminals.
+     * @param term_override An optional {@link TTY} to use for this process instead of the default kernel terminal. This is useful for daemons running virtual terminals.
      * @returns A {@link SpawnResult} containing the process context and a promise for its completion. You are responsible for terminating the process on an error or after execution.
      */
-    spawn(spawning_process: ProcessContext | UserspaceProcessContext | null, cmd_or_parse: string | ParsedCommandLine, explicit_args?: string[], given_shell?: AbstractShell | ParentShell, start_privileged?: boolean, term_override?: AbstractTerminal): Promise<SpawnResult>;
+    spawn(spawning_process: ProcessContext | UserspaceProcessContext | null, cmd_or_parse: string | ParsedCommandLine, explicit_args?: string[], given_shell?: AbstractShell | ParentShell, start_privileged?: boolean, term_override?: TTY): Promise<SpawnResult>;
     /**
      * Throw all the toys out of the pram.
      * @param message The panic message to show at the top of the panic screen.
@@ -392,7 +392,7 @@ export declare class Kernel {
     dispose(): void;
     reboot(): Promise<void>;
     constructor(opts: {
-        term: AbstractTerminal;
+        term: TTY;
         fs: AbstractFileSystem;
         wm?: AbstractWindowManager;
         net_manager?: AbstractNetworkManager;

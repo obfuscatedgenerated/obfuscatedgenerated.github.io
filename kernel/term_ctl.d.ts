@@ -2,9 +2,15 @@ import { ANSI } from "../lib/ansi";
 import { mirror_source, MirrorSource, type Remote, type sync_members } from "./rpc";
 export interface KeyEvent {
     key: string;
-    domEvent: KeyboardEvent;
+    /** The physical key, as the browser would name it (e.g. "KeyC") computed from the key. */
+    code: string;
+    /** @deprecated Plain-object stand-in for the old DOM event. Use `key` and `code` instead. */
+    domEvent: {
+        key: string;
+        code: string;
+    };
 }
-export type KeyEventHandler = (event: KeyEvent, term: AbstractTerminal) => void | Promise<void>;
+export type KeyEventHandler = (event: KeyEvent, term: TTY) => void | Promise<void>;
 export interface RegisteredKeyEventIdentifier {
     key?: string;
     domEventCode?: string;
@@ -15,7 +21,7 @@ export interface ReadLineBuffer {
     set_current_line: (new_line: string) => void;
     set_current_index: (new_index: number) => void;
 }
-export type ReadLineKeyHandler = (event: KeyEvent, term: AbstractTerminal, buffer: ReadLineBuffer & MirrorSource) => void | Promise<void> | boolean | Promise<boolean>;
+export type ReadLineKeyHandler = (event: KeyEvent, term: TTY, buffer: ReadLineBuffer & MirrorSource) => void | Promise<void> | boolean | Promise<boolean>;
 /**
  * How the RPC layer accesses a read_line buffer's userspace proxy. The line and index are kept in step, and the setters run where they are called.
  * @hidden
@@ -128,12 +134,14 @@ export interface UserspaceTerminal {
     word_wrap(text: string, width: number): string;
 }
 /**
- * To implement in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.AbstractTerminal} passed via program main data.
+ * The kernel's side of a terminal: line editing, key handlers, interrupts and size. A {@link TerminalDriver} does the actual input and output.
+ *
+ * To make one in a package, use {@link https://ollieg.codes/docs/Program_Types/ProgramMainData.html#sdk sdk.TTY} passed via program main data. An imported copy won't work, as the kernel doesn't recognise it.
  *
  * @group Kernel (Privileged)
  * @category Terminal
  */
-export declare abstract class AbstractTerminal implements MirrorSource {
+export declare class TTY implements MirrorSource {
     #private;
     readonly [mirror_source]: true;
     protected _kernel_has_panicked: boolean;
@@ -204,31 +212,53 @@ export declare abstract class AbstractTerminal implements MirrorSource {
     /** @deprecated Import `ansi_unescaped_regex()` from `ollieos/lib/ansi` instead. Returns a fresh regex on each access. */
     get ansi_unescaped_regex(): RegExp;
     /**
-     * Writes to the terminal. Implementations must start a new line, from its beginning, for both "\n" and "\r\n".
+     * Connects the terminal this tty is used from. Can only be done once.
      */
-    abstract write(data: string | Uint8Array, callback?: () => void): void;
-    abstract writeln(data: string | Uint8Array, callback?: () => void): void;
-    abstract clear(): void;
-    abstract reset(): void;
-    abstract get_selection(): string;
-    abstract clear_selection(): void;
-    abstract has_selection(): boolean;
-    abstract copy(): void;
-    abstract paste(): void;
-    abstract focus(): void;
-    abstract dispose(): void;
-    abstract get input_enabled(): boolean;
-    abstract set input_enabled(value: boolean);
-    abstract pause_input_processing(): void;
-    abstract resume_input_processing(): void;
-    protected abstract _read_raw_key(): Promise<KeyEvent>;
-    abstract get cols(): number;
-    abstract get rows(): number;
-    abstract get cursor_x(): number;
-    abstract get cursor_y(): number;
-    abstract get_custom_flag(flag: string): any;
-    abstract set_custom_flag(flag: string, value: any): void;
-    abstract supports_custom_flag(flag: string): boolean;
+    connect(driver: TerminalDriver): void;
+    /**
+     * Takes what the user typed, as the text a terminal sends for it. Ctrl+C interrupts here, unlike in {@link type_text}.
+     */
+    receive(text: string): void;
+    /**
+     * Sets the size. For the terminal to call when it changes.
+     */
+    resize(cols: number, rows: number): void;
+    /**
+     * Listens for the size changing.
+     * @returns A function that removes the listener.
+     */
+    on_resize(listener: () => void): () => void;
+    get cols(): number;
+    get rows(): number;
+    /**
+     * Writes to the terminal. Both "\n" and "\r\n" start a new line, from its beginning.
+     */
+    write(data: string | Uint8Array, callback?: () => void): void;
+    writeln(data: string | Uint8Array, callback?: () => void): void;
+    /**
+     * Clears the screen and scrollback, keeping the line the cursor is on.
+     */
+    clear(): void;
+    /**
+     * Clears everything, and puts the terminal back to how it started.
+     */
+    reset(): void;
+    get_selection(): string;
+    clear_selection(): void;
+    has_selection(): boolean;
+    copy(): void;
+    paste(): void;
+    focus(): void;
+    dispose(): void;
+    get input_enabled(): boolean;
+    set input_enabled(value: boolean);
+    /** Undefined if the terminal can't tell. */
+    get cursor_x(): number | undefined;
+    /** Undefined if the terminal can't tell. */
+    get cursor_y(): number | undefined;
+    get_custom_flag(flag: string): any;
+    set_custom_flag(flag: string, value: any): void;
+    supports_custom_flag(flag: string): boolean;
     read_line: (custom_key_handlers?: {
         [key_string: string]: ReadLineKeyHandler;
     }, custom_printable_handler?: ReadLineKeyHandler) => Promise<string>;
@@ -263,4 +293,36 @@ export declare abstract class AbstractTerminal implements MirrorSource {
     copy_or_paste(): void;
     handle_kernel_panic: (message: string, process_info: string, debug_info?: string) => void;
     create_userspace_proxy(): UserspaceTerminal;
+}
+/**
+ * What a terminal driver can do to its tty.
+ *
+ * @group Kernel (Privileged)
+ * @category Terminal
+ */
+export type ConnectedTTY = Pick<TTY, "receive" | "resize">;
+/**
+ * What does the input and output of a {@link TTY}, e.g. xterm on a page or an SSH connection.
+ *
+ * @group Kernel (Privileged)
+ * @category Terminal
+ */
+export interface TerminalDriver {
+    /** Send the tty what the user types, and the size */
+    on_connect?(input: ConnectedTTY): void;
+    /** Line endings are already replaced. Called without waiting for the last write to finish, so keep them in order. */
+    write(text: string): void | Promise<void>;
+    dispose(): void;
+    focus?(): void;
+    get_cursor_pos?(): {
+        x: number;
+        y: number;
+    } | undefined;
+    get_selection?(): string;
+    clear_selection?(): void;
+    copy?(): void;
+    paste?(): void;
+    get_custom_flag?(flag: string): any;
+    set_custom_flag?(flag: string, value: any): void;
+    supports_custom_flag?(flag: string): boolean;
 }
