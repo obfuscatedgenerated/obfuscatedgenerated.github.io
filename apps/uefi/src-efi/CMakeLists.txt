@@ -23,6 +23,14 @@ FetchContent_Declare(quickjs_ng
 )
 FetchContent_MakeAvailable(quickjs_ng)
 
+# fetch nanoprintf
+FetchContent_Declare(nanoprintf
+        GIT_REPOSITORY https://github.com/charlesnicholson/nanoprintf.git
+        GIT_TAG v0.9.0
+        GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(nanoprintf)
+
 # compile quickjs, pretending to be wasm to reduce what is compiled in
 # use our libc headers
 add_library(quickjs STATIC
@@ -41,7 +49,7 @@ file(GLOB LIBC_SOURCES CONFIGURE_DEPENDS libc/*.c)
 
 add_executable(ollieos main.c system.c ${LIBC_SOURCES})
 
-target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc)
+target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc ${nanoprintf_SOURCE_DIR})
 target_link_libraries(ollieos PRIVATE quickjs)
 
 # :void:

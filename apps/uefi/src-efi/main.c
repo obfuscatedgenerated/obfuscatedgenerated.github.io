@@ -6,6 +6,7 @@
 #include <malloc.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 
 static void test_libc(void) {
     char *block = malloc(6);
@@ -58,6 +59,8 @@ static void test_libc(void) {
     assert(strstr(text, "lob") == NULL);
     assert(strstr(text, "") == text);
 
+
+    printf("%s %d %.2f\n", "hi", 42, 3.14159);
     print(L"libc ok\r\n");
 }
 
