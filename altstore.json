@@ -18,6 +18,15 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.13.0",
+          "buildVersion": "3.13.0",
+          "date": "2026-12-30T19:21:30Z",
+          "localizedDescription": "Added `test` to test an expression, returning exit code 0 if true and 1 if false.\n\nAdded if, else if, and else into ash scripts.\n\nAdded the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.\n\nAdded the `changelog` command to read the latest, all, or a specific version of the changelog.\n\nThe latest changelog is shown at login automatically if the version changed since the last login.\n\nAdded automatic migration of .ash_profile and .ashrc if they are unedited.\n\nIf you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.\n\nIf you never edited them, they will be migrated automatically.\n\n`.ashrc` - add to the start\n```\npersist --load\n```\n\n`.ash_profile` - add to the end\n```\npersist --load CHANGELOG_SEEN\nif test $VERSION > $CHANGELOG_SEEN\n    echo\n    echo \"A new version has released since last login:\"\n\n    changelog\n    persist CHANGELOG_SEEN $VERSION\nend\n```",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.13.0/OllieOS-ios-3.13.0.ipa",
+          "size": 1281530,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.12.0",
           "buildVersion": "3.12.0",
           "date": "2026-12-29T00:41:45Z",
@@ -58,11 +67,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.12.0",
-      "versionDate": "2026-12-29T00:41:45Z",
-      "versionDescription": "Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).\n\nCtrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.\n\nThe browser's own paste now works in the terminal, including on phones.\n\nFor privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.12.0/OllieOS-ios-3.12.0.ipa",
-      "size": 1241748
+      "version": "3.13.0",
+      "versionDate": "2026-12-30T19:21:30Z",
+      "versionDescription": "Added `test` to test an expression, returning exit code 0 if true and 1 if false.\n\nAdded if, else if, and else into ash scripts.\n\nAdded the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.\n\nAdded the `changelog` command to read the latest, all, or a specific version of the changelog.\n\nThe latest changelog is shown at login automatically if the version changed since the last login.\n\nAdded automatic migration of .ash_profile and .ashrc if they are unedited.\n\nIf you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.\n\nIf you never edited them, they will be migrated automatically.\n\n`.ashrc` - add to the start\n```\npersist --load\n```\n\n`.ash_profile` - add to the end\n```\npersist --load CHANGELOG_SEEN\nif test $VERSION > $CHANGELOG_SEEN\n    echo\n    echo \"A new version has released since last login:\"\n\n    changelog\n    persist CHANGELOG_SEEN $VERSION\nend\n```",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.13.0/OllieOS-ios-3.13.0.ipa",
+      "size": 1281530
     }
   ],
   "news": []
