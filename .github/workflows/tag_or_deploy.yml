@@ -196,6 +196,10 @@ jobs:
           name: ios
           path: build/assets
 
+      - name: Install Dependencies for scripts only
+        run: |
+          pnpm install --frozen-lockfile --filter "@ollieos/scripts..."
+
       - name: Publish Release
         run: |
           # CNAME is only for ollieg.codes

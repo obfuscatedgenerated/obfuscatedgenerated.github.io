@@ -1,0 +1,12 @@
+{
+  "name": "@ollieos/scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ollieos/lib": "workspace:*",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

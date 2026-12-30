@@ -37,7 +37,6 @@
     "@stylistic/eslint-plugin": "^6.1.1",
     "@types/node": "22.7.4",
     "concurrently": "^10.1.0",
-    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "typescript": "^5.9.3",

@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - apps/*
+  - bin
 
 catalog:
   semver: ^7.8.6
