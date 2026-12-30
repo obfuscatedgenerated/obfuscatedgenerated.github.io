@@ -29,21 +29,3 @@ EFI_INPUT_KEY read_key(void) {
 
     return key;
 }
-
-char *int_to_string(int value, char buffer[12]) {
-    char *cursor = buffer + 11;
-    unsigned int remaining = value < 0 ? 0u - (unsigned int)value : (unsigned int)value;
-
-    *cursor = '\0';
-
-    do {
-        *--cursor = '0' + remaining % 10;
-        remaining /= 10;
-    } while (remaining > 0);
-
-    if (value < 0) {
-        *--cursor = '-';
-    }
-
-    return cursor;
-}
