@@ -36,9 +36,12 @@ target_compile_options(quickjs PRIVATE -ffreestanding -fno-stack-protector -mno-
 target_compile_options(quickjs PUBLIC -nostdinc)
 target_compile_definitions(quickjs PRIVATE __wasi__)
 
-add_executable(ollieos main.c)
+# use our libc port
+file(GLOB LIBC_SOURCES CONFIGURE_DEPENDS libc/*.c)
 
-target_include_directories(ollieos PRIVATE ${gnu_efi_SOURCE_DIR}/inc)
+add_executable(ollieos main.c system.c ${LIBC_SOURCES})
+
+target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc)
 target_link_libraries(ollieos PRIVATE quickjs)
 
 # :void:
