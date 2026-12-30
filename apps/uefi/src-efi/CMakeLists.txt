@@ -31,8 +31,33 @@ FetchContent_Declare(nanoprintf
 )
 FetchContent_MakeAvailable(nanoprintf)
 
+# fetch openlibm
+FetchContent_Declare(openlibm
+        GIT_REPOSITORY https://github.com/JuliaMath/openlibm.git
+        GIT_TAG v0.8.8
+        GIT_SHALLOW TRUE
+        SOURCE_SUBDIR none
+)
+FetchContent_MakeAvailable(openlibm)
+
+# compile openlibm
+set(OPENLIBM_FILES
+        e_acos e_acosh e_asin e_atan2 e_atanh e_cosh e_exp e_fmod e_hypot
+        e_log e_log10 e_log2 e_pow e_rem_pio2 e_sinh e_sqrt
+        k_cos k_exp k_rem_pio2 k_sin k_tan
+        s_asinh s_atan s_cbrt s_ceil s_cimag s_copysign s_cos s_creal
+        s_expm1 s_fabs s_floor s_frexp s_log1p s_lrint s_rint s_round
+        s_scalbn s_sin s_tan s_tanh s_trunc
+)
+list(TRANSFORM OPENLIBM_FILES PREPEND ${openlibm_SOURCE_DIR}/src/)
+list(TRANSFORM OPENLIBM_FILES APPEND .c)
+
+add_library(olm STATIC ${OPENLIBM_FILES} ${openlibm_SOURCE_DIR}/amd64/fenv.c)
+target_include_directories(olm PRIVATE libc ${openlibm_SOURCE_DIR}/include ${openlibm_SOURCE_DIR}/src)
+target_compile_options(olm PRIVATE -ffreestanding -nostdinc -fno-stack-protector -mno-stack-arg-probe -w)
+
 # compile quickjs, pretending to be wasm to reduce what is compiled in
-# use our libc headers
+# use our libc headers and openlibm
 add_library(quickjs STATIC
         ${quickjs_ng_SOURCE_DIR}/quickjs.c
         ${quickjs_ng_SOURCE_DIR}/libregexp.c
@@ -43,6 +68,7 @@ target_include_directories(quickjs PUBLIC libc ${quickjs_ng_SOURCE_DIR})
 target_compile_options(quickjs PRIVATE -ffreestanding -fno-stack-protector -mno-stack-arg-probe -U_WIN32)
 target_compile_options(quickjs PUBLIC -nostdinc)
 target_compile_definitions(quickjs PRIVATE __wasi__)
+target_link_libraries(quickjs PRIVATE olm)
 
 # use our libc port
 file(GLOB LIBC_SOURCES CONFIGURE_DEPENDS libc/*.c)
