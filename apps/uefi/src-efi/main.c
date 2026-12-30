@@ -7,18 +7,29 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st = system_table;
 
     st->ConOut->ClearScreen(st->ConOut);
-    print(L"Bello\r\n");
 
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
 
     JSRuntime *runtime = JS_NewRuntime();
     print(runtime ? L"QuickJS started\r\n" : L"QuickJS failed\r\n");
 
-    for (;;) {
-        EFI_INPUT_KEY key = read_key();
-        CHAR16 str[2] = {key.UnicodeChar, 0};
+    // uefi only allows us 128KB
+    JS_SetMaxStackSize(runtime, 96 * 1024);
 
-        // enter recieved as \r, treat as \r\n here only
-        print(key.UnicodeChar == L'\r' ? L"\r\n" : str);
+    JSContext *context = JS_NewContext(runtime);
+
+    const char *code = "0.1 + 0.2";
+    JSValue result = JS_Eval(context, code, strlen(code), "willy.js", JS_EVAL_TYPE_GLOBAL);
+
+    if (JS_IsException(result)) {
+        result = JS_GetException(context);
     }
+
+    const char *text = JS_ToCString(context, result);
+    printf("%s\n", text);
+
+    JS_FreeCString(context, text);
+    JS_FreeValue(context, result);
+
+    for (;;) {}
 }
