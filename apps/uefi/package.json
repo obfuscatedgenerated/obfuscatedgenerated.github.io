@@ -1,0 +1,22 @@
+{
+  "name": "@ollieos/uefi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "start": "node bin/qjs.mjs",
+    "build": "pnpm run build:os && pnpm run build:efi",
+    "build:os": "esbuild src-os/index.ts --bundle --format=esm --target=es2023 --outfile=dist/ollieos.js",
+    "build:efi": "cmake -S src-efi -B dist/efi -G Ninja && cmake --build dist/efi",
+    "dev": "pnpm run build:os --watch",
+    "qemu": "pnpm run build && node bin/qemu.mjs"
+  },
+  "dependencies": {
+    "@ollieos/distro-lean": "workspace:*",
+    "@ollieos/kernel": "workspace:*",
+    "@ollieos/lib": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
