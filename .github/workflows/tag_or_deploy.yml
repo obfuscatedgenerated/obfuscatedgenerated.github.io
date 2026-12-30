@@ -196,6 +196,15 @@ jobs:
           name: ios
           path: build/assets
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
       - name: Install Dependencies for scripts only
         run: |
           pnpm install --frozen-lockfile --filter "@ollieos/scripts..."
