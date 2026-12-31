@@ -124,7 +124,7 @@ export class EFITerminalDriver implements TerminalDriver {
                 efi.print(text.slice(last_index, index));
             }
 
-            switch (command as ANSICommand) {
+            switch ((command ?? full_match.slice(1)) as ANSICommand) {
                 case ANSICommand.STYLE: {
                     const codes = params.split(";").map(code => parseInt(code, 10));
                     for (const code of codes) {
@@ -181,10 +181,9 @@ export class EFITerminalDriver implements TerminalDriver {
                     break;
                 }
                 case ANSICommand.CLEAR_LINE: {
-                    // clear the current line by moving to the start and clearing the screen from there
                     const cursor = efi.get_cursor();
-                    efi.set_cursor(0, cursor.y);
-                    efi.print("\x1b[J");
+                    const remaining = efi.get_size().x - cursor.x - 1;
+                    efi.print(" ".repeat(Math.max(0, remaining)));
                     efi.set_cursor(cursor.x, cursor.y);
                     break;
                 }
@@ -195,6 +194,7 @@ export class EFITerminalDriver implements TerminalDriver {
                 }
                 default:
                     // unknown escape sequences are dropped
+                    console.log(`Unknown ANSI command: ${command} with params: ${params}`);
                     break;
             }
 
