@@ -1,4 +1,3 @@
-export * as edit from "./edit";
 export * as webget from "./webget";
 export * as hex from "./hex";
 export * as imagine from "./imagine";

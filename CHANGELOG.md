@@ -27,13 +27,15 @@ persist --load
 
 `.ash_profile` - add to the end
 ```
-persist --load CHANGELOG_SEEN
-if test $VERSION > $CHANGELOG_SEEN
-    echo
-    echo "A new version has released since last login:"
+if test exists /bin/changelog.json
+    persist --load CHANGELOG_SEEN
+    if test $VERSION > $CHANGELOG_SEEN
+        echo
+        echo "A new version has released since last login:"
 
-    changelog
-    persist CHANGELOG_SEEN $VERSION
+        changelog
+        persist CHANGELOG_SEEN $VERSION
+    end
 end
 ```
 
