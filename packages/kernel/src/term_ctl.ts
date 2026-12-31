@@ -1132,3 +1132,6 @@ export interface TerminalDriver {
 // now allowing for virtual terminals without needing to implement all of xterm!
 
 // and as of 28/12/2026 this is a real class again, called TTY. terminals are now drivers that connect to it, rather than extending it
+
+/** @deprecated Use {@link UserspaceTTY} */
+export type UserspaceTerminal = UserspaceTTY;
