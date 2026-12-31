@@ -1,13 +1,16 @@
 #include "js_api.h"
 #include "system.h"
-#include "malloc.h"
 
-// reduces boilerplate by invoking newcfunction inline
-static void add_func_to_object(JSContext *context, JSValue obj, const char *name, JSCFunction *func, int argc) {
-    JS_SetPropertyStr(context, obj, name, JS_NewCFunction(context, func, name, argc));
-}
+#include <malloc.h>
+#include <string.h>
+#include <stdint.h>
 
-static JSValue js_console_log(JSContext *context, JSValueConst this_value, int argc, JSValueConst *argv) {
+#define JS_FUNCTION(name) \
+    static JSValue name(JSContext *context, JSValueConst this_value, int argc, JSValueConst *argv)
+
+#define COUNT(list) (sizeof(list) / sizeof((list)[0]))
+
+JS_FUNCTION(js_console_log) {
     for (int index = 0; index < argc; index++) {
         const char *text = JS_ToCString(context, argv[index]);
 
@@ -24,22 +27,25 @@ static JSValue js_console_log(JSContext *context, JSValueConst this_value, int a
     return JS_UNDEFINED;
 }
 
+static const JSCFunctionListEntry console_functions[] = {
+    JS_CFUNC_DEF("log", 0, js_console_log),
+    JS_CFUNC_DEF("info", 0, js_console_log),
+    JS_CFUNC_DEF("warn", 0, js_console_log),
+    JS_CFUNC_DEF("error", 0, js_console_log),
+    JS_CFUNC_DEF("debug", 0, js_console_log),
+};
+
 // console logs output to the serial port (which qemu forwards to stdout)
 static void add_console(JSContext *context) {
-    const char *methods[] = {"log", "info", "warn", "error", "debug"};
     JSValue console = JS_NewObject(context);
-
-    for (size_t index = 0; index < sizeof(methods) / sizeof(methods[0]); index++) {
-        add_func_to_object(context, console, methods[index], js_console_log, 1);
-    }
+    JS_SetPropertyFunctionList(context, console, console_functions, COUNT(console_functions));
 
     JSValue global = JS_GetGlobalObject(context);
     JS_SetPropertyStr(context, global, "console", console);
     JS_FreeValue(context, global);
 }
 
-
-static JSValue js_efi_print(JSContext *context, JSValueConst this_value, int argc, JSValueConst *argv) {
+JS_FUNCTION(js_efi_print) {
     size_t length;
     const uint16_t *text = JS_ToCStringLenUTF16(context, &length, argv[0]);
 
@@ -66,11 +72,41 @@ static JSValue js_efi_print(JSContext *context, JSValueConst this_value, int arg
     return JS_UNDEFINED;
 }
 
+JS_FUNCTION(js_efi_clear) {
+    st->ConOut->ClearScreen(st->ConOut);
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_set_cursor) {
+    int32_t x, y;
+
+    if (JS_ToInt32(context, &x, argv[0]) || JS_ToInt32(context, &y, argv[1])) {
+        return JS_EXCEPTION;
+    }
+
+    st->ConOut->SetCursorPosition(st->ConOut, x, y);
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_get_cursor) {
+    JSValue cursor = JS_NewObject(context);
+    JS_SetPropertyStr(context, cursor, "x", JS_NewInt32(context, st->ConOut->Mode->CursorColumn));
+    JS_SetPropertyStr(context, cursor, "y", JS_NewInt32(context, st->ConOut->Mode->CursorRow));
+
+    return cursor;
+}
+
+static const JSCFunctionListEntry efi_functions[] = {
+        JS_CFUNC_DEF("print", 1, js_efi_print),
+        JS_CFUNC_DEF("clear", 0, js_efi_clear),
+        JS_CFUNC_DEF("set_cursor", 2, js_efi_set_cursor),
+        JS_CFUNC_DEF("get_cursor", 0, js_efi_get_cursor),
+};
+
 // adds the efi object that holds the api to talk to uefi
 static void add_efi(JSContext *context) {
     JSValue efi = JS_NewObject(context);
-
-    add_func_to_object(context, efi, "print", js_efi_print, 1);
+    JS_SetPropertyFunctionList(context, efi, efi_functions, COUNT(efi_functions));
 
     JSValue global = JS_GetGlobalObject(context);
     JS_SetPropertyStr(context, global, "efi", efi);
