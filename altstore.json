@@ -18,10 +18,19 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.14.2",
+          "buildVersion": "3.14.2",
+          "date": "2026-12-31T18:16:02Z",
+          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.1...v3.14.2",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.2/OllieOS-ios-3.14.2.ipa",
+          "size": 1286950,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.14.1",
           "buildVersion": "3.14.1",
           "date": "2026-12-31T16:32:18Z",
-          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.0...v3.14.1",
+          "localizedDescription": "Corrective release for *v3.14.0: Bare metal* to ask kernel for memory usage, as old approach didn't work in isothreads.\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.0...v3.14.1",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.1/OllieOS-ios-3.14.1.ipa",
           "size": 1286949,
           "minOSVersion": "15.0"
@@ -85,11 +94,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.14.1",
-      "versionDate": "2026-12-31T16:32:18Z",
-      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.0...v3.14.1",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.1/OllieOS-ios-3.14.1.ipa",
-      "size": 1286949
+      "version": "3.14.2",
+      "versionDate": "2026-12-31T18:16:02Z",
+      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.1...v3.14.2",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.2/OllieOS-ios-3.14.2.ipa",
+      "size": 1286950
     }
   ],
   "news": []
