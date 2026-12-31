@@ -20,6 +20,8 @@ The historical changelog is available in [CHANGELOG.md](CHANGELOG.md).
 
 ### [iOS](./apps/ios)
 
+### [UEFI](./apps/uefi)
+
 ---
 
 ## Making your own programs
