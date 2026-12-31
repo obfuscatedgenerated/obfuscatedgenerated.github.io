@@ -8,3 +8,5 @@ void print(CHAR16 *string);
 void print_ascii(const char *string);
 EFI_INPUT_KEY read_key(void);
 void serial_print(const char *string);
+void start_clock(void);
+double clock_ms(void);

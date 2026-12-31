@@ -36,3 +36,17 @@ void serial_print(const char *string) {
         port_write(SERIAL_PORT, *string);
     }
 }
+
+static uint64_t clock_started_at;
+static uint64_t clock_ticks_per_ms;
+
+void start_clock(void) {
+    clock_started_at = __builtin_ia32_rdtsc();
+    st->BootServices->Stall(50000);
+    clock_ticks_per_ms = (__builtin_ia32_rdtsc() - clock_started_at) / 50;
+}
+
+double clock_ms(void) {
+    return (double)(__builtin_ia32_rdtsc() - clock_started_at) / (double)clock_ticks_per_ms;
+}
+

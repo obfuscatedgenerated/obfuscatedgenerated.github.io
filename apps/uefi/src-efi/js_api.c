@@ -141,6 +141,20 @@ JS_FUNCTION(js_efi_read_key) {
     return result;
 }
 
+JS_FUNCTION(js_efi_now) {
+    return JS_NewFloat64(context, clock_ms());
+}
+
+JS_FUNCTION(js_efi_shutdown) {
+    st->RuntimeServices->ResetSystem(EfiResetShutdown, EFI_SUCCESS, 0, NULL);
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_reboot) {
+    st->RuntimeServices->ResetSystem(EfiResetCold, EFI_SUCCESS, 0, NULL);
+    return JS_UNDEFINED;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -152,6 +166,9 @@ static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("get_size", 0, js_efi_get_size),
         JS_CFUNC_DEF("set_color", 2, js_efi_set_color),
         JS_CFUNC_DEF("read_key", 0, js_efi_read_key),
+        JS_CFUNC_DEF("now", 0, js_efi_now),
+        JS_CFUNC_DEF("shutdown", 0, js_efi_shutdown),
+        JS_CFUNC_DEF("reboot", 0, js_efi_reboot),
         EFI_COLOR(BLACK),
         EFI_COLOR(BLUE),
         EFI_COLOR(GREEN),
