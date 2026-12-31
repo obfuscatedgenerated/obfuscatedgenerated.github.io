@@ -96,17 +96,35 @@ JS_FUNCTION(js_efi_get_cursor) {
     return cursor;
 }
 
-static const JSCFunctionListEntry efi_functions[] = {
+JS_FUNCTION(js_efi_show_cursor) {
+    st->ConOut->EnableCursor(st->ConOut, JS_ToBool(context, argv[0]));
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_get_size) {
+    UINTN cols, rows;
+    st->ConOut->QueryMode(st->ConOut, st->ConOut->Mode->Mode, &cols, &rows);
+
+    JSValue size = JS_NewObject(context);
+    JS_SetPropertyStr(context, size, "x", JS_NewUint64(context, cols));
+    JS_SetPropertyStr(context, size, "y", JS_NewUint64(context, rows));
+
+    return size;
+}
+
+static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("print", 1, js_efi_print),
         JS_CFUNC_DEF("clear", 0, js_efi_clear),
         JS_CFUNC_DEF("set_cursor", 2, js_efi_set_cursor),
         JS_CFUNC_DEF("get_cursor", 0, js_efi_get_cursor),
+        JS_CFUNC_DEF("show_cursor", 1, js_efi_show_cursor),
+        JS_CFUNC_DEF("get_size", 0, js_efi_get_size)
 };
 
 // adds the efi object that holds the api to talk to uefi
 static void add_efi(JSContext *context) {
     JSValue efi = JS_NewObject(context);
-    JS_SetPropertyFunctionList(context, efi, efi_functions, COUNT(efi_functions));
+    JS_SetPropertyFunctionList(context, efi, efi_properties, COUNT(efi_properties));
 
     JSValue global = JS_GetGlobalObject(context);
     JS_SetPropertyStr(context, global, "efi", efi);
