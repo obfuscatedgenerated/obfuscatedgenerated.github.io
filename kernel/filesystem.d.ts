@@ -65,6 +65,11 @@ export declare const READ_PROTECTED_PATHS: readonly string[];
  */
 export declare const is_write_protected: (absolute_path: string, private_storage?: string | null) => boolean;
 /**
+ * Kernel only. Whether userspace is refused moving, deleting or replacing an absolute path, as it's either protected or has something protected inside it.
+ * @param private_storage The process's own private storage (see {@link Kernel.get_private_storage_path}), which it may change.
+ */
+export declare const is_tree_protected: (absolute_path: string, private_storage?: string | null) => boolean;
+/**
  * Kernel only. Whether userspace is refused reading an absolute path.
  * @param private_storage The process's own private storage (see {@link Kernel.get_private_storage_path}), which it may read.
  */
@@ -129,7 +134,6 @@ export interface UserspaceFileSystem {
     readonly [sync_members]?: (member: keyof typeof USERSPACE_FILESYSTEM_ANNOTATIONS) => void;
     get_unique_fs_type_name(): string;
     is_ephemeral(): boolean;
-    erase_all(): Promise<void>;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
     delete_file(path: string): Promise<void>;
@@ -142,9 +146,10 @@ export interface UserspaceFileSystem {
     is_readonly(path: string): Promise<boolean>;
     /**
      * Whether the kernel protects a path from this program, so changing it (or reading it, with access "read") needs a kernel func the user allows.
+     * Use access "tree" before moving or deleting something, as that is also refused for a directory with a protected path inside it.
      * Unlike {@link is_readonly}, this is about the path itself rather than a file's read-only flag. A program's own private storage is never protected from it.
      */
-    is_protected(path: string, access?: "write" | "read"): Promise<boolean>;
+    is_protected(path: string, access?: "write" | "read" | "tree"): Promise<boolean>;
     exists(path: string): Promise<boolean>;
     dir_exists(path: string): Promise<boolean>;
     join(base_dir: string, ...paths: string[]): string;
