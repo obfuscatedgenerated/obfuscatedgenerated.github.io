@@ -330,3 +330,5 @@ export interface TerminalDriver {
     set_custom_flag?(flag: string, value: any): void;
     supports_custom_flag?(flag: string): boolean;
 }
+/** @deprecated Use {@link UserspaceTTY} */
+export type UserspaceTerminal = UserspaceTTY;
