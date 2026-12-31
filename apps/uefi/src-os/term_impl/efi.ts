@@ -14,6 +14,18 @@ const SCAN_CODES: Record<number, string> = {
     8: KEYS.delete,
     9: KEYS.page_up,
     10: KEYS.page_down,
+    11: KEYS.f1,
+    12: KEYS.f2,
+    13: KEYS.f3,
+    14: KEYS.f4,
+    15: KEYS.f5,
+    16: KEYS.f6,
+    17: KEYS.f7,
+    18: KEYS.f8,
+    19: KEYS.f9,
+    20: KEYS.f10,
+    21: KEYS.f11,
+    22: KEYS.f12,
     23: KEYS.escape,
 };
 
