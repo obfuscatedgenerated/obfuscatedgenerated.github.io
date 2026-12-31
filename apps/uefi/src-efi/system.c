@@ -29,3 +29,22 @@ EFI_INPUT_KEY read_key(void) {
 
     return key;
 }
+
+#define SERIAL_PORT 0x3F8
+
+static void port_write(unsigned short port, unsigned char value) {
+    __asm__ volatile("outb %0, %1" : : "a"(value), "Nd"(port));
+}
+
+static unsigned char port_read(unsigned short port) {
+    unsigned char value;
+    __asm__ volatile("inb %1, %0" : "=a"(value) : "Nd"(port));
+    return value;
+}
+
+void serial_print(const char *string) {
+    for (; *string; string++) {
+        while (!(port_read(SERIAL_PORT + 5) & 0x20)) {}
+        port_write(SERIAL_PORT, *string);
+    }
+}

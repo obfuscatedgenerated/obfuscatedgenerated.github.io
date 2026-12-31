@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ollieos_uefi C)
+project(ollieos_uefi C ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_LIBRARIES "")
@@ -73,7 +73,7 @@ target_link_libraries(quickjs PRIVATE olm)
 # use our libc port
 file(GLOB LIBC_SOURCES CONFIGURE_DEPENDS libc/*.c)
 
-add_executable(ollieos main.c system.c ${LIBC_SOURCES})
+add_executable(ollieos main.c system.c os_bundle.S ${LIBC_SOURCES})
 
 target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc ${nanoprintf_SOURCE_DIR})
 target_link_libraries(ollieos PRIVATE quickjs)
@@ -86,4 +86,12 @@ set_target_properties(ollieos PROPERTIES
     OUTPUT_NAME BOOTX64
     SUFFIX .EFI
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../esp/EFI/BOOT
+)
+
+# inline js bundle into efi executable when it changes
+set(OS_BUNDLE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../dist)
+
+set_source_files_properties(os_bundle.S PROPERTIES
+        INCLUDE_DIRECTORIES ${OS_BUNDLE_DIR}
+        OBJECT_DEPENDS ${OS_BUNDLE_DIR}/ollieos.js
 )
