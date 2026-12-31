@@ -1,6 +1,6 @@
 {
   "ignition": "7e83e9d537320601",
-  "jetty": "2099ddfec494bcca",
+  "jetty": "20e2a4a52191b535",
   "ash": "04054884ed470125",
   "default_privilege_agent": "6d87ac61a91e4182",
   "recovery": "991c90d373f00ad5",
@@ -47,7 +47,7 @@
   "telnetd": "e89fd10a4c4fdcf6",
   "fingerd": "143664e154ffddf3",
   "sshd": "8f3756280cac241f",
-  "changelog": "10a5764ba003ee10",
+  "changelog": "85b0dc19239ff030",
   "ipc_bg_test": "5b16713fdcc098af",
   "ipc_fg_test": "49f93ca5fa587e25",
   "windowed_terminal": "c5ab4ade9a6f3777",
