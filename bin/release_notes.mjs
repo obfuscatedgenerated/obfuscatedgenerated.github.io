@@ -18,9 +18,13 @@ const entry = parse_changelog(changelog).find((changelog_entry) => changelog_ent
 
 // make_altstore_source.py leaves out everything from this heading on
 const altsource = `
+<hr>
+
 <h3 align="center">
 <a href="https://altdirect.app/?url=https://ollieg.codes/altstore.json"><img src="https://altdirect.app/assets/png/AltSource_Blue.png" target="_blank" width="200"></a>
-</h3>`;
+</h3>
+
+<hr>`;
 
 writeFileSync(path.join(out_dir, "title.txt"), entry?.name ? `OllieOS ${version}: ${entry.name}` : `OllieOS ${version}`);
 writeFileSync(path.join(out_dir, "notes.md"), entry?.content ? `${entry.content}\n\n${altsource}` : altsource);
