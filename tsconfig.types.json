@@ -23,7 +23,6 @@
     "packages/lib/src/keys.ts",
     "packages/lib/src/web_storage.ts",
     "packages/lib/src/markdown.ts",
-    "packages/lib/src/archive.ts",
-    "packages/lib/src/memory.ts"
+    "packages/lib/src/archive.ts"
   ]
 }

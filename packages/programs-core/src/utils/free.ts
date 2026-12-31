@@ -1,8 +1,6 @@
 import type { Program } from "@ollieos/kernel/types";
 import { parse_args } from "@ollieos/lib/args";
 
-import { get_memory_usage } from "@ollieos/lib/memory";
-
 const LABEL_WIDTH = 6;
 const COLUMN_WIDTH = 14;
 const UNITS = ["B", "Ki", "Mi", "Gi", "Ti"];
@@ -36,7 +34,7 @@ export default {
     compat: "3.0.0",
     main: async (data) => {
         // extract from data to make code less verbose
-        const { term } = data;
+        const { kernel, term } = data;
 
         const { flags, exit_code } = await parse_args(data, {
             bytes: ["-b", "--bytes"],
@@ -46,7 +44,7 @@ export default {
             return exit_code;
         }
 
-        const { used, limit } = get_memory_usage();
+        const { used, limit } = await kernel.get_memory_usage();
         const available = used !== null && limit !== null ? limit - used : null;
 
         const format_cell = (bytes: number | null): string => {

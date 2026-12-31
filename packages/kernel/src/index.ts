@@ -238,6 +238,8 @@ export interface UserspaceKernel<F extends KernelFuncs = KernelFuncs> {
      * Requests that one of the calling program's own kernel functions runs in kernel space. Rejects with a "NotAllowedError" if not granted, or a "KernelFuncNotFoundError" if the function is not defined in the program's kernel_funcs object.
      */
     request_kernel_func: RequestKernelFunc<F>;
+
+    get_memory_usage(): {used: number | null, limit: number | null};
 }
 
 /**
@@ -1460,6 +1462,21 @@ export class Kernel {
         await this.power_off();
     }
 
+    get_memory_usage(): {used: number | null, limit: number | null} {
+        if (typeof performance === "undefined" || !("memory" in performance)) {
+            return {
+                used: null,
+                limit: null,
+            };
+        }
+
+        const { usedJSHeapSize, jsHeapSizeLimit } = (performance as any).memory;
+        return {
+            used: usedJSHeapSize,
+            limit: jsHeapSizeLimit,
+        };
+    }
+
     constructor(opts: {
         term: TTY,
         fs: AbstractFileSystem,
@@ -1556,6 +1573,11 @@ export class Kernel {
 
                     return self.complete(name, data, process.cwd);
                 },
+                enumerable: true
+            },
+
+            get_memory_usage: {
+                value: () => self.get_memory_usage(),
                 enumerable: true
             }
         });
