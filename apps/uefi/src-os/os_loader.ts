@@ -33,5 +33,13 @@ export const boot_os = async () => {
         virtual_programs,
     });
 
-    await kernel.boot();
+    const reason = await kernel.boot();
+
+    if (reason.kind === "power_off") {
+        if (reason.reboot) {
+            efi.reboot();
+        } else {
+            efi.shutdown();
+        }
+    }
 }
