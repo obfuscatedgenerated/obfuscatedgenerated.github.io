@@ -37,6 +37,19 @@ static void add_console(JSContext *context) {
     JS_FreeValue(context, global);
 }
 
+void rejection_tracker(JSContext *ctx, JSValueConst promise, JSValueConst reason, bool is_handled, void *opaque) {
+    if (!is_handled) {
+        const char *err_str = JS_ToCString(ctx, reason);
+        serial_print("Unhandled Promise Rejection: ");
+        serial_print(err_str ? err_str : "[unknown]");
+        serial_print("\r\n");
+
+        if (err_str) {
+            JS_FreeCString(ctx, err_str);
+        }
+    }
+}
+
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st = system_table;
 
@@ -45,6 +58,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
 
     JSRuntime *runtime = JS_NewRuntime();
+    JS_SetHostPromiseRejectionTracker(runtime, rejection_tracker, NULL);
     serial_print(runtime ? "QuickJS started\r\n" : "QuickJS failed\r\n");
 
     // uefi only allows us 128KB
@@ -65,7 +79,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     }
 
     const char *text = JS_ToCString(context, result);
-    printf("%s\n", text);
+    serial_print(text);
 
     JS_FreeCString(context, text);
     JS_FreeValue(context, result);

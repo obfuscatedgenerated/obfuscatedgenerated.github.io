@@ -54,7 +54,7 @@ list(TRANSFORM OPENLIBM_FILES APPEND .c)
 
 add_library(olm STATIC ${OPENLIBM_FILES} ${openlibm_SOURCE_DIR}/amd64/fenv.c)
 target_include_directories(olm PRIVATE libc ${openlibm_SOURCE_DIR}/include ${openlibm_SOURCE_DIR}/src)
-target_compile_options(olm PRIVATE -ffreestanding -nostdinc -fno-stack-protector -mno-stack-arg-probe -w)
+target_compile_options(olm PRIVATE -O2 -ffreestanding -nostdinc -fno-stack-protector -mno-stack-arg-probe -w)
 
 # compile quickjs, pretending to be wasm to reduce what is compiled in
 # use our libc headers and openlibm
@@ -65,7 +65,7 @@ add_library(quickjs STATIC
         ${quickjs_ng_SOURCE_DIR}/dtoa.c
 )
 target_include_directories(quickjs PUBLIC libc ${quickjs_ng_SOURCE_DIR})
-target_compile_options(quickjs PRIVATE -ffreestanding -fno-stack-protector -mno-stack-arg-probe -U_WIN32)
+target_compile_options(quickjs PRIVATE -O2 -ffreestanding -fno-stack-protector -mno-stack-arg-probe -U_WIN32)
 target_compile_options(quickjs PUBLIC -nostdinc)
 target_compile_definitions(quickjs PRIVATE __wasi__)
 target_link_libraries(quickjs PRIVATE olm)
