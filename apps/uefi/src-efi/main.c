@@ -16,6 +16,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
 
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
 
+    start_clock();
+
     JSRuntime *runtime = JS_NewRuntime();
     JS_SetHostPromiseRejectionTracker(runtime, rejection_tracker, NULL);
     serial_print(runtime ? "QuickJS started\r\n" : "QuickJS failed\r\n");
@@ -51,5 +53,6 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
         st->BootServices->WaitForEvent(2, events, &index);
 
         call_on_tick(context);
+        run_jobs(runtime);
     }
 }

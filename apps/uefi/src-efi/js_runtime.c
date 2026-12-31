@@ -44,3 +44,16 @@ void call_on_tick(JSContext *context) {
 
     JS_FreeValue(context, result);
 }
+
+void run_jobs(JSRuntime *runtime) {
+    JSContext *job_context;
+    int status;
+
+    while ((status = JS_ExecutePendingJob(runtime, &job_context)) != 0) {
+        if (status < 0) {
+            JSValue error = JS_GetException(job_context);
+            log_error(job_context, "job", error);
+            JS_FreeValue(job_context, error);
+        }
+    }
+}
