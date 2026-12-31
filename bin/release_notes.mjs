@@ -17,12 +17,14 @@ const changelog = readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
 const entry = parse_changelog(changelog).find((changelog_entry) => changelog_entry.version === version);
 
 // make_altstore_source.py leaves out everything from this heading on
-const downloads = `## Downloads
+const altsource = `
+<hr>
 
-- **Web:** nothing to download, it's at [ollieg.codes](https://ollieg.codes). To host it yourself, use \`OllieOS-web-${version}.zip\`.
-- **iOS:** add the [AltStore source](https://altdirect.app/?url=https://ollieg.codes/altstore.json), or sideload \`OllieOS-ios-${version}.ipa\`. It is unsigned, so your sideloading tool has to sign it.
-- **Node.js:** runs from the source, see [apps/node](https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/tree/v${version}/apps/node).
-`;
+<h3 align="center">
+<a href="https://altdirect.app/?url=https://ollieg.codes/altstore.json"><img src="https://altdirect.app/assets/png/AltSource_Blue.png" target="_blank" width="200"></a>
+</h3>
+
+<hr>`;
 
 writeFileSync(path.join(out_dir, "title.txt"), entry?.name ? `OllieOS ${version}: ${entry.name}` : `OllieOS ${version}`);
-writeFileSync(path.join(out_dir, "notes.md"), entry?.content ? `${entry.content}\n\n${downloads}` : downloads);
+writeFileSync(path.join(out_dir, "notes.md"), entry?.content ? `${entry.content}\n\n${altsource}` : altsource);
