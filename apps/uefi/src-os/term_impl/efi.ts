@@ -176,9 +176,27 @@ export class EFITerminalDriver implements TerminalDriver {
                     efi.show_cursor(false);
                     break;
                 }
+                case ANSICommand.CLEAR_SCREEN: {
+                    efi.clear();
+                    break;
+                }
+                case ANSICommand.CLEAR_LINE: {
+                    // clear the current line by moving to the start and clearing the screen from there
+                    const cursor = efi.get_cursor();
+                    efi.set_cursor(0, cursor.y);
+                    efi.print("\x1b[J");
+                    efi.set_cursor(cursor.x, cursor.y);
+                    break;
+                }
+                case ANSICommand.RESET: {
+                    this.#set_fg_bg(efi.LIGHTGRAY, efi.BLACK);
+                    efi.clear();
+                    break;
+                }
+                default:
+                    // unknown escape sequences are dropped
+                    break;
             }
-
-            // unknown escape sequences are dropped
 
             last_index = index + full_match.length;
         }
