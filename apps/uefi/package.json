@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "node bin/typecheck.mjs",
     "start": "node bin/qjs.mjs",
     "build": "pnpm run build:os && pnpm run build:efi",
     "build:os": "esbuild src-os/index.ts --bundle --format=esm --target=es2023 --outfile=dist/ollieos.js",

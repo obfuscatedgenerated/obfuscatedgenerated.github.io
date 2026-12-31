@@ -172,9 +172,49 @@ jobs:
           path: apps/ios/build/*.ipa
           if-no-files-found: error
 
+  uefi:
+    needs: site
+    if: needs.site.outputs.do_deploy == 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Setup MinGW
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+
+      - name: Add MinGW to PATH
+        run: Add-Content $env:GITHUB_PATH "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm --filter @ollieos/uefi run build
+
+      - name: Upload Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: uefi
+          path: apps/uefi/esp
+          if-no-files-found: error
+
   # one release for everything. tags made by the site job don't start workflows, so it is part of this one. manual runs have no tag to release
   publish:
-    needs: [site, ios]
+    needs: [site, ios, uefi]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     env:
@@ -190,11 +230,17 @@ jobs:
           name: site
           path: build/site
 
-      - name: Download App
+      - name: Download iOS App
         uses: actions/download-artifact@v4
         with:
           name: ios
           path: build/assets
+
+      - name: Download UEFI Build
+        uses: actions/download-artifact@v4
+        with:
+          name: uefi
+          path: build/uefi
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -213,6 +259,7 @@ jobs:
         run: |
           # CNAME is only for ollieg.codes
           (cd build/site && zip -qr "../assets/OllieOS-web-${TAG#v}.zip" . -x CNAME)
+          (cd build/uefi && zip -qr "../assets/OllieOS-uefi-${TAG#v}.zip" EFI)
 
           # the release might already have been written by hand, or this might be a rerun
           if ! gh release view "$TAG" > /dev/null 2>&1; then
