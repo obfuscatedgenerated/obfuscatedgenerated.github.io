@@ -177,6 +177,10 @@ export interface UserspaceKernel<F extends KernelFuncs = KernelFuncs> {
      * Requests that one of the calling program's own kernel functions runs in kernel space. Rejects with a "NotAllowedError" if not granted, or a "KernelFuncNotFoundError" if the function is not defined in the program's kernel_funcs object.
      */
     request_kernel_func: RequestKernelFunc<F>;
+    get_memory_usage(): {
+        used: number | null;
+        limit: number | null;
+    };
 }
 /**
  * Parsed command line structure.
@@ -391,6 +395,10 @@ export declare class Kernel {
      */
     dispose(): void;
     reboot(): Promise<void>;
+    get_memory_usage(): {
+        used: number | null;
+        limit: number | null;
+    };
     constructor(opts: {
         term: TTY;
         fs: AbstractFileSystem;
