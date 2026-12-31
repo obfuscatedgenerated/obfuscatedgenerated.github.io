@@ -60,6 +60,20 @@ const ANSI_BACKGROUND: Record<number, number> = {
 
 const ESCAPE_REGEX = /\x1b\[([?0-9;]*)([A-Za-z])|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1bc/g;
 
+enum ANSICommand {
+    STYLE = "m",
+    CURSOR_ABSOLUTE = "H",
+    CURSOR_UP = "A",
+    CURSOR_DOWN = "B",
+    CURSOR_RIGHT = "C",
+    CURSOR_LEFT = "D",
+    CURSOR_SHOW = "h",
+    CURSOR_HIDE = "l",
+    CLEAR_SCREEN = "J",
+    CLEAR_LINE = "K",
+    RESET = "c",
+}
+
 export class EFITerminalDriver implements TerminalDriver {
     #tty: ConnectedTTY | null = null;
 
@@ -76,6 +90,14 @@ export class EFITerminalDriver implements TerminalDriver {
     #set_bg(color: number) {
         if (this.#bg !== color) {
             this.#bg = color;
+            efi.set_color(this.#fg, this.#bg);
+        }
+    }
+
+    #set_fg_bg(fg: number, bg: number) {
+        if (this.#fg !== fg || this.#bg !== bg) {
+            this.#fg = fg;
+            this.#bg = bg;
             efi.set_color(this.#fg, this.#bg);
         }
     }
@@ -102,17 +124,57 @@ export class EFITerminalDriver implements TerminalDriver {
                 efi.print(text.slice(last_index, index));
             }
 
-            if (command === "m") {
-                const codes = params.split(";").map(code => parseInt(code, 10));
-                for (const code of codes) {
-                    if (code === 0) {
-                        this.#set_fg(efi.LIGHTGRAY);
-                        this.#set_bg(efi.BLACK);
-                    } else if (code in ANSI_FOREGROUND) {
-                        this.#set_fg(ANSI_FOREGROUND[code]);
-                    } else if (code in ANSI_BACKGROUND) {
-                        this.#set_bg(ANSI_BACKGROUND[code]);
+            switch (command as ANSICommand) {
+                case ANSICommand.STYLE: {
+                    const codes = params.split(";").map(code => parseInt(code, 10));
+                    for (const code of codes) {
+                        if (code === 0) {
+                            this.#set_fg(efi.LIGHTGRAY);
+                            this.#set_bg(efi.BLACK);
+                        } else if (code in ANSI_FOREGROUND) {
+                            this.#set_fg(ANSI_FOREGROUND[code]);
+                        } else if (code in ANSI_BACKGROUND) {
+                            this.#set_bg(ANSI_BACKGROUND[code]);
+                        }
                     }
+                    break;
+                }
+                case ANSICommand.CURSOR_ABSOLUTE: {
+                    const [row, col] = params.split(";").map(num => parseInt(num, 10));
+                    efi.set_cursor(col - 1, row - 1);
+                    break;
+                }
+                case ANSICommand.CURSOR_UP: {
+                    const rows = parseInt(params, 10) || 1;
+                    const cursor = efi.get_cursor();
+                    efi.set_cursor(cursor.x, Math.max(0, cursor.y - rows));
+                    break;
+                }
+                case ANSICommand.CURSOR_DOWN: {
+                    const rows = parseInt(params, 10) || 1;
+                    const cursor = efi.get_cursor();
+                    efi.set_cursor(cursor.x, cursor.y + rows);
+                    break;
+                }
+                case ANSICommand.CURSOR_RIGHT: {
+                    const cols = parseInt(params, 10) || 1;
+                    const cursor = efi.get_cursor();
+                    efi.set_cursor(cursor.x + cols, cursor.y);
+                    break;
+                }
+                case ANSICommand.CURSOR_LEFT: {
+                    const cols = parseInt(params, 10) || 1;
+                    const cursor = efi.get_cursor();
+                    efi.set_cursor(Math.max(0, cursor.x - cols), cursor.y);
+                    break;
+                }
+                case ANSICommand.CURSOR_SHOW: {
+                    efi.show_cursor(true);
+                    break;
+                }
+                case ANSICommand.CURSOR_HIDE: {
+                    efi.show_cursor(false);
+                    break;
                 }
             }
 
