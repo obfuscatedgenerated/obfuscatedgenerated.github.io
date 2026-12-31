@@ -154,7 +154,7 @@ JS_FUNCTION(js_efi_set_color) {
 JS_FUNCTION(js_efi_read_key) {
     EFI_INPUT_KEY key;
 
-    if (st->ConIn->ReadKeyStroke(st->ConIn, &key) != EFI_SUCCESS) {
+    if (!read_key(&key)) {
         return JS_UNDEFINED;
     }
 

@@ -18,6 +18,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
 
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
 
+    open_keyboard();
+
     if (open_boot_disk(image) == EFI_SUCCESS) {
         serial_print("Initialised boot disk :)\r\n");
     } else {
@@ -54,7 +56,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st->BootServices->CreateEvent(EVT_TIMER, 0, NULL, NULL, &timer);
     st->BootServices->SetTimer(timer, TimerPeriodic, 100000);
 
-    EFI_EVENT events[] = {st->ConIn->WaitForKey, timer};
+    EFI_EVENT events[] = {get_key_event(), timer};
 
     for (;;) {
         UINTN index;

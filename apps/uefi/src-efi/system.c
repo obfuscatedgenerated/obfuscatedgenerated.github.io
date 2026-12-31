@@ -102,3 +102,44 @@ uint64_t get_free_memory(void) {
     free(map);
     return free_bytes;
 }
+
+static EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL *keyboard;
+
+// the basic keyboard protocol doesn't say if ctrl is held, but some firmware only has that one
+void open_keyboard(void) {
+    EFI_GUID keyboard_guid = EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL_GUID;
+
+    if (st->BootServices->HandleProtocol(st->ConsoleInHandle, &keyboard_guid, (void **)&keyboard) != EFI_SUCCESS) {
+        keyboard = NULL;
+    }
+}
+
+EFI_EVENT get_key_event(void) {
+    return keyboard ? keyboard->WaitForKeyEx : st->ConIn->WaitForKey;
+}
+
+// returns 0 if there's no key waiting
+int read_key(EFI_INPUT_KEY *key) {
+    if (keyboard == NULL) {
+        return st->ConIn->ReadKeyStroke(st->ConIn, key) == EFI_SUCCESS;
+    }
+
+    EFI_KEY_DATA data;
+
+    if (keyboard->ReadKeyStrokeEx(keyboard, &data) != EFI_SUCCESS) {
+        return 0;
+    }
+
+    *key = data.Key;
+
+    UINT32 shift_state = data.KeyState.KeyShiftState;
+    int is_ctrl = (shift_state & EFI_SHIFT_STATE_VALID) && (shift_state & (EFI_LEFT_CONTROL_PRESSED | EFI_RIGHT_CONTROL_PRESSED));
+    CHAR16 letter = key->UnicodeChar | 0x20;
+
+    // terminals send ctrl+a to ctrl+z as 1 to 26
+    if (is_ctrl && letter >= L'a' && letter <= L'z') {
+        key->UnicodeChar = letter - L'a' + 1;
+    }
+
+    return 1;
+}
