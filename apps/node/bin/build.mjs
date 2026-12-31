@@ -21,6 +21,7 @@ await build({
     outfile: "dist/ollieos.cjs",
     bundle: true,
     platform: "node",
+    define: {"process.env.OLLIEOS_BUNDLED": JSON.stringify("1")},
     target: "node22",
     external: [EXTERNAL],
     plugins: [raw_import_plugin],
