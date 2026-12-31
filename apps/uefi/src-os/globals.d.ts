@@ -11,6 +11,20 @@ declare function queueMicrotask(callback: () => void): void;
 declare function btoa(data: string): string;
 declare function atob(data: string): string;
 
+declare function setTimeout(callback: (...args: any[]) => void, delay?: number): number;
+declare function setInterval(callback: (...args: any[]) => void, delay?: number): number;
+declare function clearTimeout(id?: number | null): void;
+declare function clearInterval(id?: number | null): void;
+
+declare class TextEncoder {
+    encode(text?: string): Uint8Array<ArrayBuffer>;
+}
+
+declare class TextDecoder {
+    constructor(label?: string);
+    decode(bytes?: ArrayBuffer | ArrayBufferView, options?: {stream?: boolean}): string;
+}
+
 declare const efi: {
     print(text: string): void;
     clear(): void;
