@@ -87,3 +87,12 @@ export const set_location_url_opener = (opener: (url: string) => Promise<void>) 
         process.exit(0);
     },
 };
+
+import { getHeapStatistics } from "node:v8";
+
+Object.defineProperty(performance, "memory", {
+    get: () => {
+        const { used_heap_size, heap_size_limit } = getHeapStatistics();
+        return { usedJSHeapSize: used_heap_size, jsHeapSizeLimit: heap_size_limit };
+    },
+});
