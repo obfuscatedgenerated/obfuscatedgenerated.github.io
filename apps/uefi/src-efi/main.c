@@ -12,6 +12,7 @@ extern const char os_bundle_end[];
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st = system_table;
 
+    use_largest_text_mode();
     st->ConOut->ClearScreen(st->ConOut);
 
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);

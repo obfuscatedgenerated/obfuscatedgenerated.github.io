@@ -10,3 +10,4 @@ EFI_INPUT_KEY read_key(void);
 void serial_print(const char *string);
 void start_clock(void);
 double clock_ms(void);
+void use_largest_text_mode(void);

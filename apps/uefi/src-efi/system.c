@@ -50,3 +50,23 @@ double clock_ms(void) {
     return (double)(__builtin_ia32_rdtsc() - clock_started_at) / (double)clock_ticks_per_ms;
 }
 
+void use_largest_text_mode(void) {
+    UINTN best_mode = st->ConOut->Mode->Mode;
+    UINTN best_area = 0;
+
+    for (UINTN mode = 0; mode < (UINTN)st->ConOut->Mode->MaxMode; mode++) {
+        UINTN cols, rows;
+
+        // the numbering can have gaps, so some of these fail
+        if (st->ConOut->QueryMode(st->ConOut, mode, &cols, &rows) != EFI_SUCCESS) {
+            continue;
+        }
+
+        if (cols * rows > best_area) {
+            best_area = cols * rows;
+            best_mode = mode;
+        }
+    }
+
+    st->ConOut->SetMode(st->ConOut, best_mode);
+}
