@@ -25,3 +25,4 @@ export * as spark from "./system/spark";
 export * as test from "./ash/builtins/test";
 export * as persist from "./ash/builtins/persist";
 export * as edit from "./utils/edit";
+export * as free from "./utils/free";
