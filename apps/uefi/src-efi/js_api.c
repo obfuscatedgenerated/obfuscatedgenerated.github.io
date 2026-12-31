@@ -127,6 +127,20 @@ JS_FUNCTION(js_efi_set_color) {
     return JS_UNDEFINED;
 }
 
+JS_FUNCTION(js_efi_read_key) {
+    EFI_INPUT_KEY key;
+
+    if (st->ConIn->ReadKeyStroke(st->ConIn, &key) != EFI_SUCCESS) {
+        return JS_UNDEFINED;
+    }
+
+    JSValue result = JS_NewObject(context);
+    JS_SetPropertyStr(context, result, "char", JS_NewStringUTF16(context, &key.UnicodeChar, key.UnicodeChar ? 1 : 0));
+    JS_SetPropertyStr(context, result, "scancode", JS_NewInt32(context, key.ScanCode));
+
+    return result;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -137,6 +151,7 @@ static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("show_cursor", 1, js_efi_show_cursor),
         JS_CFUNC_DEF("get_size", 0, js_efi_get_size),
         JS_CFUNC_DEF("set_color", 2, js_efi_set_color),
+        JS_CFUNC_DEF("read_key", 0, js_efi_read_key),
         EFI_COLOR(BLACK),
         EFI_COLOR(BLUE),
         EFI_COLOR(GREEN),

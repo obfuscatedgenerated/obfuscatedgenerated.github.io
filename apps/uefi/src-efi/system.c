@@ -18,18 +18,6 @@ void print_ascii(const char *string) {
     }
 }
 
-EFI_INPUT_KEY read_key(void) {
-    EFI_INPUT_KEY key;
-
-    while (st->ConIn->ReadKeyStroke(st->ConIn, &key) != EFI_SUCCESS) {
-        // wait for a single key event (index not needed)
-        UINTN index;
-        st->BootServices->WaitForEvent(1, &st->ConIn->WaitForKey, &index);
-    }
-
-    return key;
-}
-
 #define SERIAL_PORT 0x3F8
 
 static void port_write(unsigned short port, unsigned char value) {
