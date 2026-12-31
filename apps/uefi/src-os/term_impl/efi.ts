@@ -89,12 +89,19 @@ enum ANSICommand {
     CURSOR_DOWN = "B",
     CURSOR_RIGHT = "C",
     CURSOR_LEFT = "D",
-    CURSOR_SHOW = "h",
-    CURSOR_HIDE = "l",
+    MODE_SET = "h",
+    MODE_CLEAR = "l",
     CLEAR_SCREEN = "J",
     CLEAR_LINE = "K",
     RESET = "c",
 }
+
+enum ANSIMode {
+    CURSOR_VISIBLE = "?25",
+    ALT_BUFFER = "?1049",
+}
+
+// TODO: store a screen grid here and update only what changes (can also have a second grid for proper alt buffer support)
 
 export class EFITerminalDriver implements TerminalDriver {
     #tty: ConnectedTTY | null = null;
@@ -190,12 +197,13 @@ export class EFITerminalDriver implements TerminalDriver {
                     efi.set_cursor(Math.max(0, cursor.x - cols), cursor.y);
                     break;
                 }
-                case ANSICommand.CURSOR_SHOW: {
-                    efi.show_cursor(true);
-                    break;
-                }
-                case ANSICommand.CURSOR_HIDE: {
-                    efi.show_cursor(false);
+                case ANSICommand.MODE_SET:
+                case ANSICommand.MODE_CLEAR: {
+                    if (params === ANSIMode.CURSOR_VISIBLE) {
+                        efi.show_cursor(command === ANSICommand.MODE_SET);
+                    } else if (params === ANSIMode.ALT_BUFFER) {
+                        efi.clear();
+                    }
                     break;
                 }
                 case ANSICommand.CLEAR_SCREEN: {
@@ -204,8 +212,9 @@ export class EFITerminalDriver implements TerminalDriver {
                 }
                 case ANSICommand.CLEAR_LINE: {
                     const cursor = efi.get_cursor();
-                    const remaining = efi.get_size().x - cursor.x - 1;
-                    efi.print(" ".repeat(Math.max(0, remaining)));
+                    const start = params === "2" ? 0 : cursor.x;
+                    efi.set_cursor(start, cursor.y);
+                    efi.print(" ".repeat(Math.max(0, efi.get_size().x - start - 1)));
                     efi.set_cursor(cursor.x, cursor.y);
                     break;
                 }

@@ -20,7 +20,7 @@ efi.on_tick(() => {
         current_cols = size.x;
         current_rows = size.y;
 
-        dispatch_resize(current_cols, current_rows);
+        dispatch_resize(current_cols - 1, current_rows);
     }
 });
 
