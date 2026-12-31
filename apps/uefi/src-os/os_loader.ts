@@ -5,7 +5,11 @@ import {MemoryFS} from "./fs_impl/memory";
 import {EFITerminalDriver} from "./term_impl/efi";
 import {TTY} from "@ollieos/kernel/term_ctl";
 
+import {version} from "../../../package.json";
+
 export const boot_os = async () => {
+    efi.print("Booting OllieOS...\n");
+
     const fs = new MemoryFS();
     await fs.wait_until_initialised();
 
@@ -32,7 +36,9 @@ export const boot_os = async () => {
         term,
         virtual_programs,
     });
+    kernel.set_env_info(version, "uefi");
 
+    efi.clear();
     const reason = await kernel.boot();
 
     if (reason.kind === "power_off") {
