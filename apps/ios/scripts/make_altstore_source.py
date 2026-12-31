@@ -50,8 +50,7 @@ def build_versions(releases):
 
         version = release["tag_name"].lstrip("v")
 
-        # the rest is about where to download it (see bin/release_notes.mjs)
-        changes = (release.get("body") or "").split("## Downloads")[0].strip()
+        changes = (release.get("body") or "").split("<hr>\n<h3 align="center">\n<a href=\"https://altdirect.app")[0].strip()
 
         versions.append({
             "version": version,
