@@ -16,5 +16,5 @@ export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: 
     await core_fs_setup(fs, builtin_programs);
 
     // write an empty motd file to silence the error
-    await fs.write_file("/etc/motd", "");
+    await fs.write_file("/etc/motd.txt", "");
 };
