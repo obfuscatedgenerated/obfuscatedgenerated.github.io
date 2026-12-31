@@ -52,6 +52,7 @@ def build_versions(releases):
 
         changes = (release.get("body") or "").split("<hr>\n<h3 align=\"center\">\n<a href=\"https://altdirect.app")[0].strip()
 
+        # TODO port to js and use changelog parser instead
         versions.append({
             "version": version,
             "buildVersion": version,
