@@ -1,10 +1,10 @@
 import type {Program, ProgramMainData} from "@ollieos/kernel/types";
-import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {type UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import {ANSI} from "@ollieos/lib/ansi";
 import type {Remote} from "@ollieos/kernel/rpc";
 
 
-const wait_block = (term: Remote<UserspaceTerminal>) => {
+const wait_block = (term: Remote<UserspaceTTY>) => {
     term.write("\n");
     term.writeln(`${ANSI.STYLE.italic}Press any key to continue...${ANSI.STYLE.reset_all}`)
     return term.wait_for_keypress();

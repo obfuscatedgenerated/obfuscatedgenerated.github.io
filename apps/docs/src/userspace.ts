@@ -16,7 +16,7 @@ export {type Remote, type RemoteProxy} from "@ollieos/kernel/rpc";
  * @group Userspace
  * @category Terminal
  */
-export {type UserspaceTerminal, type UserspaceKeyEvent, type UserspaceKeyEventHandler, type UserspaceKeyHandlerProps, type ReadLineBuffer, type UserspaceReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
+export {type UserspaceTTY, type UserspaceKeyEvent, type UserspaceKeyEventHandler, type UserspaceKeyHandlerProps, type ReadLineBuffer, type UserspaceReadLineKeyHandler} from "@ollieos/kernel/term_ctl";
 
 /**
  * @group Userspace

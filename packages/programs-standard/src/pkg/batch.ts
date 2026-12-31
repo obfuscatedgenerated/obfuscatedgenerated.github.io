@@ -2,7 +2,7 @@ import {ANSI} from "@ollieos/lib/ansi";
 import type {KernelFuncData} from "@ollieos/kernel/types";
 import type {UserspaceKernel} from "@ollieos/kernel";
 import type {AbstractFileSystem, UserspaceFileSystem} from "@ollieos/kernel/filesystem";
-import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import type {Remote} from "@ollieos/kernel/rpc";
 import {BIN_DIR, graph_query, is_valid_pkg_file_path, is_valid_pkg_name, LIB_DIR, PROGRAMS_MANIFEST} from "./index";
 
@@ -69,7 +69,7 @@ export const bin_name_taken = async (fs: UserspaceFileSystem, batch: PkgBatch, p
  * The batch is left empty, so applying it again does nothing.
  * @returns Whether the batch was applied.
  */
-export const apply_pkg_batch = async (batch: PkgBatch, kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTerminal>): Promise<boolean> => {
+export const apply_pkg_batch = async (batch: PkgBatch, kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTTY>): Promise<boolean> => {
     const fs = kernel.get_fs();
 
     const changes: InstallChanges = {

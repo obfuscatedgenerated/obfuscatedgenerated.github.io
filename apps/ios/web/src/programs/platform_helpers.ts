@@ -1,6 +1,6 @@
 import type {UserspaceKernel} from "@ollieos/kernel";
 import type {UserspacePlatformAPI} from "@ollieos/kernel/platform";
-import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import type {Remote} from "@ollieos/kernel/rpc";
 import type {KernelFuncData} from "@ollieos/kernel/types";
 import {ANSI} from "@ollieos/lib/ansi";
@@ -10,7 +10,7 @@ interface PrivilegedCapabilityCall {
     args?: unknown;
 }
 
-export const write_error = (term: Remote<UserspaceTerminal>, message: string): void => {
+export const write_error = (term: Remote<UserspaceTTY>, message: string): void => {
     term.writeln(`${ANSI.PREFABS.error}${message}${ANSI.STYLE.reset_all}`);
 };
 
@@ -21,7 +21,7 @@ export const describe_error = (error: unknown): string => {
 /**
  * Gets the userspace platform API if it supports the capability, otherwise explains why not.
  */
-export const require_capability = (kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTerminal>, capability_name: string): Remote<UserspacePlatformAPI> | null => {
+export const require_capability = (kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTTY>, capability_name: string): Remote<UserspacePlatformAPI> | null => {
     const platform = kernel.get_platform();
     if (!platform?.supports(capability_name)) {
         write_error(term, `This needs the "${capability_name}" platform capability, which isn't available here.`);
@@ -36,7 +36,7 @@ export const require_capability = (kernel: Remote<UserspaceKernel>, term: Remote
  * Writes any error or refusal to the terminal.
  * @returns The result, or null if the capability isn't available, the request was refused or the call failed.
  */
-export const call_privileged_capability = async <Result>(kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTerminal>, capability_name: string, reason: string, args?: unknown): Promise<Result | null> => {
+export const call_privileged_capability = async <Result>(kernel: Remote<UserspaceKernel>, term: Remote<UserspaceTTY>, capability_name: string, reason: string, args?: unknown): Promise<Result | null> => {
     if (!kernel.get_platform()?.supports(capability_name)) {
         write_error(term, `This needs the "${capability_name}" platform capability, which isn't available here.`);
         return null;
@@ -75,7 +75,7 @@ export const privileged_capability_kernel_funcs = (allowed_capabilities: readonl
  * Calls a capability, writing any error to the terminal.
  * @returns The result, or null if the call failed.
  */
-export const call_capability = async <Result>(platform: Remote<UserspacePlatformAPI>, term: Remote<UserspaceTerminal>, capability_name: string, args?: unknown): Promise<Result | null> => {
+export const call_capability = async <Result>(platform: Remote<UserspacePlatformAPI>, term: Remote<UserspaceTTY>, capability_name: string, args?: unknown): Promise<Result | null> => {
     try {
         return await platform.call(capability_name, args) as Result;
     } catch (error) {

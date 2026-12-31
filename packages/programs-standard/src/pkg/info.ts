@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
-import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import type { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query, is_valid_pkg_name, is_valid_pkg_version, repo_query} from "./index";
 import type {Remote} from "@ollieos/kernel/rpc";
@@ -17,7 +17,7 @@ interface PkgInfo {
     long_desc?: string;
 }
 
-const print_info = (term: Remote<UserspaceTerminal>, pkg_name: string, pkg_version: string, pkg_data: PkgInfo, installed: boolean) => {
+const print_info = (term: Remote<UserspaceTTY>, pkg_name: string, pkg_version: string, pkg_data: PkgInfo, installed: boolean) => {
     term.write("\n");
 
     term.writeln(`Package: ${STYLE.bold}${pkg_name}${STYLE.no_bold_or_dim}`);

@@ -8,7 +8,7 @@ import {
     UserspaceClientSocket,
     UserspaceServerSocket
 } from "./network";
-import {type TerminalDriver, TTY, type UserspaceTerminal} from "./term_ctl";
+import {type TerminalDriver, TTY, type UserspaceTTY} from "./term_ctl";
 import {finalise_userspace_proxy, mirror_source, MirrorSource, notify_mirror_change, type remote_as_declared, type sync_members} from "./rpc";
 import * as timers from "@ollieos/lib/timers";
 import type {RunThread, ThreadFuncs} from "./types";
@@ -436,7 +436,7 @@ export interface UserspaceProcessContext<T extends ThreadFuncs = ThreadFuncs> ex
     run_thread: RunThread<T>;
 
     cwd: string;
-    readonly terminal: UserspaceTerminal;
+    readonly terminal: UserspaceTTY;
     detach(silently?: boolean): void;
     kill(exit_code?: number): void;
     add_exit_listener(listener: (exit_code: number) => Promise<void> | void): void;

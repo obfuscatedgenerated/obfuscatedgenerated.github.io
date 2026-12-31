@@ -2,7 +2,7 @@ import {AbstractShell} from "@ollieos/kernel/abstract_shell";
 import type {UserspaceKernel, UserspaceSpawnResult} from "@ollieos/kernel";
 import {UserspaceProcessContext} from "@ollieos/kernel/processes";
 
-import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {type UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import {ANSI} from "@ollieos/lib/ansi";
 import {show_help, split_args} from "@ollieos/lib/args";
 
@@ -14,14 +14,14 @@ const {PREFABS, FG, STYLE} = ANSI;
 
 export class AshShell extends AbstractShell {
     readonly #kernel: Remote<UserspaceKernel>;
-    readonly #term: Remote<UserspaceTerminal>;
+    readonly #term: Remote<UserspaceTTY>;
     readonly #process: Remote<UserspaceProcessContext>;
 
     readonly #memory: AshMemory;
 
     #prompt_suffix = "$ ";
 
-    constructor(term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>) {
+    constructor(term: Remote<UserspaceTTY>, kernel: Remote<UserspaceKernel>, process: Remote<UserspaceProcessContext>) {
         super();
 
         this.#term = term;

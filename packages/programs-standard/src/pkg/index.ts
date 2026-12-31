@@ -1,7 +1,7 @@
 import {add_subcommand} from "./add";
 import {remove_subcommand} from "./remove";
 
-import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {type UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import {ANSI} from "@ollieos/lib/ansi";
 import {show_help} from "@ollieos/lib/args";
 import type {Program} from "@ollieos/kernel/types";
@@ -495,7 +495,7 @@ export const triggers = {
     },
 
     // returns boolean indicating if the trigger was found and processed
-    process_install_trigger: async (trigger_name: string, data: unknown, pkg_name: string, pkg_version: string, term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
+    process_install_trigger: async (trigger_name: string, data: unknown, pkg_name: string, pkg_version: string, term: Remote<UserspaceTTY>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
         const fs = kernel.get_fs();
 
         const trigger = await triggers.load_trigger_file(fs, trigger_name);
@@ -534,7 +534,7 @@ export const triggers = {
     },
 
     // returns boolean indicating if the trigger was found and processed
-    process_uninstall_trigger: async (trigger_name: string, data: unknown, pkg_name: string, pkg_version: string, term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
+    process_uninstall_trigger: async (trigger_name: string, data: unknown, pkg_name: string, pkg_version: string, term: Remote<UserspaceTTY>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
         const fs = kernel.get_fs();
 
         const trigger = await triggers.load_trigger_file(fs, trigger_name);

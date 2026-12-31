@@ -1,12 +1,12 @@
 import {ANSI, ansi_escape_regex} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
 import type { Program, ArgDescriptions } from "@ollieos/kernel/types";
-import {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import {Remote} from "@ollieos/kernel/rpc";
 
 
 // deferred to prevent double printing of header if program has to re-execute itself
-const header = (term: Remote<UserspaceTerminal>, includes_mounted: boolean, shell_name?: string) => {
+const header = (term: Remote<UserspaceTTY>, includes_mounted: boolean, shell_name?: string) => {
     // write header
 
     if (!includes_mounted) {

@@ -1,6 +1,6 @@
 import {ANSI} from "@ollieos/lib/ansi";
 import {KEYS, normalise_key} from "@ollieos/lib/keys";
-import type {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import { ProgramMainData } from "@ollieos/kernel/types"
 import {graph_query, repo_query} from "./index";
 import type {UserspaceKernel} from "@ollieos/kernel";
@@ -12,7 +12,7 @@ const { STYLE, FG, CURSOR } = ANSI;
 
 const ROWS = 10;
 
-const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTerminal>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
+const view_pkg_info = async (pkg_name: string, term: Remote<UserspaceTTY>, kernel: Remote<UserspaceKernel>, shell?: Remote<ParentShell>) => {
     const pkg_data = await repo_query.get_pkg_json(pkg_name);
     const pkg_versions = await repo_query.get_pkg_versions(pkg_name);
 

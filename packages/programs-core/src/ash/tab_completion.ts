@@ -1,5 +1,5 @@
 import type {UserspaceKernel} from "@ollieos/kernel";
-import type {ReadLineBuffer, UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import type {ReadLineBuffer, UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import type {Remote} from "@ollieos/kernel/rpc";
 import type {AshShell} from "./core";
 
@@ -109,7 +109,7 @@ export class TabCompleter {
         this.#shell = shell;
     }
 
-    async complete(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer): Promise<void> {
+    async complete(term: Remote<UserspaceTTY>, buffer: ReadLineBuffer): Promise<void> {
         const word = find_word(buffer.current_line, buffer.current_index);
         if (!word) {
             return;
@@ -136,7 +136,7 @@ export class TabCompleter {
         this.#last_cursor = buffer.current_index;
     }
 
-    async #get_options(word: Word, term: Remote<UserspaceTerminal>): Promise<string[]> {
+    async #get_options(word: Word, term: Remote<UserspaceTTY>): Promise<string[]> {
         const fs = this.#kernel.get_fs();
 
         if (word.index === 0) {
@@ -165,7 +165,7 @@ export class TabCompleter {
         return program_options ?? complete_path(word.text, fs);
     }
 
-    #replace_word(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, word: Word, new_text: string, finished: boolean) {
+    #replace_word(term: Remote<UserspaceTTY>, buffer: ReadLineBuffer, word: Word, new_text: string, finished: boolean) {
         const line = buffer.current_line;
         const rest = line.slice(buffer.current_index);
 
@@ -184,7 +184,7 @@ export class TabCompleter {
         buffer.set_current_index(word.start + replacement.length);
     }
 
-    async #list_options(term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer, options: string[]) {
+    async #list_options(term: Remote<UserspaceTTY>, buffer: ReadLineBuffer, options: string[]) {
         const line = buffer.current_line;
 
         term.write("\n" + format_options(options, term.cols) + "\n");

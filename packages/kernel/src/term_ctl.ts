@@ -78,7 +78,7 @@ export interface UserspaceKeyEvent {
  * @group Userspace
  * @category Terminal
  */
-export type UserspaceKeyEventHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTerminal>) => void | Promise<void>;
+export type UserspaceKeyEventHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTTY>) => void | Promise<void>;
 
 /**
  * A read_line key handler a program passes. It is called with the terminal as the program sees it.
@@ -88,7 +88,7 @@ export type UserspaceKeyEventHandler = (event: UserspaceKeyEvent, term: Remote<U
  */
 export type UserspaceReadLineKeyHandler = (
     event: UserspaceKeyEvent,
-    term: Remote<UserspaceTerminal>,
+    term: Remote<UserspaceTTY>,
     buffer: ReadLineBuffer
 ) => void | Promise<void> | boolean | Promise<boolean>;
 
@@ -112,10 +112,10 @@ const to_userspace_key_event = ({key, code}: KeyEvent): UserspaceKeyEvent => Obj
  * @category Terminal
  */
 /**
- * How the RPC layer accesses the terminal's userspace proxy: these members read synchronously, everything else goes to the kernel.
+ * How the RPC layer accesses the TTY's userspace proxy: these members read synchronously, everything else goes to the kernel.
  * @hidden
  */
-export const USERSPACE_TERMINAL_ANNOTATIONS = {
+export const USERSPACE_TTY_ANNOTATIONS = {
     cols: "mirrored",
     rows: "mirrored",
     ansi: "constant",
@@ -128,14 +128,14 @@ export const USERSPACE_TERMINAL_ANNOTATIONS = {
 
 
 /**
- * The userspace proxy of a terminal. Programs running in an isothread receive it as {@link Remote}<UserspaceTerminal>.
+ * The userspace proxy of a TTY. Programs running in an isothread receive it as {@link Remote}<UserspaceTTY>.
  *
  * @group Userspace
  * @category Terminal
  */
-export interface UserspaceTerminal {
+export interface UserspaceTTY {
     /** @hidden */
-    readonly [sync_members]?: (member: keyof typeof USERSPACE_TERMINAL_ANNOTATIONS) => void;
+    readonly [sync_members]?: (member: keyof typeof USERSPACE_TTY_ANNOTATIONS) => void;
 
     readonly cols: number;
     readonly rows: number;
@@ -1004,10 +1004,10 @@ export class TTY implements MirrorSource {
         this.writeln(ANSI.STYLE.reset_all);
     }
 
-    create_userspace_proxy(): UserspaceTerminal {
+    create_userspace_proxy(): UserspaceTTY {
         // eslint-disable-next-line @typescript-eslint/no-this-alias
         const self = this;
-        const proxy = Object.create(null) as UserspaceTerminal;
+        const proxy = Object.create(null) as UserspaceTTY;
 
         // handlers must never see the raw terminal or a DOM event, so every callback is rewrapped
         const wrap_key_handler = (handler: UserspaceKeyEventHandler): KeyEventHandler =>
@@ -1082,7 +1082,7 @@ export class TTY implements MirrorSource {
             word_wrap: { value: (text: string, width: number) => self.word_wrap(text, width), enumerable: true },
         });
 
-        return finalise_userspace_proxy(proxy, USERSPACE_TERMINAL_ANNOTATIONS, [
+        return finalise_userspace_proxy(proxy, USERSPACE_TTY_ANNOTATIONS, [
             this
         ]);
     }

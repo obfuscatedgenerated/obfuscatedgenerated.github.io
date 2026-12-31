@@ -1,5 +1,5 @@
 import type { KernelFuncs, Program } from "@ollieos/kernel/types";
-import {type UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {type UserspaceTTY} from "@ollieos/kernel/term_ctl";
 import {ANSI, is_printable} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
 import {KEYS, normalise_key} from "@ollieos/lib/keys";
@@ -126,14 +126,14 @@ class Editor {
     // set after the first escape press with unsaved changes, so a second press confirms discarding
     confirming_discard = false;
 
-    readonly #term: Remote<UserspaceTerminal>;
+    readonly #term: Remote<UserspaceTTY>;
     readonly #filename: string;
     readonly #readonly: boolean;
 
     // files are saved with the line endings they were loaded with
     readonly #newline: string;
 
-    constructor(term: Remote<UserspaceTerminal>, content: string, filename: string, readonly: boolean) {
+    constructor(term: Remote<UserspaceTTY>, content: string, filename: string, readonly: boolean) {
         this.#term = term;
         this.#filename = filename;
         this.#readonly = readonly;
