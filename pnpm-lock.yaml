@@ -130,6 +130,22 @@ importers:
         specifier: ^4.20.3
         version: 4.23.16
 
+  apps/uefi:
+    dependencies:
+      '@ollieos/distro-lean':
+        specifier: workspace:*
+        version: link:../../packages/distro-lean
+      '@ollieos/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@ollieos/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+    devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+
   apps/web:
     dependencies:
       '@ollieos/distro-full':
