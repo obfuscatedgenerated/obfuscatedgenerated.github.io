@@ -2,6 +2,26 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.14.0: Bare metal
+
+OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. Files are only kept in memory for now. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.
+
+The Node.js version can now be downloaded from the release instead of cloning the repo, and `update` updates it in place.
+
+Added the `free` command to show memory usage.
+
+`help` no longer lists shell syntax for every shell. Use `help ash` for how to use variables, exit codes, background commands and ifs.
+
+`edit` is now a core program, so it's included in the lean distro.
+
+The default .ash_profile only shows the changelog if the `changelog` command is installed. It is updated automatically if you never edited it (see previous changelog for manual edit, which has been retroactively updated to include this guard).
+
+Fixed the lean distro showing an error at login about a missing motd.
+
+For TypeScript packages, the `UserspaceTerminal` type is now called `UserspaceTTY`. The old name is still available as a deprecated alias.
+
+Have a wonderful 2027!
+
 ## 3.13.0: Ifs, persist, and changelog
 
 Added `test` to test an expression, returning exit code 0 if true and 1 if false.
