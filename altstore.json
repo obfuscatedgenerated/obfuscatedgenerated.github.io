@@ -18,6 +18,15 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.14.1",
+          "buildVersion": "3.14.1",
+          "date": "2026-12-31T16:32:18Z",
+          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.0...v3.14.1",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.1/OllieOS-ios-3.14.1.ipa",
+          "size": 1286949,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.14.0",
           "buildVersion": "3.14.0",
           "date": "2026-12-31T16:22:07Z",
@@ -76,11 +85,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.14.0",
-      "versionDate": "2026-12-31T16:22:07Z",
-      "versionDescription": "OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. Files are only kept in memory for now. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.\n\nThe Node.js version can now be downloaded from the release instead of cloning the repo, and `update` updates it in place.\n\nAdded the `free` command to show memory usage.\n\n`help` no longer lists shell syntax for every shell. Use `help ash` for how to use variables, exit codes, background commands and ifs.\n\n`edit` is now a core program, so it's included in the lean distro.\n\nThe default .ash_profile only shows the changelog if the `changelog` command is installed. It is updated automatically if you never edited it (see previous changelog for manual edit, which has been retroactively updated to include this guard).\n\nFixed the lean distro showing an error at login about a missing motd.\n\nFor TypeScript packages, the `UserspaceTerminal` type is now called `UserspaceTTY`. The old name is still available as a deprecated alias.\n\nHave a wonderful 2027!\n\n\n<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.13.0...v3.14.0",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.0/OllieOS-ios-3.14.0.ipa",
-      "size": 1286997
+      "version": "3.14.1",
+      "versionDate": "2026-12-31T16:32:18Z",
+      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.0...v3.14.1",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.1/OllieOS-ios-3.14.1.ipa",
+      "size": 1286949
     }
   ],
   "news": []
