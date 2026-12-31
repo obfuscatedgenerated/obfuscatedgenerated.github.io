@@ -211,7 +211,6 @@ export interface UserspaceFileSystem {
     readonly [sync_members]?: (member: keyof typeof USERSPACE_FILESYSTEM_ANNOTATIONS) => void;
     get_unique_fs_type_name(): string;
     is_ephemeral(): boolean;
-    erase_all(): Promise<void>;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
     delete_file(path: string): Promise<void>;
@@ -236,8 +235,6 @@ export interface UserspaceFileSystem {
     get_home(): string;
     get_root(): string;
 }
-
-// TODO: could protect erase_all but then also need to check recursive deletion, doesnt really gain much
 
 /**
  * Interface for interacting with a filesystem implementation.
@@ -463,7 +460,6 @@ export abstract class AbstractFileSystem implements MirrorSource {
         Object.defineProperties(proxy, {
             get_unique_fs_type_name: { value: () => self.get_unique_fs_type_name(), enumerable: true },
             is_ephemeral: { value: () => self.is_ephemeral(), enumerable: true },
-            erase_all: { value: () => self.erase_all(), enumerable: true },
             read_file: { value: (path: string, as_uint?: boolean) => self.read_file(check_path_for_reading(path), as_uint), enumerable: true },
             list_dir: { value: (path: string, dirs_first?: boolean) => self.list_dir(check_path_for_reading(path), dirs_first), enumerable: true },
             exists: { value: (path: string) => self.exists(self.absolute(path, process.cwd)), enumerable: true },
