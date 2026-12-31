@@ -109,6 +109,7 @@ export type FSEventHandler = (data: string, fs: AbstractFileSystem) => void;
  */
 export declare const USERSPACE_FILESYSTEM_ANNOTATIONS: {
     readonly get_unique_fs_type_name: "constant";
+    readonly is_ephemeral: "constant";
     readonly get_cwd: "mirrored";
     readonly get_home: "mirrored";
     readonly get_root: "mirrored";
@@ -127,6 +128,7 @@ export interface UserspaceFileSystem {
     /** @hidden */
     readonly [sync_members]?: (member: keyof typeof USERSPACE_FILESYSTEM_ANNOTATIONS) => void;
     get_unique_fs_type_name(): string;
+    is_ephemeral(): boolean;
     erase_all(): Promise<void>;
     read_file(path: string, as_uint?: boolean): Promise<string | Uint8Array>;
     write_file(path: string, data: string | Uint8Array, force?: boolean): Promise<void>;
@@ -167,6 +169,7 @@ export declare abstract class AbstractFileSystem implements MirrorSource {
     _root: string;
     _home: string;
     abstract get_unique_fs_type_name(): string;
+    is_ephemeral(): boolean;
     abstract erase_all(): Promise<void>;
     register_callback(event_type: FSEventType, callback: FSEventHandler): () => void;
     _call_callbacks(event_type: FSEventType, data: string): void;

@@ -3,7 +3,7 @@ import { AbstractFileSystem, type UserspaceFileSystem } from "../filesystem";
  * What a {@link ScopedFileSystem} can wrap: a filesystem in the kernel, or a filesystem stub in userspace. Only the members both have are required.
  * Members only the kernel's filesystems have are used when present (events, readiness and cache control).
  */
-export type ScopedFileSystemTarget = Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home"> & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback">>;
+export type ScopedFileSystemTarget = Pick<UserspaceFileSystem, "is_ephemeral" | "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home"> & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback">>;
 /**
  * Options for a {@link ScopedFileSystem}.
  */
@@ -33,6 +33,7 @@ export interface ScopedFileSystemOptions {
 export declare class ScopedFileSystem extends AbstractFileSystem {
     #private;
     get_unique_fs_type_name(): string;
+    is_ephemeral(): boolean;
     private constructor();
     /**
      * Creates a scoped view of a filesystem, once the underlying filesystem is ready and the directory exists.
