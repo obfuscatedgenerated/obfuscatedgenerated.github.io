@@ -6,7 +6,7 @@ import path from "node:path";
 export const ROOT = path.resolve(import.meta.dirname, "..");
 
 // ?raw imports a file as a string
-const raw_import_plugin = {
+export const raw_import_plugin = {
     name: "raw_import",
     setup(build) {
         build.onResolve({filter: /\?raw$/}, async ({path: import_path, importer, resolveDir, kind}) => {

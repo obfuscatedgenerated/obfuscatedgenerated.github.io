@@ -120,6 +120,17 @@ jobs:
           name: site
           path: dist
 
+      - name: Build Node Version
+        if: steps.mode.outputs.do_deploy == 'true'
+        run: pnpm --filter @ollieos/node run build
+
+      - name: Upload Node Version
+        if: steps.mode.outputs.do_deploy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: node
+          path: apps/node/dist
+
       # ONLY runs if we are in "Auto Mode" (Branch push), NOT manual tag mode
       - name: Auto-Create Git Tag
         if: steps.mode.outputs.do_tag == 'true'
@@ -230,6 +241,12 @@ jobs:
           name: site
           path: build/site
 
+      - name: Download Node Version
+        uses: actions/download-artifact@v4
+        with:
+          name: node
+          path: build/node
+
       - name: Download iOS App
         uses: actions/download-artifact@v4
         with:
@@ -259,6 +276,7 @@ jobs:
         run: |
           # CNAME is only for ollieg.codes
           (cd build/site && zip -qr "../assets/OllieOS-web-${TAG#v}.zip" . -x CNAME)
+          (cd build/node && zip -qr "../assets/OllieOS-node-${TAG#v}.zip" .)
           (cd build/uefi && zip -qr "../assets/OllieOS-uefi-${TAG#v}.zip" EFI)
 
           # the release might already have been written by hand, or this might be a rerun
