@@ -1,5 +1,5 @@
 import type { Kernel, UserspaceKernel } from "./index";
-import type { TTY, UserspaceTerminal } from "./term_ctl";
+import type { TTY, UserspaceTTY } from "./term_ctl";
 import type { ProcessContext, UserspaceProcessContext } from "./processes";
 import type { AbstractShell, ParentShell } from "./abstract_shell";
 import type { sdk } from "./program_sdk";
@@ -17,7 +17,7 @@ export interface ProgramMainData<K extends EitherKernel = UserspaceKernel, T ext
     /**
      * Terminal I/O methods.
      */
-    term: K extends Kernel ? TTY : Remote<UserspaceTerminal>;
+    term: K extends Kernel ? TTY : Remote<UserspaceTTY>;
     /**
      * The shell that invoked the program, if any.
      */
@@ -82,7 +82,7 @@ export type RequestKernelFunc<F extends KernelFuncs> = <N extends keyof F & stri
 export interface ThreadData {
     kernel: Remote<UserspaceKernel>;
     process: Remote<UserspaceProcessContext>;
-    term: Remote<UserspaceTerminal>;
+    term: Remote<UserspaceTTY>;
 }
 /**
  * A function of a program that runs in an isothread of its own when requested with {@link UserspaceProcessContext.run_thread process.run_thread()}, keeping heavy work off the thread the program runs on.
@@ -238,7 +238,7 @@ interface KernelspaceProgram<S extends ProgramSections = NoSections> extends Bas
  */
 export type Program<S extends ProgramSections = NoSections> = UserspaceProgram<S> | KernelspaceProgram<S>;
 export interface CompletionData {
-    term: Remote<UserspaceTerminal>;
+    term: Remote<UserspaceTTY>;
     kernel: Remote<UserspaceKernel>;
     shell?: Remote<ParentShell>;
     args: string[];

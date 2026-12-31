@@ -2,7 +2,7 @@ import type { AbstractWindow, AbstractWindowManager, UserspaceWindow } from "./w
 import type { AbstractShell } from "./abstract_shell";
 import type { ParsedCommandLine } from "./index";
 import { AbstractClientSocket, AbstractNetworkManager, AbstractServerSocket, NetworkManagerEvent, NetworkManagerEventListener, UserspaceClientSocket, UserspaceServerSocket } from "./network";
-import { type TerminalDriver, TTY, type UserspaceTerminal } from "./term_ctl";
+import { type TerminalDriver, TTY, type UserspaceTTY } from "./term_ctl";
 import { mirror_source, MirrorSource, type remote_as_declared, type sync_members } from "./rpc";
 import type { RunThread, ThreadFuncs } from "./types";
 type ThreadRunner = (process: ProcessContext, name: string, input: unknown) => Promise<unknown>;
@@ -149,7 +149,7 @@ export interface UserspaceProcessContext<T extends ThreadFuncs = ThreadFuncs> ex
      */
     run_thread: RunThread<T>;
     cwd: string;
-    readonly terminal: UserspaceTerminal;
+    readonly terminal: UserspaceTTY;
     detach(silently?: boolean): void;
     kill(exit_code?: number): void;
     add_exit_listener(listener: (exit_code: number) => Promise<void> | void): void;

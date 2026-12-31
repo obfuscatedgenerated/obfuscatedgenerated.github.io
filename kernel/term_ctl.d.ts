@@ -55,14 +55,14 @@ export interface UserspaceKeyEvent {
  * @group Userspace
  * @category Terminal
  */
-export type UserspaceKeyEventHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTerminal>) => void | Promise<void>;
+export type UserspaceKeyEventHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTTY>) => void | Promise<void>;
 /**
  * A read_line key handler a program passes. It is called with the terminal as the program sees it.
  *
  * @group Userspace
  * @category Terminal
  */
-export type UserspaceReadLineKeyHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTerminal>, buffer: ReadLineBuffer) => void | Promise<void> | boolean | Promise<boolean>;
+export type UserspaceReadLineKeyHandler = (event: UserspaceKeyEvent, term: Remote<UserspaceTTY>, buffer: ReadLineBuffer) => void | Promise<void> | boolean | Promise<boolean>;
 export interface UserspaceKeyHandlerProps {
     keyString?: string;
     domEventCode?: string;
@@ -75,10 +75,10 @@ export interface UserspaceKeyHandlerProps {
  * @category Terminal
  */
 /**
- * How the RPC layer accesses the terminal's userspace proxy: these members read synchronously, everything else goes to the kernel.
+ * How the RPC layer accesses the TTY's userspace proxy: these members read synchronously, everything else goes to the kernel.
  * @hidden
  */
-export declare const USERSPACE_TERMINAL_ANNOTATIONS: {
+export declare const USERSPACE_TTY_ANNOTATIONS: {
     readonly cols: "mirrored";
     readonly rows: "mirrored";
     readonly ansi: "constant";
@@ -89,14 +89,14 @@ export declare const USERSPACE_TERMINAL_ANNOTATIONS: {
     readonly word_wrap: (text: string, width: number) => string;
 };
 /**
- * The userspace proxy of a terminal. Programs running in an isothread receive it as {@link Remote}<UserspaceTerminal>.
+ * The userspace proxy of a TTY. Programs running in an isothread receive it as {@link Remote}<UserspaceTTY>.
  *
  * @group Userspace
  * @category Terminal
  */
-export interface UserspaceTerminal {
+export interface UserspaceTTY {
     /** @hidden */
-    readonly [sync_members]?: (member: keyof typeof USERSPACE_TERMINAL_ANNOTATIONS) => void;
+    readonly [sync_members]?: (member: keyof typeof USERSPACE_TTY_ANNOTATIONS) => void;
     readonly cols: number;
     readonly rows: number;
     write(data: string | Uint8Array, callback?: () => void): void;
@@ -296,7 +296,7 @@ export declare class TTY implements MirrorSource {
     word_wrap(text: string, width: number): string;
     copy_or_paste(): void;
     handle_kernel_panic: (message: string, process_info: string, debug_info?: string) => void;
-    create_userspace_proxy(): UserspaceTerminal;
+    create_userspace_proxy(): UserspaceTTY;
 }
 /**
  * What a terminal driver can do to its tty.
