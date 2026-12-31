@@ -1,4 +1,32 @@
-export const PROFILE = `# ash configuration file (default v2)
+export const PROFILE = `# ash configuration file (default v3)
+# This file is run at login.
+
+cat /etc/motd.txt
+echo "OllieOS v$VERSION ($ENV)"
+
+if test exists /bin/changelog.json
+    persist --load CHANGELOG_SEEN
+    if test $VERSION > $CHANGELOG_SEEN
+        echo
+        echo "A new version has released since last login:"
+
+        changelog
+        persist CHANGELOG_SEEN $VERSION
+    end
+end
+
+`;
+
+export const RC = `# ash configuration file (default v2)
+# This file is run when a shell is created.
+
+persist --load
+`;
+
+// every default there has been. when changing PROFILE or RC, add the old one here and put a new version in its comment, so that deleting the new lines doesn't turn it back into an old one
+
+export const OLD_PROFILES = [
+    `# ash configuration file (default v2)
 # This file is run at login.
 
 cat /etc/motd.txt
@@ -13,17 +41,7 @@ if test $VERSION > $CHANGELOG_SEEN
     persist CHANGELOG_SEEN $VERSION
 end
 
-`;
-
-export const RC = `# ash configuration file (default v2)
-# This file is run when a shell is created.
-
-persist --load
-`;
-
-// every default there has been. when changing PROFILE or RC, add the old one here and put a new version in its comment, so that deleting the new lines doesn't turn it back into an old one
-
-export const OLD_PROFILES = [
+`,
     `# ash configuration file
 # This file is run at login.
 
