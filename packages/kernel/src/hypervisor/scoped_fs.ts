@@ -5,7 +5,7 @@ import {AbstractFileSystem, FSEventType, PathNotFoundError, type UserspaceFileSy
  * Members only the kernel's filesystems have are used when present (events, readiness and cache control).
  */
 export type ScopedFileSystemTarget =
-    Pick<UserspaceFileSystem, "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home">
+    Pick<UserspaceFileSystem, "is_ephemeral" | "read_file" | "write_file" | "delete_file" | "move_file" | "list_dir" | "make_dir" | "delete_dir" | "move_dir" | "set_readonly" | "is_readonly" | "exists" | "dir_exists" | "get_home">
     & Partial<Pick<AbstractFileSystem, "wait_until_initialised" | "register_callback">>;
 
 /**
@@ -82,6 +82,10 @@ export class ScopedFileSystem extends AbstractFileSystem {
 
     get_unique_fs_type_name(): string {
         return "scoped";
+    }
+
+    is_ephemeral(): boolean {
+        return this.#inner.is_ephemeral();
     }
 
     private constructor(inner: ScopedFileSystemTarget, options: ScopedFileSystemOptions) {

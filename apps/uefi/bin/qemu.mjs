@@ -21,7 +21,8 @@ const {status, error} = spawnSync(QEMU, [
     "-m", "512",
     "-drive", `if=pflash,format=raw,readonly=on,file=${path.join(firmware_dir, CODE_FILE)}`,
     "-drive", `if=pflash,format=raw,snapshot=on,file=${path.join(firmware_dir, VARS_FILE)}`,
-    "-drive", "format=raw,file=fat:rw:esp",
+    // writes to folder are buggy, will use temporary for writes (survives reboot but not qemu closure)
+    "-drive", "format=raw,snapshot=on,file=fat:esp",
     "-serial", "stdio",
 ], {stdio: "inherit"});
 

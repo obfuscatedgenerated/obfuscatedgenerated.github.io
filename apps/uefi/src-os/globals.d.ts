@@ -57,4 +57,11 @@ declare const efi: {
     reboot(): void;
 
     get_memory(): {used: number, free: number};
+
+    read_file(path: string): Uint8Array<ArrayBuffer>;
+    write_file(path: string, data: Uint8Array): void;
+    delete(path: string): void;
+    make_dir(path: string): void;
+    list_dir(path: string): {name: string, is_dir: boolean}[];
+    get_info(path: string): {is_dir: boolean, size: number} | undefined;
 };

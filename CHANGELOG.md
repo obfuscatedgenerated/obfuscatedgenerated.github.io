@@ -4,7 +4,7 @@ Major versions and the minor versions that added something worth mentioning. Pat
 
 ## 3.14.0: Bare metal
 
-OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. Files are only kept in memory for now. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.
+OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.
 
 The Node.js version can now be downloaded from the release instead of cloning the repo, and `update` updates it in place.
 

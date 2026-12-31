@@ -2,6 +2,7 @@
 #include <quickjs.h>
 
 #include "system.h"
+#include "disk.h"
 #include "js_api.h"
 #include "js_runtime.h"
 
@@ -16,6 +17,12 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st->ConOut->ClearScreen(st->ConOut);
 
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
+
+    if (open_boot_disk(image) == EFI_SUCCESS) {
+        serial_print("Initialised boot disk :)\r\n");
+    } else {
+        serial_print("Couldn't open the boot disk, expect to use MemoryFS\r\n");
+    }
 
     start_clock();
 

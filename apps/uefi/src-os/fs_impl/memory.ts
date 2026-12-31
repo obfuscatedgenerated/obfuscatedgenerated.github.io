@@ -22,6 +22,10 @@ export class MemoryFS extends AbstractFileSystem {
         return "memory";
     }
 
+    override is_ephemeral(): boolean {
+        return true;
+    }
+
     constructor() {
         super();
 
@@ -212,3 +216,5 @@ export class MemoryFS extends AbstractFileSystem {
         return this.#find(path) instanceof Map;
     }
 }
+
+// TODO: probably nice for tmpfs when we get to mounts, so could move to kernel

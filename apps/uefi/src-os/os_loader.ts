@@ -6,11 +6,26 @@ import {EFITerminalDriver} from "./term_impl/efi";
 import {TTY} from "@ollieos/kernel/term_ctl";
 
 import {version} from "../../../package.json";
+import {EFIDiskFS} from "./fs_impl/efi_disk";
+
+const can_save_files = (): boolean => {
+    try {
+        efi.write_file("/.write_test", new Uint8Array([1]));
+        efi.delete("/.write_test");
+
+        return true;
+    } catch (error) {
+        console.warn("Can't write to the boot disk:", error);
+
+        return false;
+    }
+};
 
 export const boot_os = async () => {
     efi.print("Booting OllieOS...\n");
 
-    const fs = new MemoryFS();
+    const is_persistent = can_save_files();
+    const fs = is_persistent ? new EFIDiskFS() : new MemoryFS();
     await fs.wait_until_initialised();
 
     const builtin_programs: Record<string, Program> = {};
@@ -39,6 +54,10 @@ export const boot_os = async () => {
     kernel.set_env_info(version, "uefi");
 
     efi.clear();
+    if (!is_persistent) {
+        efi.print("Boot disk not writeable. Using temporary in-memory filesystem.\r\n\r\n");
+    }
+
     const reason = await kernel.boot();
 
     if (reason.kind === "power_off") {

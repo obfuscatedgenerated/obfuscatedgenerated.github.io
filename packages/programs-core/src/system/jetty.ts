@@ -68,6 +68,10 @@ export default {
 
         // execute shell in a respawn loop
         while (running) {
+            if (fs.is_ephemeral()) {
+                term.writeln(`${ANSI.BG.yellow}Warning: Running with an ephemeral/temporary filesystem. Any changes made may be lost on reboot.${ANSI.STYLE.reset_all}\n`);
+            }
+
             const shell_proc = await kernel.spawn(default_shell, default_shell_args);
             current_shell_process = shell_proc.process;
 

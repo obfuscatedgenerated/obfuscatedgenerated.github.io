@@ -1,6 +1,7 @@
 #include "js_api.h"
 #include "js_runtime.h"
 #include "system.h"
+#include "disk.h"
 
 #include <malloc.h>
 #include <string.h>
@@ -46,12 +47,24 @@ static void add_console(JSContext *context) {
     JS_FreeValue(context, global);
 }
 
-JS_FUNCTION(js_efi_print) {
+static JSValue throw_status(JSContext *context, EFI_STATUS status) {
+    switch (status) {
+        case EFI_NOT_FOUND: return JS_ThrowInternalError(context, "File not found");
+        case EFI_WRITE_PROTECTED: return JS_ThrowInternalError(context, "Disk is read-only");
+        case EFI_ACCESS_DENIED: return JS_ThrowInternalError(context, "Access denied");
+        case EFI_VOLUME_FULL: return JS_ThrowInternalError(context, "Disk is full");
+        case EFI_INVALID_PARAMETER: return JS_ThrowInternalError(context, "Invalid path");
+        default: return JS_ThrowInternalError(context, "Disk error %llx", (unsigned long long)status);
+    }
+}
+
+// returns NULL if it threw, otherwise needs freeing
+static CHAR16 *to_efi_string(JSContext *context, JSValueConst value) {
     size_t length;
-    const uint16_t *text = JS_ToCStringLenUTF16(context, &length, argv[0]);
+    const uint16_t *text = JS_ToCStringLenUTF16(context, &length, value);
 
     if (text == NULL) {
-        return JS_EXCEPTION;
+        return NULL;
     }
 
     // quickjs doesnt null terminate
@@ -59,16 +72,26 @@ JS_FUNCTION(js_efi_print) {
 
     if (terminated == NULL) {
         JS_FreeCStringUTF16(context, text);
-        return JS_ThrowOutOfMemory(context);
+        JS_ThrowOutOfMemory(context);
+        return NULL;
     }
 
     memcpy(terminated, text, length * sizeof(CHAR16));
     terminated[length] = 0;
 
-    print(terminated);
-
-    free(terminated);
     JS_FreeCStringUTF16(context, text);
+    return terminated;
+}
+
+JS_FUNCTION(js_efi_print) {
+    CHAR16 *text = to_efi_string(context, argv[0]);
+
+    if (text == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    print(text);
+    free(text);
 
     return JS_UNDEFINED;
 }
@@ -176,22 +199,183 @@ JS_FUNCTION(js_efi_get_memory) {
     return memory;
 }
 
+JS_FUNCTION(js_efi_read_file) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    void *data;
+    size_t size;
+    EFI_STATUS status = disk_read_file(path, &data, &size);
+    free(path);
+
+    if (status != EFI_SUCCESS) {
+        return throw_status(context, status);
+    }
+
+    JSValue result = JS_NewUint8ArrayCopy(context, data, size);
+    free(data);
+    return result;
+}
+
+JS_FUNCTION(js_efi_write_file) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    size_t size;
+    uint8_t *data = JS_GetUint8Array(context, &size, argv[1]);
+
+    if (data == NULL) {
+        free(path);
+        return JS_EXCEPTION;
+    }
+
+    EFI_STATUS status = disk_write_file(path, data, size);
+    free(path);
+
+    if (status != EFI_SUCCESS) {
+        return throw_status(context, status);
+    }
+
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_delete) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    EFI_STATUS status = disk_delete(path);
+    free(path);
+
+    if (status != EFI_SUCCESS) {
+        return throw_status(context, status);
+    }
+
+    return JS_UNDEFINED;
+}
+
+JS_FUNCTION(js_efi_make_dir) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    EFI_STATUS status = disk_make_dir(path);
+    free(path);
+
+    if (status != EFI_SUCCESS) {
+        return throw_status(context, status);
+    }
+
+    return JS_UNDEFINED;
+}
+
+struct dir_listing {
+    JSContext *context;
+    JSValue entries;
+    uint32_t count;
+};
+
+static void add_dir_entry(const CHAR16 *name, int is_dir, void *data) {
+    struct dir_listing *listing = data;
+    JSContext *context = listing->context;
+
+    size_t length = 0;
+    while (name[length] != 0) {
+        length++;
+    }
+
+    JSValue entry = JS_NewObject(context);
+    JS_SetPropertyStr(context, entry, "name", JS_NewStringUTF16(context, name, length));
+    JS_SetPropertyStr(context, entry, "is_dir", JS_NewBool(context, is_dir));
+    JS_SetPropertyUint32(context, listing->entries, listing->count++, entry);
+}
+
+JS_FUNCTION(js_efi_list_dir) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    struct dir_listing listing = {context, JS_NewArray(context), 0};
+    EFI_STATUS status = disk_list_dir(path, add_dir_entry, &listing);
+    free(path);
+
+    if (status != EFI_SUCCESS) {
+        JS_FreeValue(context, listing.entries);
+        return throw_status(context, status);
+    }
+
+    return listing.entries;
+}
+
+JS_FUNCTION(js_efi_get_info) {
+    CHAR16 *path = to_efi_string(context, argv[0]);
+
+    if (path == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    int is_dir;
+    size_t size;
+    EFI_STATUS status = disk_get_info(path, &is_dir, &size);
+    free(path);
+
+    if (status == EFI_NOT_FOUND) {
+        return JS_UNDEFINED;
+    }
+
+    if (status != EFI_SUCCESS) {
+        return throw_status(context, status);
+    }
+
+    JSValue info = JS_NewObject(context);
+    JS_SetPropertyStr(context, info, "is_dir", JS_NewBool(context, is_dir));
+    JS_SetPropertyStr(context, info, "size", JS_NewInt64(context, size));
+
+    return info;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("print", 1, js_efi_print),
         JS_CFUNC_DEF("clear", 0, js_efi_clear),
+        JS_CFUNC_DEF("read_key", 0, js_efi_read_key),
+
         JS_CFUNC_DEF("set_cursor", 2, js_efi_set_cursor),
         JS_CFUNC_DEF("get_cursor", 0, js_efi_get_cursor),
         JS_CFUNC_DEF("show_cursor", 1, js_efi_show_cursor),
+
         JS_CFUNC_DEF("get_size", 0, js_efi_get_size),
-        JS_CFUNC_DEF("set_color", 2, js_efi_set_color),
-        JS_CFUNC_DEF("read_key", 0, js_efi_read_key),
+
         JS_CFUNC_DEF("now", 0, js_efi_now),
+
         JS_CFUNC_DEF("shutdown", 0, js_efi_shutdown),
         JS_CFUNC_DEF("reboot", 0, js_efi_reboot),
+
         JS_CFUNC_DEF("on_tick", 1, js_efi_on_tick),
+
         JS_CFUNC_DEF("get_memory", 0, js_efi_get_memory),
+
+        JS_CFUNC_DEF("read_file", 1, js_efi_read_file),
+        JS_CFUNC_DEF("write_file", 2, js_efi_write_file),
+        JS_CFUNC_DEF("delete", 1, js_efi_delete),
+        JS_CFUNC_DEF("make_dir", 1, js_efi_make_dir),
+        JS_CFUNC_DEF("list_dir", 1, js_efi_list_dir),
+        JS_CFUNC_DEF("get_info", 1, js_efi_get_info),
+
+        JS_CFUNC_DEF("set_color", 2, js_efi_set_color),
         EFI_COLOR(BLACK),
         EFI_COLOR(BLUE),
         EFI_COLOR(GREEN),
