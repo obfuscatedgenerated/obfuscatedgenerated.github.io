@@ -109,17 +109,24 @@ export class EFITerminalDriver implements TerminalDriver {
     #fg = efi.LIGHTGRAY;
     #bg = efi.BLACK;
 
+    #bold = false;
+
+    // there's no bold font, so bold text is drawn in the bright version of its colour
+    get #drawn_fg() {
+        return this.#bold ? this.#fg | efi.BRIGHT : this.#fg;
+    }
+
     #set_fg(color: number) {
         if (this.#fg !== color) {
             this.#fg = color;
-            efi.set_color(this.#fg, this.#bg);
+            efi.set_color(this.#drawn_fg, this.#bg);
         }
     }
 
     #set_bg(color: number) {
         if (this.#bg !== color) {
             this.#bg = color;
-            efi.set_color(this.#fg, this.#bg);
+            efi.set_color(this.#drawn_fg, this.#bg);
         }
     }
 
@@ -127,7 +134,14 @@ export class EFITerminalDriver implements TerminalDriver {
         if (this.#fg !== fg || this.#bg !== bg) {
             this.#fg = fg;
             this.#bg = bg;
-            efi.set_color(this.#fg, this.#bg);
+            efi.set_color(this.#drawn_fg, this.#bg);
+        }
+    }
+
+    #set_bold(bold: boolean) {
+        if (this.#bold !== bold) {
+            this.#bold = bold;
+            efi.set_color(this.#drawn_fg, this.#bg);
         }
     }
 
@@ -158,8 +172,13 @@ export class EFITerminalDriver implements TerminalDriver {
                     const codes = params.split(";").map(code => parseInt(code, 10));
                     for (const code of codes) {
                         if (code === 0) {
+                            this.#set_bold(false);
                             this.#set_fg(efi.LIGHTGRAY);
                             this.#set_bg(efi.BLACK);
+                        } else if (code === 1) {
+                            this.#set_bold(true);
+                        } else if (code === 22) {
+                            this.#set_bold(false);
                         } else if (code in ANSI_FOREGROUND) {
                             this.#set_fg(ANSI_FOREGROUND[code]);
                         } else if (code in ANSI_BACKGROUND) {
@@ -219,6 +238,7 @@ export class EFITerminalDriver implements TerminalDriver {
                     break;
                 }
                 case ANSICommand.RESET: {
+                    this.#set_bold(false);
                     this.#set_fg_bg(efi.LIGHTGRAY, efi.BLACK);
                     efi.clear();
                     break;
