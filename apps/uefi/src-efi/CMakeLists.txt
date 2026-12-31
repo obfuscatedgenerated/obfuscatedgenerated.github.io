@@ -73,7 +73,7 @@ target_link_libraries(quickjs PRIVATE olm)
 # use our libc port
 file(GLOB LIBC_SOURCES CONFIGURE_DEPENDS libc/*.c)
 
-add_executable(ollieos main.c system.c js_api.c os_bundle.S ${LIBC_SOURCES})
+add_executable(ollieos main.c system.c js_api.c js_runtime.c os_bundle.S ${LIBC_SOURCES})
 
 target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc ${nanoprintf_SOURCE_DIR})
 target_link_libraries(ollieos PRIVATE quickjs)

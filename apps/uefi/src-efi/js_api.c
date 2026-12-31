@@ -1,4 +1,5 @@
 #include "js_api.h"
+#include "js_runtime.h"
 #include "system.h"
 
 #include <malloc.h>
@@ -155,6 +156,15 @@ JS_FUNCTION(js_efi_reboot) {
     return JS_UNDEFINED;
 }
 
+JS_FUNCTION(js_efi_on_tick) {
+    if (!JS_IsFunction(context, argv[0])) {
+        return JS_ThrowTypeError(context, "on_tick needs a function");
+    }
+
+    set_tick_handler(context, argv[0]);
+    return JS_UNDEFINED;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -169,6 +179,7 @@ static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("now", 0, js_efi_now),
         JS_CFUNC_DEF("shutdown", 0, js_efi_shutdown),
         JS_CFUNC_DEF("reboot", 0, js_efi_reboot),
+        JS_CFUNC_DEF("on_tick", 1, js_efi_on_tick),
         EFI_COLOR(BLACK),
         EFI_COLOR(BLUE),
         EFI_COLOR(GREEN),

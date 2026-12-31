@@ -3,22 +3,11 @@
 
 #include "system.h"
 #include "js_api.h"
+#include "js_runtime.h"
 
 extern const char os_bundle[];
 extern const char os_bundle_end[];
 
-void rejection_tracker(JSContext *ctx, JSValueConst promise, JSValueConst reason, bool is_handled, void *opaque) {
-    if (!is_handled) {
-        const char *err_str = JS_ToCString(ctx, reason);
-        serial_print("Unhandled Promise Rejection: ");
-        serial_print(err_str ? err_str : "[unknown]");
-        serial_print("\r\n");
-
-        if (err_str) {
-            JS_FreeCString(ctx, err_str);
-        }
-    }
-}
 
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     st = system_table;
@@ -43,16 +32,24 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     while (JS_ExecutePendingJob(runtime, &job_context) > 0) {}
 
     if (JS_IsException(result)) {
-        result = JS_GetException(context);
-    } else if (JS_PromiseState(context, result) == JS_PROMISE_REJECTED) {
-        result = JS_PromiseResult(context, result);
+        JSValue error = JS_GetException(context);
+        log_error(context, "ollieos.js", error);
+        JS_FreeValue(context, error);
     }
 
-    const char *text = JS_ToCString(context, result);
-    serial_print(text);
-
-    JS_FreeCString(context, text);
     JS_FreeValue(context, result);
 
-    for (;;) {}
+    // call efi.on_tick callback every 10ms
+    EFI_EVENT timer;
+    st->BootServices->CreateEvent(EVT_TIMER, 0, NULL, NULL, &timer);
+    st->BootServices->SetTimer(timer, TimerPeriodic, 100000);
+
+    EFI_EVENT events[] = {st->ConIn->WaitForKey, timer};
+
+    for (;;) {
+        UINTN index;
+        st->BootServices->WaitForEvent(2, events, &index);
+
+        call_on_tick(context);
+    }
 }
