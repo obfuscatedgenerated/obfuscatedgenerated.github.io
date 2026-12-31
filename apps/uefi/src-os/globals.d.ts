@@ -45,7 +45,7 @@ declare const efi: {
     readonly LIGHTGRAY: number;
     readonly BRIGHT: number;
 
-    read_key(): {char: string, scan_code: number} | undefined;
+    read_key(): {char: string, scancode: number} | undefined;
     on_tick(handler: () => void): void;
 
     now(): number;

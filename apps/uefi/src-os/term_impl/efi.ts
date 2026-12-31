@@ -2,10 +2,32 @@ import type { ConnectedTTY, TerminalDriver } from "@ollieos/kernel/term_ctl";
 
 const drivers = new Set<EFITerminalDriver>();
 
+import {KEYS} from "@ollieos/lib/keys";
+
+const SCAN_CODES: Record<number, string> = {
+    1: KEYS.up,
+    2: KEYS.down,
+    3: KEYS.right,
+    4: KEYS.left,
+    5: KEYS.home,
+    6: KEYS.end,
+    8: KEYS.delete,
+    9: KEYS.page_up,
+    10: KEYS.page_down,
+    23: KEYS.escape,
+};
+
 // passes the key to all registered drivers, which will pass it to their tty if connected
-export const dispatch_key = (key: {char: string, scan_code: number}) => {
+export const dispatch_key = (key: {char: string, scancode: number}) => {
+    // efi's backspace is what terminals send for ctrl+backspace
+    const text = key.char === "\b" ? KEYS.backspace : key.char || SCAN_CODES[key.scancode];
+
+    if (!text) {
+        return;
+    }
+
     for (const driver of drivers) {
-        driver.handle_key(key.char);
+        driver.handle_key(text);
     }
 }
 
