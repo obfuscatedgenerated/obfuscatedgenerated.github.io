@@ -100,6 +100,7 @@ export abstract class AbstractShellMemory {
 }
 
 export abstract class AbstractShell {
+    // shown in help, so should match the program name used to invoke the shell (e.g. "ash" for the ash shell)
     abstract name: string;
 
     abstract get memory(): AbstractShellMemory;
