@@ -112,13 +112,40 @@ JS_FUNCTION(js_efi_get_size) {
     return size;
 }
 
+JS_FUNCTION(js_efi_set_color) {
+    int32_t fg, bg;
+
+    if (JS_ToInt32(context, &fg, argv[0]) || JS_ToInt32(context, &bg, argv[1])) {
+        return JS_EXCEPTION;
+    }
+
+    if (fg < 0 || fg >= 16 || bg < 0 || bg >= 8) {
+        return JS_ThrowRangeError(context, "color out of range: %d, %d", fg, bg);
+    }
+
+    st->ConOut->SetAttribute(st->ConOut, fg | bg << 4);
+    return JS_UNDEFINED;
+}
+
+#define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
+
 static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("print", 1, js_efi_print),
         JS_CFUNC_DEF("clear", 0, js_efi_clear),
         JS_CFUNC_DEF("set_cursor", 2, js_efi_set_cursor),
         JS_CFUNC_DEF("get_cursor", 0, js_efi_get_cursor),
         JS_CFUNC_DEF("show_cursor", 1, js_efi_show_cursor),
-        JS_CFUNC_DEF("get_size", 0, js_efi_get_size)
+        JS_CFUNC_DEF("get_size", 0, js_efi_get_size),
+        JS_CFUNC_DEF("set_color", 2, js_efi_set_color),
+        EFI_COLOR(BLACK),
+        EFI_COLOR(BLUE),
+        EFI_COLOR(GREEN),
+        EFI_COLOR(CYAN),
+        EFI_COLOR(RED),
+        EFI_COLOR(MAGENTA),
+        EFI_COLOR(BROWN),
+        EFI_COLOR(LIGHTGRAY),
+        EFI_COLOR(BRIGHT),
 };
 
 // adds the efi object that holds the api to talk to uefi
