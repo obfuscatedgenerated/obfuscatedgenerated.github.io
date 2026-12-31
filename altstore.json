@@ -18,10 +18,19 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.14.5",
+          "buildVersion": "3.14.5",
+          "date": "2026-12-31T20:13:43Z",
+          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.4...v3.14.5",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.5/OllieOS-ios-3.14.5.ipa",
+          "size": 1287607,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.14.4",
           "buildVersion": "3.14.4",
           "date": "2026-12-31T19:56:39Z",
-          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.3...v3.14.4",
+          "localizedDescription": "More FS security fixes.\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.3...v3.14.4",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.4/OllieOS-ios-3.14.4.ipa",
           "size": 1287419,
           "minOSVersion": "15.0"
@@ -30,7 +39,7 @@
           "version": "3.14.3",
           "buildVersion": "3.14.3",
           "date": "2026-12-31T19:45:33Z",
-          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.2...v3.14.3",
+          "localizedDescription": "Unlocked reading and writing to the boot disk in UEFI + made some security fixes.\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.2...v3.14.3",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.3/OllieOS-ios-3.14.3.ipa",
           "size": 1287244,
           "minOSVersion": "15.0"
@@ -112,11 +121,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.14.4",
-      "versionDate": "2026-12-31T19:56:39Z",
-      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.3...v3.14.4",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.4/OllieOS-ios-3.14.4.ipa",
-      "size": 1287419
+      "version": "3.14.5",
+      "versionDate": "2026-12-31T20:13:43Z",
+      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.4...v3.14.5",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.5/OllieOS-ios-3.14.5.ipa",
+      "size": 1287607
     }
   ],
   "news": []
