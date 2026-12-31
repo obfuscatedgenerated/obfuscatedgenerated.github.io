@@ -50,7 +50,7 @@ def build_versions(releases):
 
         version = release["tag_name"].lstrip("v")
 
-        changes = (release.get("body") or "").split("<hr>\n<h3 align="center">\n<a href=\"https://altdirect.app")[0].strip()
+        changes = (release.get("body") or "").split("<hr>\n<h3 align=\"center\">\n<a href=\"https://altdirect.app")[0].strip()
 
         versions.append({
             "version": version,
