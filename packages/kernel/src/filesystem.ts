@@ -81,6 +81,28 @@ export const READ_PROTECTED_PATHS: readonly string[] = ["/etc/ssh", PRIVATE_STOR
 
 const is_within = (absolute_path: string, dir: string): boolean => absolute_path === dir || absolute_path.startsWith(`${dir}/`);
 
+// some disks ignore case, and spaces and dots on the ends of names, so /BIN and "/bin." can both mean /bin
+const get_comparable_parts = (path: string): string[] =>
+    path.split("/")
+        .map((part) => part.replace(/^ +|[ .]+$/g, "").toUpperCase().toLowerCase())
+        .filter((part) => part.length > 0);
+
+// FAT also gives long names a short version, e.g. PRIVIL~1 for privileged
+const could_be_same_name = (part: string, protected_part: string): boolean =>
+    part === protected_part || (protected_part.length > 8 && /~\d/.test(part));
+
+// deliberately loose, so only use this for refusing access, never for granting it
+const could_be_within = (absolute_path: string, protected_path: string, include_itself: boolean): boolean => {
+    const parts = get_comparable_parts(absolute_path);
+    const protected_parts = get_comparable_parts(protected_path);
+
+    if (parts.length < protected_parts.length || (!include_itself && parts.length === protected_parts.length)) {
+        return false;
+    }
+
+    return protected_parts.every((protected_part, index) => could_be_same_name(parts[index], protected_part));
+};
+
 /**
  * Kernel only. Whether userspace is refused changing an absolute path.
  * @param private_storage The process's own private storage (see {@link Kernel.get_private_storage_path}), which it may change.
@@ -90,7 +112,7 @@ export const is_write_protected = (absolute_path: string, private_storage: strin
         return false;
     }
 
-    return WRITE_PROTECTED_PATHS.some((protected_path) => is_within(absolute_path, protected_path));
+    return WRITE_PROTECTED_PATHS.some((protected_path) => could_be_within(absolute_path, protected_path, true));
 };
 
 /**
@@ -102,7 +124,7 @@ export const is_read_protected = (absolute_path: string, private_storage: string
         return false;
     }
 
-    return READ_PROTECTED_PATHS.some((protected_path) => absolute_path.startsWith(`${protected_path}/`));
+    return READ_PROTECTED_PATHS.some((protected_path) => could_be_within(absolute_path, protected_path, false));
 };
 
 /**

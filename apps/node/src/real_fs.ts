@@ -9,6 +9,11 @@ const root_dir = nodepath.resolve(appdata("ollieos/fs"));
 const readonly_list_path = nodepath.resolve(appdata("ollieos/fs_readonly_list.json"));
 
 const resolve_real_path = (in_path: string): string => {
+    // windows treats \ as a separator and : as special, which the kernel's path checks don't know about
+    if (process.platform === "win32" && /[\\:]/.test(in_path)) {
+        throw new Error(`Invalid path: ${in_path}`);
+    }
+
     const stripped_input = in_path.replace(/^[/\\]+/, "")
     const resolved_path = nodepath.resolve(root_dir, stripped_input);
 
