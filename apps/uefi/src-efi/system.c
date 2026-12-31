@@ -1,4 +1,5 @@
-#include <system.h>
+#include "system.h"
+#include <malloc.h>
 
 EFI_SYSTEM_TABLE *st;
 
@@ -69,4 +70,35 @@ void use_largest_text_mode(void) {
     }
 
     st->ConOut->SetMode(st->ConOut, best_mode);
+}
+
+uint64_t get_free_memory(void) {
+    UINTN map_size = 0, map_key, descriptor_size;
+    UINT32 descriptor_version;
+
+    // the first call only finds out how big the map is
+    st->BootServices->GetMemoryMap(&map_size, NULL, &map_key, &descriptor_size, &descriptor_version);
+
+    // allocating room for the map can add to it
+    map_size += descriptor_size * 4;
+    char *map = malloc(map_size);
+
+    if (map == NULL) {
+        return 0;
+    }
+
+    uint64_t free_bytes = 0;
+
+    if (st->BootServices->GetMemoryMap(&map_size, (EFI_MEMORY_DESCRIPTOR *)map, &map_key, &descriptor_size, &descriptor_version) == EFI_SUCCESS) {
+        for (UINTN offset = 0; offset < map_size; offset += descriptor_size) {
+            EFI_MEMORY_DESCRIPTOR *descriptor = (EFI_MEMORY_DESCRIPTOR *)(map + offset);
+
+            if (descriptor->Type == EfiConventionalMemory) {
+                free_bytes += descriptor->NumberOfPages * 4096;
+            }
+        }
+    }
+
+    free(map);
+    return free_bytes;
 }

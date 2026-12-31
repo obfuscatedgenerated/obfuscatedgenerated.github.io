@@ -165,6 +165,17 @@ JS_FUNCTION(js_efi_on_tick) {
     return JS_UNDEFINED;
 }
 
+JS_FUNCTION(js_efi_get_memory) {
+    JSMemoryUsage usage;
+    JS_ComputeMemoryUsage(JS_GetRuntime(context), &usage);
+
+    JSValue memory = JS_NewObject(context);
+    JS_SetPropertyStr(context, memory, "used", JS_NewFloat64(context, (double)usage.malloc_size));
+    JS_SetPropertyStr(context, memory, "free", JS_NewFloat64(context, (double)get_free_memory()));
+
+    return memory;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -180,6 +191,7 @@ static const JSCFunctionListEntry efi_properties[] = {
         JS_CFUNC_DEF("shutdown", 0, js_efi_shutdown),
         JS_CFUNC_DEF("reboot", 0, js_efi_reboot),
         JS_CFUNC_DEF("on_tick", 1, js_efi_on_tick),
+        JS_CFUNC_DEF("get_memory", 0, js_efi_get_memory),
         EFI_COLOR(BLACK),
         EFI_COLOR(BLUE),
         EFI_COLOR(GREEN),

@@ -51,4 +51,6 @@ declare const efi: {
     now(): number;
     shutdown(): void;
     reboot(): void;
+
+    get_memory(): {used: number, free: number};
 };
