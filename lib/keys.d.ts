@@ -21,6 +21,14 @@ export declare const KEYS: {
     readonly f2: "\u001BOQ";
     readonly f3: "\u001BOR";
     readonly f4: "\u001BOS";
+    readonly f5: "\u001B[15~";
+    readonly f6: "\u001B[17~";
+    readonly f7: "\u001B[18~";
+    readonly f8: "\u001B[19~";
+    readonly f9: "\u001B[20~";
+    readonly f10: "\u001B[21~";
+    readonly f11: "\u001B[23~";
+    readonly f12: "\u001B[24~";
     readonly ctrl_a: "\u0001";
     readonly ctrl_c: "\u0003";
     readonly ctrl_e: "\u0005";
