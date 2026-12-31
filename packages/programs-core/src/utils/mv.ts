@@ -88,8 +88,14 @@ export default {
             return 1;
         }
 
-        // protected paths (at either end) are moved through the kernel, asking the user first
-        if (await fs.is_protected(source) || await fs.is_protected(destination)) {
+        // a directory goes inside the destination if that exists, so that's the path that needs checking
+        let final_destination = destination;
+        if (await fs.dir_exists(source) && (ended_with_slash || await fs.dir_exists(destination))) {
+            final_destination = fs.join(destination, source.split("/").pop() as string);
+        }
+
+        // protected paths (at either end, or inside a directory being moved) are moved through the kernel, asking the user first
+        if (await fs.is_protected(source, "tree") || await fs.is_protected(final_destination, "tree")) {
             try {
                 await kernel.request_kernel_func("move_protected", `Move the protected path ${source} to ${destination}`, {source, destination, move_inside: ended_with_slash});
             } catch (e) {

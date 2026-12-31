@@ -82,8 +82,8 @@ export default {
         const is_dir = await fs.dir_exists(abs_path);
 
         try {
-            // protected paths are deleted through the kernel, asking the user first
-            if (await fs.is_protected(abs_path)) {
+            // protected paths, and directories with one inside, are deleted through the kernel, asking the user first
+            if (await fs.is_protected(abs_path, "tree")) {
                 await kernel.request_kernel_func("delete_protected", `Delete the protected path ${abs_path}`, {path: abs_path, recursive: flags.recursive, force: flags.force});
                 return 0;
             }

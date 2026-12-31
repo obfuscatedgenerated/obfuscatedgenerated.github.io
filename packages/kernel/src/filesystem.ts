@@ -103,6 +103,14 @@ const could_be_within = (absolute_path: string, protected_path: string, include_
     return protected_parts.every((protected_part, index) => could_be_same_name(parts[index], protected_part));
 };
 
+// whether a protected path could be somewhere inside a directory. as loose as could_be_within, so the same applies
+const could_contain = (absolute_path: string, protected_path: string): boolean => {
+    const parts = get_comparable_parts(absolute_path);
+    const protected_parts = get_comparable_parts(protected_path);
+
+    return parts.length < protected_parts.length && parts.every((part, index) => could_be_same_name(part, protected_parts[index]));
+};
+
 /**
  * Kernel only. Whether userspace is refused changing an absolute path.
  * @param private_storage The process's own private storage (see {@link Kernel.get_private_storage_path}), which it may change.
@@ -114,6 +122,13 @@ export const is_write_protected = (absolute_path: string, private_storage: strin
 
     return WRITE_PROTECTED_PATHS.some((protected_path) => could_be_within(absolute_path, protected_path, true));
 };
+
+/**
+ * Kernel only. Whether userspace is refused moving, deleting or replacing an absolute path, as it's either protected or has something protected inside it.
+ * @param private_storage The process's own private storage (see {@link Kernel.get_private_storage_path}), which it may change.
+ */
+export const is_tree_protected = (absolute_path: string, private_storage: string | null = null): boolean =>
+    is_write_protected(absolute_path, private_storage) || WRITE_PROTECTED_PATHS.some((protected_path) => could_contain(absolute_path, protected_path));
 
 /**
  * Kernel only. Whether userspace is refused reading an absolute path.
@@ -209,9 +224,10 @@ export interface UserspaceFileSystem {
     is_readonly(path: string): Promise<boolean>;
     /**
      * Whether the kernel protects a path from this program, so changing it (or reading it, with access "read") needs a kernel func the user allows.
+     * Use access "tree" before moving or deleting something, as that is also refused for a directory with a protected path inside it.
      * Unlike {@link is_readonly}, this is about the path itself rather than a file's read-only flag. A program's own private storage is never protected from it.
      */
-    is_protected(path: string, access?: "write" | "read"): Promise<boolean>;
+    is_protected(path: string, access?: "write" | "read" | "tree"): Promise<boolean>;
     exists(path: string): Promise<boolean>;
     dir_exists(path: string): Promise<boolean>;
     join(base_dir: string, ...paths: string[]): string;
@@ -422,6 +438,17 @@ export abstract class AbstractFileSystem implements MirrorSource {
             return absolute_path;
         };
 
+        // moving, deleting or replacing a directory would do the same to any protected paths inside it
+        const check_tree_for_writing = (path: string): string => {
+            const absolute_path = self.absolute(path, process.cwd);
+
+            if (is_tree_protected(absolute_path, get_private_storage())) {
+                throw new ReadOnlyError(absolute_path);
+            }
+
+            return absolute_path;
+        };
+
         // read protect even more locked down paths
         const check_path_for_reading = (path: string): string => {
             const absolute_path = self.absolute(path, process.cwd);
@@ -458,10 +485,12 @@ export abstract class AbstractFileSystem implements MirrorSource {
                 enumerable: true
             },
             is_protected: {
-                value: async (path: string, access: "write" | "read" = "write") => {
+                value: async (path: string, access: "write" | "read" | "tree" = "write") => {
                     try {
                         if (access === "read") {
                             check_path_for_reading(path);
+                        } else if (access === "tree") {
+                            check_tree_for_writing(path);
                         } else {
                             check_path_for_writing(path);
                         }
@@ -483,16 +512,16 @@ export abstract class AbstractFileSystem implements MirrorSource {
             get_root: { value: () => self.get_root(), enumerable: true },
             write_file: {
                 value: (path: string, data: string | Uint8Array, force?: boolean) =>
-                    self.write_file(check_path_for_writing(path), data, force),
+                    self.write_file(check_tree_for_writing(path), data, force),
                 enumerable: true
             },
             delete_file: {
-                value: (path: string) => self.delete_file(check_path_for_writing(path)),
+                value: (path: string) => self.delete_file(check_tree_for_writing(path)),
                 enumerable: true
             },
             move_file: {
                 value: (path: string, new_path: string) => {
-                    return self.move_file(check_path_for_writing(path), check_path_for_writing(new_path));
+                    return self.move_file(check_tree_for_writing(path), check_tree_for_writing(new_path));
                 },
                 enumerable: true
             },
@@ -501,12 +530,22 @@ export abstract class AbstractFileSystem implements MirrorSource {
                 enumerable: true
             },
             delete_dir: {
-                value: (path: string, recursive?: boolean) => self.delete_dir(check_path_for_writing(path), recursive),
+                value: (path: string, recursive?: boolean) => self.delete_dir(check_tree_for_writing(path), recursive),
                 enumerable: true
             },
             move_dir: {
-                value: (src: string, dest: string, move_inside?: boolean) => {
-                    return self.move_dir(check_path_for_writing(src), check_path_for_writing(dest), move_inside);
+                value: async (src: string, dest: string, move_inside?: boolean) => {
+                    const absolute_src = check_tree_for_writing(src);
+                    const absolute_dest = check_path_for_writing(dest);
+
+                    // it goes inside the destination if that exists, otherwise it becomes the destination
+                    check_tree_for_writing(self.join(absolute_dest, absolute_src.split("/").pop() as string));
+
+                    if (!await self.dir_exists(absolute_dest)) {
+                        check_tree_for_writing(absolute_dest);
+                    }
+
+                    return await self.move_dir(absolute_src, absolute_dest, move_inside);
                 },
                 enumerable: true
             },
