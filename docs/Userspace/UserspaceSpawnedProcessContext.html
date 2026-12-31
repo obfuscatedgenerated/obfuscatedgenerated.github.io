@@ -14,14 +14,14 @@
 <div class="tsd-comment tsd-typography"><p>The userspace proxy of a process the program spawned. The spawner is responsible for it, so unlike <a href="UserspaceOtherProcessContext.html" class="tsd-kind-interface">UserspaceOtherProcessContext</a>, it can kill it and listen for its exit.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">UserspaceSpawnedProcessContext</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#detaches_silently">detaches_silently</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#kill-1">kill</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">exit_code</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#add_exit_listener-1">add_exit_listener</a><span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">listener</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">exit_code</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#pid">pid</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#created_at">created_at</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Date</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#is_detached">is_detached</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#is_background">is_background</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#is_foreground">is_foreground</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#attachment">attachment</a><span class="tsd-signature-symbol">:</span> <a href="ProcessAttachment.html" class="tsd-signature-type tsd-kind-enum">ProcessAttachment</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#source_command">source_command</a><span class="tsd-signature-symbol">:</span> <a href="ParsedCommandLine.html" class="tsd-signature-type tsd-kind-interface">ParsedCommandLine</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#program_path">program_path</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
-<section class="tsd-panel tsd-hierarchy" data-refl="566">
+<section class="tsd-panel tsd-hierarchy" data-refl="564">
 <h4>Hierarchy (<a href="../hierarchy.html#UserspaceSpawnedProcessContext">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="UserspaceOtherProcessContext.html" class="tsd-signature-type tsd-kind-interface">UserspaceOtherProcessContext</a>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">UserspaceSpawnedProcessContext</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L396">packages/kernel/src/processes.ts:396</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L396">packages/kernel/src/processes.ts:396</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -59,7 +59,7 @@
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">exit_code</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L400">packages/kernel/src/processes.ts:400</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L400">packages/kernel/src/processes.ts:400</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="add_exit_listener"><code class="tsd-tag">Fire And Forget</code><span>add_<wbr/>exit_<wbr/>listener</span><a href="#add_exit_listener" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -72,7 +72,7 @@
 <li><span><span class="tsd-kind-parameter">listener</span>: <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">exit_code</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L401">packages/kernel/src/processes.ts:401</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L401">packages/kernel/src/processes.ts:401</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -80,49 +80,49 @@
 <h3 class="tsd-anchor-link" id="detaches_silently"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>detaches_<wbr/>silently</span><a href="#detaches_silently" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">detaches_silently</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L399">packages/kernel/src/processes.ts:399</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L399">packages/kernel/src/processes.ts:399</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="pid"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>pid</span><a href="#pid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">pid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#pid">pid</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L366">packages/kernel/src/processes.ts:366</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L366">packages/kernel/src/processes.ts:366</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="created_at"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>created_<wbr/>at</span><a href="#created_at" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">created_at</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Date</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#created_at">created_at</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L367">packages/kernel/src/processes.ts:367</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L367">packages/kernel/src/processes.ts:367</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="is_detached"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>is_<wbr/>detached</span><a href="#is_detached" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">is_detached</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#is_detached">is_detached</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L368">packages/kernel/src/processes.ts:368</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L368">packages/kernel/src/processes.ts:368</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="is_background"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>is_<wbr/>background</span><a href="#is_background" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">is_background</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#is_background">is_background</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L369">packages/kernel/src/processes.ts:369</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L369">packages/kernel/src/processes.ts:369</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="is_foreground"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>is_<wbr/>foreground</span><a href="#is_foreground" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">is_foreground</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#is_foreground">is_foreground</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L370">packages/kernel/src/processes.ts:370</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L370">packages/kernel/src/processes.ts:370</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="attachment"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>attachment</span><a href="#attachment" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">attachment</span><span class="tsd-signature-symbol">:</span> <a href="ProcessAttachment.html" class="tsd-signature-type tsd-kind-enum">ProcessAttachment</a></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#attachment">attachment</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L371">packages/kernel/src/processes.ts:371</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L371">packages/kernel/src/processes.ts:371</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="source_command"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>source_<wbr/>command</span><a href="#source_command" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">source_command</span><span class="tsd-signature-symbol">:</span> <a href="ParsedCommandLine.html" class="tsd-signature-type tsd-kind-interface">ParsedCommandLine</a></div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#source_command">source_command</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L372">packages/kernel/src/processes.ts:372</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L372">packages/kernel/src/processes.ts:372</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="program_path"><code class="tsd-tag">Readonly</code> <code class="tsd-tag">Sync</code><span>program_<wbr/>path</span><a href="#program_path" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">program_path</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -131,7 +131,7 @@ Programs can use it to find files that ship beside them, wherever they are run f
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="UserspaceOtherProcessContext.html">UserspaceOtherProcessContext</a>.<a href="UserspaceOtherProcessContext.html#program_path">program_path</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L378">packages/kernel/src/processes.ts:378</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L378">packages/kernel/src/processes.ts:378</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

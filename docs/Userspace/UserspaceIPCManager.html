@@ -15,7 +15,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">UserspaceIPCManager</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-call-signature" href="#service_register-1">service_register</a><span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">on_connection</span><span class="tsd-signature-symbol">:</span> <a href="IPCServiceOnConnectionCallback.html" class="tsd-signature-type tsd-kind-type-alias">IPCServiceOnConnectionCallback</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#service_unregister-1">service_unregister</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#service_lookup-1">service_lookup</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#create_channel-1">create_channel</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">service_name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#destroy_channel-1">destroy_channel</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">channel_id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#channel_listen-1">channel_listen</a><span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">channel_id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">listener</span><span class="tsd-signature-symbol">:</span> <a href="IPCChannelListener.html" class="tsd-signature-type tsd-kind-type-alias">IPCChannelListener</a><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">drain_queue</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#channel_unlisten-1">channel_unlisten</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">channel_id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">listener</span><span class="tsd-signature-symbol">:</span> <a href="IPCChannelListener.html" class="tsd-signature-type tsd-kind-type-alias">IPCChannelListener</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#channel_send-1">channel_send</a><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">channel_id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">unknown</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L54">packages/kernel/src/processes.ts:54</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L54">packages/kernel/src/processes.ts:54</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -48,7 +48,7 @@
 <li><span><span class="tsd-kind-parameter">on_connection</span>: <a href="IPCServiceOnConnectionCallback.html" class="tsd-signature-type tsd-kind-type-alias">IPCServiceOnConnectionCallback</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L57">packages/kernel/src/processes.ts:57</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L57">packages/kernel/src/processes.ts:57</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="service_unregister"><code class="tsd-tag">Fire And Forget</code><span>service_<wbr/>unregister</span><a href="#service_unregister" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -61,7 +61,7 @@
 <li><span><span class="tsd-kind-parameter">name</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L58">packages/kernel/src/processes.ts:58</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L58">packages/kernel/src/processes.ts:58</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="service_lookup"><code class="tsd-tag">Await</code><span>service_<wbr/>lookup</span><a href="#service_lookup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -80,7 +80,7 @@
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L59">packages/kernel/src/processes.ts:59</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L59">packages/kernel/src/processes.ts:59</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="create_channel"><code class="tsd-tag">Await</code><span>create_<wbr/>channel</span><a href="#create_channel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -99,7 +99,7 @@
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L60">packages/kernel/src/processes.ts:60</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L60">packages/kernel/src/processes.ts:60</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="destroy_channel"><code class="tsd-tag">Fire And Forget</code><span>destroy_<wbr/>channel</span><a href="#destroy_channel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -112,7 +112,7 @@
 <li><span><span class="tsd-kind-parameter">channel_id</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L61">packages/kernel/src/processes.ts:61</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L61">packages/kernel/src/processes.ts:61</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="channel_listen"><code class="tsd-tag">Await</code><span>channel_<wbr/>listen</span><a href="#channel_listen" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -133,7 +133,7 @@
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L62">packages/kernel/src/processes.ts:62</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L62">packages/kernel/src/processes.ts:62</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="channel_unlisten"><code class="tsd-tag">Await</code><span>channel_<wbr/>unlisten</span><a href="#channel_unlisten" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -153,7 +153,7 @@
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L63">packages/kernel/src/processes.ts:63</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L63">packages/kernel/src/processes.ts:63</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="channel_send"><code class="tsd-tag">Await</code><span>channel_<wbr/>send</span><a href="#channel_send" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -173,7 +173,7 @@
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4e62707a6bcd529ab2b387d12426bb98b367773d/packages/kernel/src/processes.ts#L64">packages/kernel/src/processes.ts:64</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/blob/4118c31af1923bd5ee58e9e0473e845a65a51cb4/packages/kernel/src/processes.ts#L64">packages/kernel/src/processes.ts:64</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
