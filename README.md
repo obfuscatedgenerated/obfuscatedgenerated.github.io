@@ -12,11 +12,13 @@ The historical changelog is available in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Platform ports
+## Platforms
 
-### [Node.js](https://github.com/obfuscatedgenerated/ollieos_node)
+### [Web (primary)](./apps/web)
 
-### [iOS](https://github.com/obfuscatedgenerated/ollieos_ios)
+### [Node.js](./apps/node)
+
+### [iOS](./apps/ios)
 
 ---
 
