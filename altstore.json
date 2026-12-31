@@ -18,10 +18,19 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.14.0",
+          "buildVersion": "3.14.0",
+          "date": "2026-12-31T16:22:07Z",
+          "localizedDescription": "OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. Files are only kept in memory for now. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.\n\nThe Node.js version can now be downloaded from the release instead of cloning the repo, and `update` updates it in place.\n\nAdded the `free` command to show memory usage.\n\n`help` no longer lists shell syntax for every shell. Use `help ash` for how to use variables, exit codes, background commands and ifs.\n\n`edit` is now a core program, so it's included in the lean distro.\n\nThe default .ash_profile only shows the changelog if the `changelog` command is installed. It is updated automatically if you never edited it (see previous changelog for manual edit, which has been retroactively updated to include this guard).\n\nFixed the lean distro showing an error at login about a missing motd.\n\nFor TypeScript packages, the `UserspaceTerminal` type is now called `UserspaceTTY`. The old name is still available as a deprecated alias.\n\nHave a wonderful 2027!\n\n\n<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.13.0...v3.14.0",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.0/OllieOS-ios-3.14.0.ipa",
+          "size": 1286997,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.13.0",
           "buildVersion": "3.13.0",
           "date": "2026-12-30T19:21:30Z",
-          "localizedDescription": "Added `test` to test an expression, returning exit code 0 if true and 1 if false.\n\nAdded if, else if, and else into ash scripts.\n\nAdded the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.\n\nAdded the `changelog` command to read the latest, all, or a specific version of the changelog.\n\nThe latest changelog is shown at login automatically if the version changed since the last login.\n\nAdded automatic migration of .ash_profile and .ashrc if they are unedited.\n\nIf you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.\n\nIf you never edited them, they will be migrated automatically.\n\n`.ashrc` - add to the start\n```\npersist --load\n```\n\n`.ash_profile` - add to the end\n```\npersist --load CHANGELOG_SEEN\nif test $VERSION > $CHANGELOG_SEEN\n    echo\n    echo \"A new version has released since last login:\"\n\n    changelog\n    persist CHANGELOG_SEEN $VERSION\nend\n```",
+          "localizedDescription": "Added `test` to test an expression, returning exit code 0 if true and 1 if false.\r\n\r\nAdded if, else if, and else into ash scripts.\r\n\r\nAdded the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.\r\n\r\nAdded the `changelog` command to read the latest, all, or a specific version of the changelog.\r\n\r\nThe latest changelog is shown at login automatically if the version changed since the last login.\r\n\r\nAdded automatic migration of .ash_profile and .ashrc if they are unedited.\r\n\r\nIf you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.\r\n\r\nIf you never edited them, they will be migrated automatically.\r\n\r\n`.ashrc` - add to the start\r\n```\r\npersist --load\r\n```\r\n\r\n`.ash_profile` - add to the end\r\n```\r\nif test exists /bin/changelog.json\r\n    persist --load CHANGELOG_SEEN\r\n    if test $VERSION > $CHANGELOG_SEEN\r\n        echo\r\n        echo \"A new version has released since last login:\"\r\n\r\n        changelog\r\n        persist CHANGELOG_SEEN $VERSION\r\n    end\r\nend\r\n```\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.12.0...v3.13.0",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.13.0/OllieOS-ios-3.13.0.ipa",
           "size": 1281530,
           "minOSVersion": "15.0"
@@ -30,7 +39,7 @@
           "version": "3.12.0",
           "buildVersion": "3.12.0",
           "date": "2026-12-29T00:41:45Z",
-          "localizedDescription": "Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).\n\nCtrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.\n\nThe browser's own paste now works in the terminal, including on phones.\n\nFor privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.",
+          "localizedDescription": "Terminals have been rebuilt. The kernel now has a real TTY, and what it is shown on (the page, a window, SSH, telnet, Node, or a virtual machine's host) connects to it (terminal drivers).\r\n\r\nCtrl+C now stops programs that have hung over SSH and telnet, and Ctrl+L now works as expected.\r\n\r\nThe browser's own paste now works in the terminal, including on phones.\r\n\r\nFor privileged programs, `sdk.AbstractTerminal` and `sdk.lazy` have been removed. Use `process.create_tty` to make a terminal.\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.11.2...v3.12.0",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.12.0/OllieOS-ios-3.12.0.ipa",
           "size": 1241748,
           "minOSVersion": "15.0"
@@ -39,7 +48,7 @@
           "version": "3.11.2",
           "buildVersion": "3.11.2",
           "date": "2026-12-28T20:02:51Z",
-          "localizedDescription": "OllieOS 3.11.2",
+          "localizedDescription": "<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.11.1...v3.11.2",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.2/OllieOS-ios-3.11.2.ipa",
           "size": 1150538,
           "minOSVersion": "15.0"
@@ -48,7 +57,7 @@
           "version": "3.11.1",
           "buildVersion": "3.11.1",
           "date": "2026-12-28T01:57:48Z",
-          "localizedDescription": "OllieOS 3.11.1",
+          "localizedDescription": "<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.11.0...v3.11.1",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.11.1/OllieOS-ios-3.11.1.ipa",
           "size": 1150530,
           "minOSVersion": "15.0"
@@ -67,11 +76,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.13.0",
-      "versionDate": "2026-12-30T19:21:30Z",
-      "versionDescription": "Added `test` to test an expression, returning exit code 0 if true and 1 if false.\n\nAdded if, else if, and else into ash scripts.\n\nAdded the persist command to persist variable values across sessions without having to touch .ash_profile or .ashrc.\n\nAdded the `changelog` command to read the latest, all, or a specific version of the changelog.\n\nThe latest changelog is shown at login automatically if the version changed since the last login.\n\nAdded automatic migration of .ash_profile and .ashrc if they are unedited.\n\nIf you have edited your .ashrc or .ash_profile, either add these changes manually, or delete them to have them migrated automatically.\n\nIf you never edited them, they will be migrated automatically.\n\n`.ashrc` - add to the start\n```\npersist --load\n```\n\n`.ash_profile` - add to the end\n```\npersist --load CHANGELOG_SEEN\nif test $VERSION > $CHANGELOG_SEEN\n    echo\n    echo \"A new version has released since last login:\"\n\n    changelog\n    persist CHANGELOG_SEEN $VERSION\nend\n```",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.13.0/OllieOS-ios-3.13.0.ipa",
-      "size": 1281530
+      "version": "3.14.0",
+      "versionDate": "2026-12-31T16:22:07Z",
+      "versionDescription": "OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. Files are only kept in memory for now. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.\n\nThe Node.js version can now be downloaded from the release instead of cloning the repo, and `update` updates it in place.\n\nAdded the `free` command to show memory usage.\n\n`help` no longer lists shell syntax for every shell. Use `help ash` for how to use variables, exit codes, background commands and ifs.\n\n`edit` is now a core program, so it's included in the lean distro.\n\nThe default .ash_profile only shows the changelog if the `changelog` command is installed. It is updated automatically if you never edited it (see previous changelog for manual edit, which has been retroactively updated to include this guard).\n\nFixed the lean distro showing an error at login about a missing motd.\n\nFor TypeScript packages, the `UserspaceTerminal` type is now called `UserspaceTTY`. The old name is still available as a deprecated alias.\n\nHave a wonderful 2027!\n\n\n<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.13.0...v3.14.0",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.14.0/OllieOS-ios-3.14.0.ipa",
+      "size": 1286997
     }
   ],
   "news": []
