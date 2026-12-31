@@ -13,9 +13,11 @@ A terminal-based port of [OllieOS](https://github.com/obfuscatedgenerated/obfusc
 
 ## Installation
 
+You need Node.js 22 or newer.
+
+Download `OllieOS-node` from the [latest release](https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/latest) and unzip it. Then, in the unzipped folder:
+
 ```bash
-git clone https://github.com/obfuscatedgenerated/ollieos_node.git
-cd ollieos_node
 npm install
 ```
 
@@ -32,7 +34,7 @@ For best results, use a modern terminal with support for ANSI escape codes and S
 To start without clearing the terminal (useful for debugging):
 
 ```bash
-npm run start:no-clear
+npm start -- --no-clear
 ```
 
 ---
@@ -42,13 +44,13 @@ npm run start:no-clear
 The Node.js wrapper provides additional utilities available within the OS:
 
 - `appdata` – Opens the [app data directory](#editing-files).
-- `update` – [Updates OllieOS](#updating-only-the-os) to the latest version (not the wrapper).
+- `update` – [Updates OllieOS](#updating) to the latest version.
 
 ---
 
 ## Adding `ollieos` to Your PATH
 
-Use `npm link` to make `ollieos` globally available:
+In the unzipped folder, use `npm link` to make `ollieos` globally available:
 
 ```bash
 npm link
@@ -66,36 +68,27 @@ Pass `--no-clear` to skip terminal clearing:
 ollieos --no-clear
 ```
 
+<!-- TODO: put back once piped input works again
+
 You can pipe commands split by newlines into OllieOS:
 
 ```bash
 echo "cat credits.txt" | ollieos
 ```
 
+-->
+
 To remove the global link:
 
 ```bash
-npm rm --global ollieos_node
+npm rm --global ollieos
 ```
 
 ---
 
 ## Updating
 
-To update both the wrapper and OS:
-
-```bash
-git pull origin main
-npm install
-```
-
-### Updating Only the OS
-
-```bash
-npm update ollieos
-```
-
-Or use the `update` program built into the OS and restart.
+Run the `update` program, then restart OllieOS. Your files are [kept separately](#editing-files), so they aren't affected.
 
 ---
 
@@ -112,3 +105,18 @@ To open the `fs` directory in your file explorer from within OllieOS, use the `a
 You can directly edit these files, and changes will reflect in OllieOS.
 
 **Note:** Files should use **CRLF** line endings. No conversion is done to avoid corrupting binary files.
+
+---
+
+## Running From Source
+
+You need [pnpm](https://pnpm.io) as well.
+
+```bash
+git clone https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io.git
+cd obfuscatedgenerated.github.io
+pnpm install
+pnpm --filter @ollieos/node start
+```
+
+To build what goes in the release, run `pnpm --filter @ollieos/node build`. It ends up in `apps/node/dist`.
