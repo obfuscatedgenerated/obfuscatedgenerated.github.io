@@ -2,40 +2,10 @@
 #include <quickjs.h>
 
 #include "system.h"
+#include "js_api.h"
 
 extern const char os_bundle[];
 extern const char os_bundle_end[];
-
-static JSValue js_console_log(JSContext *context, JSValueConst this_value, int argc, JSValueConst *argv) {
-    for (int index = 0; index < argc; index++) {
-        const char *text = JS_ToCString(context, argv[index]);
-
-        if (text == NULL) {
-            return JS_EXCEPTION;
-        }
-
-        serial_print(index > 0 ? " " : "");
-        serial_print(text);
-        JS_FreeCString(context, text);
-    }
-
-    serial_print("\r\n");
-    return JS_UNDEFINED;
-}
-
-// console logs output to the serial port (which qemu forwards to stdout)
-static void add_console(JSContext *context) {
-    const char *methods[] = {"log", "info", "warn", "error", "debug"};
-    JSValue console = JS_NewObject(context);
-
-    for (size_t index = 0; index < sizeof(methods) / sizeof(methods[0]); index++) {
-        JS_SetPropertyStr(context, console, methods[index], JS_NewCFunction(context, js_console_log, methods[index], 1));
-    }
-
-    JSValue global = JS_GetGlobalObject(context);
-    JS_SetPropertyStr(context, global, "console", console);
-    JS_FreeValue(context, global);
-}
 
 void rejection_tracker(JSContext *ctx, JSValueConst promise, JSValueConst reason, bool is_handled, void *opaque) {
     if (!is_handled) {
@@ -65,7 +35,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system_table) {
     JS_SetMaxStackSize(runtime, 96 * 1024);
 
     JSContext *context = JS_NewContext(runtime);
-    add_console(context);
+    add_js_api(context);
 
     JSValue result = JS_Eval(context, os_bundle, os_bundle_end - os_bundle, "ollieos.js", JS_EVAL_TYPE_MODULE);
 
