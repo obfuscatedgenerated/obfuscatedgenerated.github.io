@@ -1,10 +1,12 @@
 import {ANSI, ansi_escape_regex} from "@ollieos/lib/ansi";
 import {parse_args} from "@ollieos/lib/args";
 import type { Program, ArgDescriptions } from "@ollieos/kernel/types";
+import {UserspaceTerminal} from "@ollieos/kernel/term_ctl";
+import {Remote} from "@ollieos/kernel/rpc";
 
 
 // deferred to prevent double printing of header if program has to re-execute itself
-const header = (term, includes_mounted: boolean) => {
+const header = (term: Remote<UserspaceTerminal>, includes_mounted: boolean, shell_name?: string) => {
     // write header
 
     if (!includes_mounted) {
@@ -12,10 +14,9 @@ const header = (term, includes_mounted: boolean) => {
     }
 
     term.writeln(`For help on a specific command, type ${ANSI.PREFABS.program_name}help${ANSI.STYLE.reset_all} [command].`)
-    term.writeln(`The exit code of the most recently executed program is stored in the ${ANSI.PREFABS.variable_name}$?${ANSI.STYLE.reset_all} variable.`)
-    term.writeln(`You can set variables with the syntax ${ANSI.PREFABS.variable_name}variable${ANSI.STYLE.reset_all}=value and unset them with ${ANSI.PREFABS.program_name}unset${ANSI.STYLE.reset_all}.`)
-    term.writeln(`To persist the variables, define them in the ${ANSI.PREFABS.file_path}.ollierc${ANSI.STYLE.reset_all} file in your ${ANSI.PREFABS.dir_name}home${ANSI.STYLE.reset_all} directory.`)
-    term.writeln(`You can run commands in the background by appending ${ANSI.STYLE.bold}${ANSI.FG.magenta}&${ANSI.STYLE.reset_all} to the end of the command.`)
+    if (shell_name) {
+        term.writeln(`For the shell's syntax, type ${ANSI.PREFABS.program_name}help ${shell_name}${ANSI.STYLE.reset_all}.`);
+    }
     term.write("\n");
 }
 
@@ -80,7 +81,7 @@ export default {
             if (flags.single_column) {
                 // FORMAT THE PROGRAMS INTO 1 COLUMN
 
-                header(term, includes_mounted);
+                header(term, includes_mounted, shell?.name);
                 term.writeln(programs_fmt.join("\n"));
             } else {
                 // FORMAT THE PROGRAMS INTO 2 COLUMNS
@@ -144,7 +145,7 @@ export default {
 
 
                 // write the programs to the terminal
-                header(term, includes_mounted);
+                header(term, includes_mounted, shell?.name);
                 term.writeln(paired_programs.join("\n"));
             }
 

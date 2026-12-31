@@ -15,6 +15,13 @@ export default {
             "--login": "Start the shell as a login shell. Don't pass this flag manually, it's handled by the system.",
             "--no-scripts": "Do not run any startup scripts like .ashrc or .ash_profile.",
             "workdir": "The working directory to start in. Set after scripts are run. Defaults to the working directory ash was invoked from.",
+        },
+        "Syntax:": {
+            "name=value": "Set a variable. Use unset to remove it, or persist to keep it for next time.",
+            "$name": "Use a variable's value.",
+            "$?": "The exit code of the last program that ran.",
+            "command &": "Run a command in the background.",
+            "if / else if / else / end": "Run commands depending on an exit code. Only in scripts.",
         }
     },
     compat: "3.0.0",
