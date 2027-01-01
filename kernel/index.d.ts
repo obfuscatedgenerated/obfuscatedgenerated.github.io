@@ -252,6 +252,10 @@ export interface EndReasonPanic {
     debug_info?: string;
 }
 export type EndReason = EndReasonPower | EndReasonPanic;
+export declare const HEADER_REGEX: RegExp;
+export declare const parse_header: (code: string) => ProgramMetadata | null;
+export declare const read_program_json_metadata: (fs: AbstractFileSystem, code_path: string) => Promise<ProgramMetadata | null>;
+export declare const get_program_metadata: (fs: AbstractFileSystem, code_path: string) => Promise<ProgramMetadata | null>;
 /**
  * Interface for interacting with the kernel.
  *
