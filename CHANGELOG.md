@@ -2,6 +2,30 @@
 
 Major versions and the minor versions that added something worth mentioning. Patch releases and anything not listed are in the tags and git history.
 
+## 3.15.0: Contain yourself
+
+Programs can now keep their metadata in a header at the top of their `.js` file, so a program is a single file you can copy anywhere and run. The latest version of `pkgbuild` adds the header for you.
+
+```js
+/* <ollieos>{"name": "hello", "description": "Says hello.", "usage_suffix": "", "arg_descriptions": {}, "compat": "3.0.0"}</ollieos> */
+```
+
+For compatability with older OS versions, the JSON files are still emitted by default, and you should submit them to the repo still. Newer OS versions also still fall back to JSON files to support packages not yet rebuilt.
+
+Built-in programs use headers too, so there are no longer any `.json` files in `/bin`.
+
+Virtual machines now run entirely in their own isothread, including their kernel. Nothing inside one can reach the host, and one that gets stuck no longer freezes the page. 
+
+If updating a package fails, such as from losing connection, the old version is now kept. Previously, it could be removed with nothing to replace it.
+
+The UEFI version now saves your files to the drive it booted from. Function keys and Ctrl shortcuts also work on real hardware.
+
+Programs can no longer get around protected paths by moving or deleting the directory they're in, or by writing the path differently on systems that ignore case. `erase_all` is no longer available to userspace programs.
+
+The default .ash_profile now checks for `/bin/changelog.js` instead of `/bin/changelog.json`. It is updated automatically if you never edited it. If you have, change that line yourself, or the changelog won't show at login.
+
+Builtin programs can now be built on a program package or distro level, which can allow you to add more to existing deployments or your UEFI installation.
+
 ## 3.14.0: Bare metal
 
 OllieOS now runs without an operating system! The UEFI version boots straight from a USB stick, using QuickJS and the lean distro. This marks a major milestone in the development of the OS as we begin to approach its 5th year. See the README in `apps/uefi` for how to run it.
