@@ -1,4 +1,5 @@
 import {ANSI} from "@ollieos/lib/ansi";
+import {parse_header} from "@ollieos/lib/program_header";
 import type {KernelFuncData} from "@ollieos/kernel/types";
 import type {UserspaceKernel} from "@ollieos/kernel";
 import type {AbstractFileSystem, UserspaceFileSystem} from "@ollieos/kernel/filesystem";
@@ -11,8 +12,17 @@ const {STYLE, PREFABS, FG} = ANSI;
 
 interface ProgramFiles {
     js: Uint8Array;
-    json: Uint8Array;
+    // only for programs without a metadata header in their code
+    json?: Uint8Array;
 }
+
+/**
+ * Reads a program's metadata from the header in its code, or its .json if it has no header. Null if it has neither.
+ */
+export const read_program_metadata = ({js, json}: ProgramFiles): {name?: unknown} | null => {
+    const decoder = new TextDecoder();
+    return parse_header(decoder.decode(js)) ?? (json ? JSON.parse(decoder.decode(json)) : null);
+};
 
 // a package's files for LIB_DIR/<package>/, by path inside it
 type PackageFiles = Record<string, Uint8Array>;
@@ -203,25 +213,28 @@ export const kernel_funcs = {
         }
 
         const fs = kernel.get_fs();
-        const decoder = new TextDecoder();
 
         for (const [name, files] of install) {
             if (!is_valid_program_name(name)) {
                 throw new Error(`Illegal program name '${name}'`);
             }
 
-            if (!(files?.js instanceof Uint8Array) || !(files.json instanceof Uint8Array)) {
-                throw new TypeError(`Program '${name}' must have .js and .json contents`);
+            if (!(files?.js instanceof Uint8Array) || (files.json !== undefined && !(files.json instanceof Uint8Array))) {
+                throw new TypeError(`Program '${name}' must have .js contents, and .json contents if it has any`);
             }
 
-            let metadata: unknown;
+            let metadata: {name?: unknown} | null;
             try {
-                metadata = JSON.parse(decoder.decode(files.json));
+                metadata = read_program_metadata(files);
             } catch {
                 throw new Error(`Program metadata for '${name}' is not valid JSON`);
             }
 
-            if ((metadata as {name?: unknown} | null)?.name !== name) {
+            if (!metadata) {
+                throw new Error(`Program '${name}' has no metadata`);
+            }
+
+            if (metadata.name !== name) {
                 throw new Error(`Program metadata for '${name}' has a different name`);
             }
 
@@ -282,7 +295,10 @@ export const kernel_funcs = {
 
             for (const [name, files] of install) {
                 await fs.write_file(`${BIN_DIR}/${name}.js`, files.js, true);
-                await fs.write_file(`${BIN_DIR}/${name}.json`, files.json, true);
+
+                if (files.json) {
+                    await fs.write_file(`${BIN_DIR}/${name}.json`, files.json, true);
+                }
             }
         } catch (e) {
             // the new files go first, so there is always space for the old ones

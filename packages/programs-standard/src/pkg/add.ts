@@ -1,9 +1,10 @@
 import {graph_query, is_valid_pkg_file_path, is_valid_pkg_name, is_valid_pkg_version, json_convert_dep_sets_to_arrs, PROGRAMS_MANIFEST, repo_query, triggers} from "./index";
 
 import {ANSI} from "@ollieos/lib/ansi";
+import {parse_header} from "@ollieos/lib/program_header";
 import {ProgramMainData} from "@ollieos/kernel/types"
 import {remove_subcommand} from "./remove";
-import {apply_pkg_batch, bin_name_taken, create_pkg_batch, type PkgBatch} from "./batch";
+import {apply_pkg_batch, bin_name_taken, create_pkg_batch, type PkgBatch, read_program_metadata} from "./batch";
 
 // extract from ANSI to make code less verbose
 const {STYLE, PREFABS, FG} = ANSI;
@@ -181,8 +182,15 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
         const file_map = new Map<string, Uint8Array>();
         let download_failed = false;
 
+        // the .json of a program with a metadata header is only there for older versions of pkg
+        const decoder = new TextDecoder();
+        const is_unneeded_json = (file: string): boolean => {
+            const code = file.includes("/") || !file.endsWith(".json") ? undefined : file_map.get(file.replace(/\.json$/, ".js"));
+            return code !== undefined && parse_header(decoder.decode(code)) !== null;
+        };
+
         for (const file of content_list) {
-            if (file === "") {
+            if (file === "" || is_unneeded_json(file)) {
                 continue;
             }
 
@@ -205,20 +213,16 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
             continue;
         }
 
-        // programs are top level <name>.js + <name>.json pairs, these go flat into BIN_DIR
-        const decoder = new TextDecoder();
+        // programs are top level .js files with a metadata header or a <name>.json, these go flat into BIN_DIR
         const program_names: string[] = [];
         let program_error: string | null = null;
 
         for (const file of file_map.keys()) {
-            if (file.includes("/") || !file.endsWith(".json")) {
+            if (file.includes("/") || !file.endsWith(".js")) {
                 continue;
             }
 
-            const program_name = file.slice(0, -".json".length);
-            if (!file_map.has(`${program_name}.js`)) {
-                continue;
-            }
+            const program_name = file.slice(0, -".js".length);
 
             if (program_name === "" || program_name === "." || program_name === ".." || program_name.includes("\\")) {
                 program_error = `Illegal program name '${program_name}'.`;
@@ -232,13 +236,18 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
             }
 
             try {
-                const program_metadata = JSON.parse(decoder.decode(file_map.get(file)));
+                const program_metadata = read_program_metadata({js: file_map.get(file)!, json: file_map.get(`${program_name}.json`)});
+                if (!program_metadata) {
+                    program_error = `Program '${program_name}' has no metadata. Please build the package with a newer version of pkgbuild.`;
+                    break;
+                }
+
                 if (program_metadata.name !== program_name) {
-                    program_error = `Program metadata ${file} has name '${program_metadata.name}', expected '${program_name}'.`;
+                    program_error = `Program metadata of ${file} has name '${program_metadata.name}', expected '${program_name}'.`;
                     break;
                 }
             } catch (e) {
-                program_error = `Could not parse program metadata ${file}: ${e.message}`;
+                program_error = `Could not parse program metadata of ${file}: ${e.message}`;
                 break;
             }
 
@@ -257,15 +266,6 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         if (program_error) {
             term.writeln(`${PREFABS.error}${program_error}${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
-            continue;
-        }
-
-        // old pkgbuild output has top level .js files with no matching <program>.json
-        const has_unpaired_js = [...file_map.keys()].some((file) => !file.includes("/") && file.endsWith(".js") && !program_names.includes(file.slice(0, -".js".length)));
-        if (has_unpaired_js) {
-            term.writeln(`${PREFABS.error}Package '${pkg_name}' uses the old package layout. Please build the package with a newer version of pkgbuild.${STYLE.reset_all}`);
             error_count++;
             term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
             continue;
@@ -317,7 +317,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         // programs go to BIN_DIR when the batch is applied
         for (const program_name of program_names) {
-            batch.install.set(program_name, {js: file_map.get(`${program_name}.js`)!, json: file_map.get(`${program_name}.json`)!});
+            batch.install.set(program_name, {js: file_map.get(`${program_name}.js`)!, json: file_map.get(`${program_name}.json`)});
         }
 
         // everything else goes to the package dir in LIB_DIR at the same time

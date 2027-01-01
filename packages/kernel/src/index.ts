@@ -36,6 +36,7 @@ import {collect_completions} from "@ollieos/lib/completions";
 import {LEGACY_PACKAGE_BACKUP_ROOT, MIGRATION_PATH, type MigrationState} from "@ollieos/lib/pkg_migration";
 import {AbstractIsoThreadManager} from "./isothreads";
 import {import_module_source} from "@ollieos/lib/module_source";
+import {parse_header} from "@ollieos/lib/program_header";
 import {LoopbackIsoThreadManager} from "./isothreads/loopback";
 import {type DiskInfo, type GuestSpec, type GuestSystem, Hypervisor, type UserspaceGuest} from "./hypervisor";
 
@@ -374,30 +375,6 @@ export interface EndReasonPanic {
 
 export type EndReason = EndReasonPower | EndReasonPanic;
 
-// header stores program metadata in a js comment wrapped in <ollieos> tags, so it can be read without executing the code
-export const HEADER_REGEX = /^\s*(?:\/\*|\/\/)\s*<ollieos>([^]*?)<\/ollieos>/i;
-export const parse_header = (code: string): ProgramMetadata | null => {
-    const match = code.match(HEADER_REGEX);
-    if (!match) {
-        return null;
-    }
-
-    const json = match[1].trim();
-    try {
-        const parsed = JSON.parse(json);
-        if (typeof parsed !== "object" || parsed === null) {
-            console.error("Program header JSON is not an object:", parsed);
-            return null;
-        }
-
-        // TODO: should it check here? or just let it fail in usages (which it hopefully should already do)
-        return parsed as ProgramMetadata;
-    } catch (e) {
-        console.error("Failed to parse program header JSON:", e);
-        return null;
-    }
-}
-
 export const read_program_json_metadata = async (fs: AbstractFileSystem, code_path: string): Promise<ProgramMetadata | null> => {
     const metadata_path = code_path.replace(/\.js$/, ".json");
     if (await fs.exists(metadata_path)) {
@@ -423,7 +400,7 @@ export const read_program_json_metadata = async (fs: AbstractFileSystem, code_pa
 // first checks for a built in header, if not looks for a .json file next to the code, if not returns null
 export const get_program_metadata = async (fs: AbstractFileSystem, code_path: string): Promise<ProgramMetadata | null> => {
     const code = await fs.read_file(code_path) as string;
-    const header_metadata = parse_header(code);
+    const header_metadata = parse_header(code) as ProgramMetadata | null;
 
     if (header_metadata) {
         return header_metadata;
