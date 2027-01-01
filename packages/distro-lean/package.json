@@ -6,6 +6,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build:programs": "node ../../bin/build_programs.mjs",
     "typecheck": "tsc"
   },
   "dependencies": {

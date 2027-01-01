@@ -5,12 +5,15 @@ import path from "node:path";
 
 import * as esbuild from "esbuild";
 
-import {add_program_headers, get_builtin_manifest, get_builtins, get_main_options, get_output_files, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
+import {add_program_headers, get_builtin_manifest, get_main_options, get_output_files, get_programs, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
 import {get_licenses} from "./licenses.mjs";
 import {read_file_in, serve} from "./serve.mjs";
 
 const DIST_DIR = path.join(ROOT, "dist");
 const WEB_DIR = path.join(ROOT, "apps/web");
+
+// the builtins are the programs of the distro the site uses
+const DISTRO_DIR = path.join(ROOT, "packages/distro-full");
 
 const DEV_PORT = 3005;
 
@@ -39,7 +42,7 @@ const build_site = async () => {
     const [main, worker, programs] = await Promise.all([
         esbuild.build(get_main_options()),
         esbuild.build(get_worker_options()),
-        esbuild.build(get_programs_options(get_builtins())),
+        esbuild.build(get_programs_options(get_programs(DISTRO_DIR))),
     ]);
 
     const program_files = await add_program_headers(new Map(get_output_files(programs)));
@@ -129,7 +132,7 @@ const serve_dev_site = async () => {
             }
         }),
         watch("worker", get_worker_options({dev: true}), () => tell_pages("page")),
-        watch("programs", get_programs_options(get_builtins(), {dev: true}), () => tell_pages("programs"), add_program_headers),
+        watch("programs", get_programs_options(get_programs(DISTRO_DIR), {dev: true}), () => tell_pages("programs"), add_program_headers),
     ]);
 
     const get_file = async (file_path) => {

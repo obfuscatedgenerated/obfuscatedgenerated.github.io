@@ -74,21 +74,32 @@ export const get_programs_options = (programs, {dev = false} = {}) => ({
     format: "esm",
 });
 
-/**
- * The entry point of each builtin, by name. Every builtin is listed in the index of its package.
- */
-export const get_builtins = () => {
-    const builtins = {};
-    for (const programs_dir of ["programs-core/src", "programs-standard/src", "portfolio/src/programs"]) {
-        const src_dir = path.join(ROOT, "packages", programs_dir);
-        const index = readFileSync(path.join(src_dir, "index.ts"), "utf8");
+const read_package = (package_dir) => JSON.parse(readFileSync(path.join(package_dir, "package.json"), "utf8"));
 
-        for (const [, name, import_path] of index.matchAll(/^export \* as (\w+) from "(.+)";\r?$/gm)) {
-            builtins[name] = path.join(src_dir, import_path);
-        }
+/**
+ * The entry point of each program in a package, by name. A package of programs says where its index is with "ollieos.programs" in its package.json, and every program is listed there. For any other package (e.g. a distro), it is the programs of the packages it depends on.
+ */
+export const get_programs = (package_dir) => {
+    const {ollieos, dependencies = {}} = read_package(package_dir);
+
+    if (!ollieos?.programs) {
+        const program_packages = Object.keys(dependencies)
+            .filter((name) => name.startsWith("@ollieos/"))
+            .map((name) => path.join(ROOT, "packages", name.slice("@ollieos/".length)))
+            .filter((dependency_dir) => read_package(dependency_dir).ollieos?.programs);
+
+        return Object.assign({}, ...program_packages.map(get_programs));
     }
 
-    return builtins;
+    const index_path = path.join(package_dir, ollieos.programs);
+    const index = readFileSync(index_path, "utf8");
+
+    const programs = {};
+    for (const [, name, import_path] of index.matchAll(/^export \* as (\w+) from "(.+)";\r?$/gm)) {
+        programs[name] = path.join(path.dirname(index_path), import_path);
+    }
+
+    return programs;
 };
 
 /**
