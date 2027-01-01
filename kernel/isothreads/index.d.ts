@@ -36,6 +36,14 @@ export declare abstract class AbstractIsoThreadManager {
      * Returns null for a kind that can't, in which case the guest runs its programs without isolation.
      */
     create_sibling(): AbstractIsoThreadManager | null;
+    /**
+     * Starts a thread for the kernel of a guest (see run_guest_kernel), so that nothing on the guest can reach the host, not even its own kernelspace programs.
+     * Returns null for a kind that can't, in which case the guest's kernel runs alongside the host's.
+     */
+    start_guest_kernel(): {
+        endpoint: KernelEndpoint;
+        terminate(): void;
+    } | null;
     terminate_all(): void;
     /**
      * Runs a program's completion generator in a warm thread for that program. Never throws: a failing, hanging or crashed completion just gives no completions.

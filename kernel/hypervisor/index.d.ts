@@ -169,6 +169,7 @@ interface GuestOptions {
 }
 /**
  * A guest kernel and everything it runs on: a disk (a directory of the host's filesystem by default), a console shown in a host terminal, and isothreads of its own.
+ * Where isothreads can run a kernel, the guest's kernel is in one too. Otherwise (or when it is given drivers, which can't leave the host) it runs alongside the host's, and kernelspace programs on its disk aren't isolated from the host.
  * A reboot from inside boots a new kernel on the same disk, so one guest can span several kernels.
  *
  * @group Kernel (Privileged)
