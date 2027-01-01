@@ -57,7 +57,7 @@ export const boot_ios = async (on_init_spawned?: (kernel: Kernel) => Promise<voi
 
     // create isothread manager if workers are available
     const version = document.body.dataset.version || "unknown";
-    const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`) : undefined;
+    const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`, `public/script/guest_kernel.bundle.js?v=${version}`) : undefined;
 
     const term_driver = new XTermTerminalDriver({
         cursorBlink: true,

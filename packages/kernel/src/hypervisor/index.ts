@@ -8,6 +8,7 @@ import type {AbstractNetworkManager} from "../network";
 import type {AbstractPlatformAPI} from "../platform";
 import {finalise_userspace_proxy, type sync_members} from "../rpc";
 import {ScopedFileSystem} from "./scoped_fs";
+import {type IsolatedGuest, run_isolated_guest} from "./isolated_guest";
 import {BridgedTerminalDriver} from "./bridged_term";
 
 /**
@@ -263,6 +264,7 @@ interface GuestOptions {
 
 /**
  * A guest kernel and everything it runs on: a disk (a directory of the host's filesystem by default), a console shown in a host terminal, and isothreads of its own.
+ * Where isothreads can run a kernel, the guest's kernel is in one too. Otherwise (or when it is given drivers, which can't leave the host) it runs alongside the host's, and kernelspace programs on its disk aren't isolated from the host.
  * A reboot from inside boots a new kernel on the same disk, so one guest can span several kernels.
  *
  * @group Kernel (Privileged)
@@ -274,7 +276,7 @@ export class Guest {
     readonly #options: GuestOptions;
 
     // the kernel currently running, if any
-    #kernel: Kernel | null = null;
+    #kernel: Pick<Kernel, "power_off" | "reboot"> | IsolatedGuest | null = null;
 
     #current_run: Promise<EndReason> | null = null;
     #boot_count = 0;
@@ -370,9 +372,6 @@ export class Guest {
         // what is made here (rather than given by the caller) is disposed here
         const disk = drivers.fs ? await drivers.fs(host_fs, this.#options.disk.root) : await ScopedFileSystem.create(host_fs, {root: this.#options.disk.root});
 
-        const term = new TTY();
-        const terminal_driver = drivers.term ? drivers.term(guest_console, power_off) : new BridgedTerminalDriver(guest_console, {on_escape: power_off});
-
         try {
             await this.#prepare_disk(disk);
 
@@ -381,6 +380,57 @@ export class Guest {
                 return {kind: "power_off", reboot: false};
             }
 
+            return await this.#run_isolated(disk, power_off) ?? await this.#run_in_realm(disk, power_off);
+        } finally {
+            this.#kernel = null;
+
+            if (!drivers.fs && disk instanceof ScopedFileSystem) {
+                disk.dispose();
+            }
+
+            // hand the console back as it was before the guest used it (e.g. a visible cursor). it may already be gone if the host is shutting down
+            try {
+                guest_console.reset();
+            } catch (e) {
+                console.warn("Failed to reset a guest's console:", e);
+            }
+        }
+    }
+
+    // null if the guest's kernel can't have its own thread
+    async #run_isolated(disk: AbstractFileSystem, power_off: () => void): Promise<EndReason | null> {
+        const {console: guest_console, drivers, owned_isothread_manager} = this.#options;
+
+        // drivers only exist in this realm, so a guest using any has to as well. setup doesn't matter, as it has already run
+        const {fs, term, isothread_manager, wm, net_manager, platform} = drivers;
+        if (fs || term || isothread_manager || wm || net_manager || platform) {
+            return null;
+        }
+
+        const thread = owned_isothread_manager?.start_guest_kernel();
+        if (!thread) {
+            return null;
+        }
+
+        const guest = run_isolated_guest(thread, {
+            disk,
+            guest_console,
+            version: this.#host.get_env_info().version,
+            on_escape: power_off,
+        });
+
+        this.#kernel = guest;
+        return await guest.ended;
+    }
+
+    async #run_in_realm(disk: AbstractFileSystem, power_off: () => void): Promise<EndReason> {
+        const {console: guest_console, drivers} = this.#options;
+
+        // what is made here (rather than given by the caller) is disposed here
+        const term = new TTY();
+        const terminal_driver = drivers.term ? drivers.term(guest_console, power_off) : new BridgedTerminalDriver(guest_console, {on_escape: power_off});
+
+        try {
             // only now, as this takes over the console's keys
             term.connect(terminal_driver);
 
@@ -399,21 +449,8 @@ export class Guest {
 
             return await kernel.boot();
         } finally {
-            this.#kernel = null;
-
             if (!drivers.term) {
                 term.dispose();
-            }
-
-            if (!drivers.fs && disk instanceof ScopedFileSystem) {
-                disk.dispose();
-            }
-
-            // hand the console back as it was before the guest used it (e.g. a visible cursor). it may already be gone if the host is shutting down
-            try {
-                guest_console.reset();
-            } catch (e) {
-                console.warn("Failed to reset a guest's console:", e);
             }
         }
     }

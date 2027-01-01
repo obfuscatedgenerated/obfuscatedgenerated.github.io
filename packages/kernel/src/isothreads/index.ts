@@ -224,6 +224,14 @@ export abstract class AbstractIsoThreadManager {
         return null;
     }
 
+    /**
+     * Starts a thread for the kernel of a guest (see run_guest_kernel), so that nothing on the guest can reach the host, not even its own kernelspace programs.
+     * Returns null for a kind that can't, in which case the guest's kernel runs alongside the host's.
+     */
+    start_guest_kernel(): {endpoint: KernelEndpoint, terminate(): void} | null {
+        return null;
+    }
+
     terminate_all() {
         for (const thread of this.#threads.values()) {
             thread.terminate();

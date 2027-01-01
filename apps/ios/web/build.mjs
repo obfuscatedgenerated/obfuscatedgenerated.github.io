@@ -4,7 +4,7 @@ import path from "node:path";
 
 import * as esbuild from "esbuild";
 
-import {get_main_options, get_output_files, get_worker_options} from "../../../bin/bundle.mjs";
+import {get_guest_kernel_options, get_main_options, get_output_files, get_worker_options} from "../../../bin/bundle.mjs";
 
 const [out_dir] = process.argv.slice(2);
 if (!out_dir) {
@@ -14,6 +14,7 @@ if (!out_dir) {
 const results = await Promise.all([
     esbuild.build(get_main_options({entry: path.join(import.meta.dirname, "src/index.ts")})),
     esbuild.build(get_worker_options()),
+    esbuild.build(get_guest_kernel_options({entry: path.join(import.meta.dirname, "src/guest_kernel.ts")})),
 ]);
 
 for (const [file_path, contents] of results.flatMap(get_output_files)) {

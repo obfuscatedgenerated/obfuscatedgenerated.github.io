@@ -86,7 +86,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     const net_manager = new PorterBridgeNetworkManager();
 
     // create isothread manager if workers are available
-    const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`) : undefined;
+    const itm = typeof Worker !== "undefined" ? new WebIsoThreadManager(`public/script/isothread_worker.bundle.js?v=${version}`, `public/script/guest_kernel.bundle.js?v=${version}`) : undefined;
 
     const term_driver = new XTermTerminalDriver({
         cursorBlink: true,

@@ -14,16 +14,19 @@ export class WebIsoThreadManager extends AbstractIsoThreadManager {
     }
 
     readonly #entry_url: string;
+    readonly #guest_kernel_url: string | undefined;
     readonly #workers: WebWorkerIsoThreadManager;
     readonly #frames: WebFrameIsoThreadManager;
 
     /**
      * @param entry_url URL of the isothread entry bundle, which both workers and frames run.
+     * @param guest_kernel_url URL of the guest kernel bundle. Without one, guest kernels run alongside the host's.
      */
-    constructor(entry_url: string) {
+    constructor(entry_url: string, guest_kernel_url?: string) {
         super();
         this.#entry_url = entry_url;
-        this.#workers = new WebWorkerIsoThreadManager(entry_url);
+        this.#guest_kernel_url = guest_kernel_url;
+        this.#workers = new WebWorkerIsoThreadManager(entry_url, guest_kernel_url);
         this.#frames = new WebFrameIsoThreadManager(entry_url);
     }
 
@@ -36,7 +39,11 @@ export class WebIsoThreadManager extends AbstractIsoThreadManager {
 
     create_sibling(): AbstractIsoThreadManager {
         // its own host frame, so its workers share nothing with this manager's
-        return new WebIsoThreadManager(this.#entry_url);
+        return new WebIsoThreadManager(this.#entry_url, this.#guest_kernel_url);
+    }
+
+    start_guest_kernel(): {endpoint: KernelEndpoint, terminate(): void} | null {
+        return this.#workers.start_guest_kernel();
     }
 
     _start(source: string, found: FoundProgram, entry: ThreadEntry, process: ProcessContext | null, loopback = false): {endpoint: KernelEndpoint, terminate(): void} {

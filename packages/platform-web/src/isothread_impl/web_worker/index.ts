@@ -21,6 +21,7 @@ export class WebWorkerIsoThreadManager extends AbstractIsoThreadManager {
     }
 
     readonly #worker_url: string;
+    readonly #guest_kernel_url: string | undefined;
     readonly #ready: Promise<HostReady>;
 
     // only created once a program needs it
@@ -30,10 +31,12 @@ export class WebWorkerIsoThreadManager extends AbstractIsoThreadManager {
 
     /**
      * @param worker_url URL of the isothread worker bundle. It is fetched as text, as a sandboxed iframe can't create a worker from a URL on the os's origin.
+     * @param guest_kernel_url URL of the guest kernel bundle, fetched when the first guest starts. Without one, guest kernels run alongside the host's.
      */
-    constructor(worker_url: string) {
+    constructor(worker_url: string, guest_kernel_url?: string) {
         super();
         this.#worker_url = worker_url;
+        this.#guest_kernel_url = guest_kernel_url;
         this.#ready = this.#create_host(false);
     }
 
@@ -82,20 +85,37 @@ export class WebWorkerIsoThreadManager extends AbstractIsoThreadManager {
         this.#loopback_ready = null;
     }
 
-    // every post goes through one .then on the same promise, so a terminate can never overtake its spawn
-    #post_to_host(loopback: boolean, build_message: (worker_source: string) => object, transfer: Transferable[] = []): Promise<void> {
-        return this.#host(loopback).then(({frame, worker_source}) => {
+    #post_to_host(loopback: boolean, message: object, transfer: Transferable[] = []): Promise<void> {
+        return this.#host(loopback).then(({frame}) => {
             // the frame's origin is opaque so it can't be named, but we post to the window we created rather than one we looked up
-            frame.contentWindow?.postMessage(build_message(worker_source), "*", transfer);
+            frame.contentWindow?.postMessage(message, "*", transfer);
         });
     }
 
     _start(source: string, found: FoundProgram, entry: ThreadEntry, process: ProcessContext | null, loopback = false): {endpoint: KernelEndpoint, terminate(): void} {
+        const source_url = found.code_path ?? found.metadata.name;
+        return this.#start_worker(loopback, async (worker_source) => ({worker_source, start_message: {source, source_url, entry}}));
+    }
+
+    start_guest_kernel(): {endpoint: KernelEndpoint, terminate(): void} | null {
+        const guest_kernel_url = this.#guest_kernel_url;
+        if (guest_kernel_url === undefined) {
+            return null;
+        }
+
+        return this.#start_worker(false, async (program) => {
+            const guest_kernel = await fetch_entry_source(guest_kernel_url);
+            return {worker_source: guest_kernel, start_message: {sources: {program, guest_kernel}}};
+        });
+    }
+
+    #start_worker(loopback: boolean, prepare: (program_worker_source: string) => Promise<{worker_source: string, start_message: object}>): {endpoint: KernelEndpoint, terminate(): void} {
         const id = this.#next_id++;
         const channel = new MessageChannel();
-        const source_url = found.code_path ?? found.metadata.name;
 
-        this.#post_to_host(loopback, (worker_source) => ({type: "spawn", id, worker_source, source, source_url, entry}), [channel.port2])
+        const spawned = this.#host(loopback)
+            .then(({worker_source}) => prepare(worker_source))
+            .then((worker) => this.#post_to_host(loopback, {type: "spawn", id, ...worker}, [channel.port2]))
             .catch((error) => {
                 // the host never came up, so answer as the program would have, or the session would wait forever
                 const exit_message: RPCProgramToKernelMessage = {type: "exit", exit_code: 1, error: serialise_error(error)};
@@ -106,7 +126,8 @@ export class WebWorkerIsoThreadManager extends AbstractIsoThreadManager {
             // messages queue on the port until the worker picks up the other end
             endpoint: endpoint_from_message_port<RPCKernelToProgramMessage, RPCProgramToKernelMessage>(channel.port1),
             terminate: () => {
-                this.#post_to_host(loopback, () => ({type: "terminate", id})).catch(() => {});
+                // after the spawn, or the host wouldn't know the worker yet
+                void spawned.then(() => this.#post_to_host(loopback, {type: "terminate", id})).catch(() => {});
                 channel.port1.close();
             },
         };

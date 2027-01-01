@@ -5,7 +5,7 @@ import path from "node:path";
 
 import * as esbuild from "esbuild";
 
-import {add_program_headers, get_builtin_manifest, get_main_options, get_output_files, get_programs, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
+import {add_program_headers, get_builtin_manifest, get_guest_kernel_options, get_main_options, get_output_files, get_programs, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
 import {get_licenses} from "./licenses.mjs";
 import {read_file_in, serve} from "./serve.mjs";
 
@@ -39,14 +39,15 @@ const get_index_html = () => {
 };
 
 const build_site = async () => {
-    const [main, worker, programs] = await Promise.all([
+    const [main, worker, guest_kernel, programs] = await Promise.all([
         esbuild.build(get_main_options()),
         esbuild.build(get_worker_options()),
+        esbuild.build(get_guest_kernel_options()),
         esbuild.build(get_programs_options(get_programs(DISTRO_DIR))),
     ]);
 
     const program_files = await add_program_headers(new Map(get_output_files(programs)));
-    const files = new Map([...get_output_files(main), ...get_output_files(worker), ...program_files]);
+    const files = new Map([...[main, worker, guest_kernel].flatMap(get_output_files), ...program_files]);
     files.set("public/bin/manifest.json", get_builtin_manifest(files));
     files.set("public/script/3rdpartylicenses.txt", get_licenses());
     files.set("index.html", get_index_html());
@@ -132,6 +133,8 @@ const serve_dev_site = async () => {
             }
         }),
         watch("worker", get_worker_options({dev: true}), () => tell_pages("page")),
+        // the main build contains the kernel too, so that is what reloads the page for a change to it
+        watch("guest_kernel", get_guest_kernel_options({dev: true}), () => undefined),
         watch("programs", get_programs_options(get_programs(DISTRO_DIR), {dev: true}), () => tell_pages("programs"), add_program_headers),
     ]);
 

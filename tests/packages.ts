@@ -13,6 +13,22 @@ interface TestPackage {
     missing_files?: string[];
 }
 
+// runs a virtual machine from an image with the code in init as its init program
+const get_machine_program = (name: string) => `
+    const fs = kernel.get_fs();
+    const image = "/home/${name}_image";
+    await fs.make_dir(image + "/boot");
+    await fs.make_dir(image + "/bin");
+    await fs.write_file(image + "/boot/init", "init");
+    const metadata = JSON.stringify({name: "init", space: "kernel", compat: "3.0.0"});
+    await fs.write_file(image + "/bin/init.js", "/*<ollieos>" + metadata + "</ollieos>*/" + String.fromCharCode(10) + init);
+
+    const guest = await kernel.create_guest({disk: "${name}", install: {image}});
+    const reason = await guest.run();
+    term.writeln("ended: " + reason.kind);
+    return 0;
+`;
+
 // oldest version first
 const PACKAGES: { [name: string]: { [version: string]: TestPackage } } = {
     "words": {
@@ -64,6 +80,24 @@ const PACKAGES: { [name: string]: { [version: string]: TestPackage } } = {
 
             // more than fits in localstorage, after a file that does
             files: {"new.txt": "new", "too_big.txt": "x".repeat(5_000_000)},
+        },
+    },
+    // each makes a virtual machine whose init is a kernelspace program of its own
+    "machines": {
+        "1.0.0": {
+            programs: {
+                // tells the host's console what it can reach
+                escapes: `
+                    const init = "export const main = async ({kernel, term}) => {" +
+                        "term.writeln('page: ' + typeof document + ', origin: ' + self.origin);" +
+                        "await new Promise((resolve) => setTimeout(resolve, 2000)); kernel.power_off(); return 0; };";
+                    ${get_machine_program("escapes")}
+                `,
+                stuck: `
+                    const init = "export const main = async ({term}) => { term.writeln('stuck'); await new Promise((resolve) => setTimeout(resolve, 200)); for (;;); };";
+                    ${get_machine_program("stuck")}
+                `,
+            },
         },
     },
     "endless": {
