@@ -1,7 +1,15 @@
 import {polyfill_timers} from "./timers";
 import {polyfill_text_encoding} from "./text_encoding";
+import {set_source_loader} from "@ollieos/lib/module_source";
 
 export const apply_polyfills = () => {
+    // polyfill module loading
+    set_source_loader(async (source, source_url) => {
+        const {evaluated, exports} = efi.load_module(source, source_url);
+        await evaluated;
+        return exports;
+    });
+
     polyfill_timers();
     polyfill_text_encoding();
 

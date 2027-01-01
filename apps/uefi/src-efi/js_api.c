@@ -346,6 +346,33 @@ JS_FUNCTION(js_efi_get_info) {
     return info;
 }
 
+JS_FUNCTION(js_efi_load_module) {
+    size_t length;
+    const char *source = JS_ToCStringLen(context, &length, argv[0]);
+
+    const char *source_url = JS_ToCString(context, argv[1]);
+
+    JSValue compilation = JS_Eval(context, source, length, source_url, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+    if (JS_IsException(compilation)) {
+        return JS_EXCEPTION;
+    }
+
+    JSModuleDef *module = JS_VALUE_GET_PTR(compilation);
+    JSValue promise = JS_EvalFunction(context, compilation);
+
+    if (JS_IsException(promise)) {
+        return JS_EXCEPTION;
+    }
+
+    JSValue exports = JS_GetModuleNamespace(context, module);
+
+    JSValue result = JS_NewObject(context);
+    JS_SetPropertyStr(context, result, "evaluated", promise);
+    JS_SetPropertyStr(context, result, "exports", exports);
+
+    return result;
+}
+
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -385,6 +412,8 @@ static const JSCFunctionListEntry efi_properties[] = {
         EFI_COLOR(BROWN),
         EFI_COLOR(LIGHTGRAY),
         EFI_COLOR(BRIGHT),
+
+        JS_CFUNC_DEF("load_module", 2, js_efi_load_module)
 };
 
 // adds the efi object that holds the api to talk to uefi
