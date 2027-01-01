@@ -374,6 +374,70 @@ export interface EndReasonPanic {
 
 export type EndReason = EndReasonPower | EndReasonPanic;
 
+// header stores program metadata in a js comment wrapped in <ollieos> tags, so it can be read without executing the code
+export const HEADER_REGEX = /^\s*(?:\/\*|\/\/)\s*<ollieos>([^]*?)<\/ollieos>/i;
+export const parse_header = (code: string): ProgramMetadata | null => {
+    const match = code.match(HEADER_REGEX);
+    if (!match) {
+        return null;
+    }
+
+    const json = match[1].trim();
+    try {
+        const parsed = JSON.parse(json);
+        if (typeof parsed !== "object" || parsed === null) {
+            console.error("Program header JSON is not an object:", parsed);
+            return null;
+        }
+
+        // TODO: should it check here? or just let it fail in usages (which it hopefully should already do)
+        return parsed as ProgramMetadata;
+    } catch (e) {
+        console.error("Failed to parse program header JSON:", e);
+        return null;
+    }
+}
+
+export const read_program_json_metadata = async (fs: AbstractFileSystem, code_path: string): Promise<ProgramMetadata | null> => {
+    const metadata_path = code_path.replace(/\.js$/, ".json");
+    if (await fs.exists(metadata_path)) {
+        try {
+            const metadata_str = await fs.read_file(metadata_path) as string;
+            const metadata = JSON.parse(metadata_str);
+
+            if (typeof metadata !== "object" || metadata === null) {
+                console.error("Program metadata JSON is not an object:", metadata);
+                return null;
+            }
+
+            return metadata as ProgramMetadata;
+        } catch (e) {
+            console.error("Failed to parse program metadata JSON:", e);
+            return null;
+        }
+    }
+
+    return null;
+}
+
+// first checks for a built in header, if not looks for a .json file next to the code, if not returns null
+export const get_program_metadata = async (fs: AbstractFileSystem, code_path: string): Promise<ProgramMetadata | null> => {
+    const code = await fs.read_file(code_path) as string;
+    const header_metadata = parse_header(code);
+
+    if (header_metadata) {
+        return header_metadata;
+    }
+
+    const json_metadata = await read_program_json_metadata(fs, code_path);
+    if (json_metadata) {
+        return json_metadata;
+    }
+
+    console.warn(`No metadata found for program at ${code_path}`);
+    return null;
+}
+
 /**
  * Interface for interacting with the kernel.
  *
@@ -579,48 +643,44 @@ export class Kernel {
             return null;
         }
 
-        const fs = this.get_fs();
-
         for (const { dir } of PROGRAM_SEARCH_DIRS) {
-            const metadata_path = `${dir}/${name}.json`;
-            if (!(await fs.exists(metadata_path))) {
-                continue;
-            }
-
-            try {
-                const metadata = JSON.parse(await fs.read_file(metadata_path) as string) as ProgramMetadata;
-                const code_path = `${dir}/${name}.js`;
-                const has_code_file = await fs.exists(code_path);
-
-                return {code_path: has_code_file ? code_path : null, metadata, display_name: metadata.name};
-            } catch (e) {
-                console.error(`Failed to parse metadata for program ${name} in ${dir}:`, e);
-                return null;
+            const found = await this.#find_program_in_dir(dir, name);
+            if (found) {
+                return found;
             }
         }
 
         return null;
     }
 
-    // a program run by path is its .js and .json files, given with or without the .js. it is never a builtin
+    async #find_program_in_dir(dir: string, name: string): Promise<FoundProgram | null> {
+        const fs = this.get_fs();
+        const code_path = `${dir}/${name}.js`;
+
+        // virtual programs have no code file to read a header from, only a .json
+        const has_code_file = await fs.exists(code_path);
+        const metadata = has_code_file ? await get_program_metadata(fs, code_path) : await read_program_json_metadata(fs, code_path);
+
+        return metadata && {code_path: has_code_file ? code_path : null, metadata, display_name: metadata.name};
+    }
+
+    // a program run by path, not a builtin
     async #find_program_by_path(path: string, cwd: string): Promise<FoundProgram | null> {
         const fs = this.get_fs();
 
         const base_path = fs.absolute(path.replace(/\.js$/, ""), cwd);
         const code_path = `${base_path}.js`;
-        const metadata_path = `${base_path}.json`;
 
-        if (!(await fs.exists(code_path)) || !(await fs.exists(metadata_path))) {
+        if (!(await fs.exists(code_path))) {
             return null;
         }
 
-        try {
-            const metadata = JSON.parse(await fs.read_file(metadata_path) as string) as ProgramMetadata;
-            return {code_path, metadata, display_name: `${metadata.name} (${path})`};
-        } catch (e) {
-            console.error(`Failed to parse metadata for program at ${path}:`, e);
+        const metadata = await get_program_metadata(fs, code_path);
+        if (!metadata) {
             return null;
         }
+
+        return {code_path, metadata, display_name: base_path.slice(1)};
     }
 
     /**
@@ -658,25 +718,22 @@ export class Kernel {
         const programs: ListedProgram[] = [];
         const seen_names = new Set<string>();
 
+        // TODO: this now reads every program file which is slow, should add a cache. how to invalidate? hash or add timestamps?
+
         // one directory at a time, as a program in an earlier one hides any of the same name in a later one
         for (const { dir, builtin } of PROGRAM_SEARCH_DIRS) {
             if (!(await fs.dir_exists(dir))) {
                 continue;
             }
 
-            const names = (await fs.list_dir(dir))
-                .filter((file) => file.endsWith(".json"))
-                .map((file) => file.slice(0, -".json".length))
+            // a program can have a .js, a .json or both, so the set stops it being listed twice
+            const files = (await fs.list_dir(dir)).filter((file) => /\.(js|json)$/.test(file));
+            const names = [...new Set(files.map((file) => file.replace(/\.(js|json)$/, "")))]
                 .filter((name) => !seen_names.has(name));
 
             const found = await Promise.all(names.map(async (name): Promise<ListedProgram | null> => {
-                try {
-                    const metadata = JSON.parse(await fs.read_file(`${dir}/${name}.json`) as string) as ProgramMetadata;
-                    return {name, metadata, builtin, supported: this.#get_missing_requirements(metadata).length === 0};
-                } catch (e) {
-                    console.error(`Failed to parse metadata for program ${name} in ${dir}:`, e);
-                    return null;
-                }
+                const program = await this.#find_program_in_dir(dir, name);
+                return program && {name, metadata: program.metadata, builtin, supported: this.#get_missing_requirements(program.metadata).length === 0};
             }));
 
             for (const program of found) {
