@@ -5,7 +5,7 @@ import {Kernel, VirtualProgram} from "@ollieos/kernel";
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import { LocalStorageFS } from "@ollieos/platform-web/fs_impl/localstorage";
 import { OPFSFileSystem } from "@ollieos/platform-web/fs_impl/opfs";
-import {type BuiltinCodeSource, sync_builtin_code} from "./builtin_code";
+import {type BuiltinCodeSource, get_builtins_with_code, sync_builtin_code} from "./builtin_code";
 
 import {DOMWindowManager} from "@ollieos/platform-web/window_impl/dom";
 
@@ -67,7 +67,7 @@ export const boot_os = async (on_init_spawned?: (kernel: Kernel) => Promise<void
     }
 
     // create initial files
-    await distro_fs_setup(fs, builtin_programs);
+    await distro_fs_setup(fs, builtin_programs, await get_builtins_with_code(fs));
 
     // put the code of builtins that can run isolated into /bin
     const update_builtin_code = () => sync_builtin_code(fs, builtin_programs, web_builtin_code_source(version));

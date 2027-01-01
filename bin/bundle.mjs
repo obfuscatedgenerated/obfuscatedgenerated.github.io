@@ -92,6 +92,37 @@ export const get_builtins = () => {
 };
 
 /**
+ * Puts each program's metadata in a header at the top of its code, where the kernel reads it from (see packages/lib/src/program_header.ts). The metadata comes from running the built program, so programs can't touch the page outside of their functions.
+ * @param files The built files, by path in the site.
+ */
+export const add_program_headers = async (files) => {
+    for (const [file_path, contents] of files) {
+        if (!file_path.endsWith(".js")) {
+            continue;
+        }
+
+        const name = path.basename(file_path, ".js");
+        const {default: program} = await import(`data:text/javascript;base64,${contents.toString("base64")}`);
+        if (program?.name !== name) {
+            throw new Error(`${name} must default export a program of that name, got ${program?.name}`);
+        }
+
+        // json reads \/ as /, and it stops a */ or a closing tag in the metadata from ending the header early
+        const metadata = JSON.stringify({...program, main: undefined, completion: undefined}).replaceAll("/", "\\/");
+        files.set(file_path, Buffer.concat([Buffer.from(`/*<ollieos>${metadata}</ollieos>*/\n`), contents]));
+
+        // the header is a line of its own, so move the source map down a line to match
+        const map_path = `${file_path}.map`;
+        if (files.has(map_path)) {
+            const source_map = JSON.parse(files.get(map_path).toString());
+            files.set(map_path, Buffer.from(JSON.stringify({...source_map, mappings: `;${source_map.mappings}`})));
+        }
+    }
+
+    return files;
+};
+
+/**
  * A hash of each builtin's code, so the os only fetches the ones that changed.
  * @param files The built files, by path in the site.
  */

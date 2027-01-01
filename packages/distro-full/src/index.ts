@@ -16,12 +16,14 @@ export const distro_programs = {...core_programs, ...standard_programs, ...portf
 
 /**
  * Creates the files the system needs.
- * @param builtin_programs The programs to describe in /bin, including any the app adds itself.
+ * @param builtin_programs The programs to put in /bin, including any the app adds itself.
+ * @param with_code The names of programs whose code is already in /bin, so they are left alone.
  */
-export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>) => {
-    await core_fs_setup(fs, builtin_programs);
+export const distro_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>, with_code?: ReadonlySet<string>) => {
+    await core_fs_setup(fs, builtin_programs, with_code);
     await standard_fs_setup(fs);
     await portfolio_fs_setup(fs);
 };
 
 export {guest_systems} from "./guest_systems";
+export {write_virtual_program} from "@ollieos/programs-core/fs_setup";

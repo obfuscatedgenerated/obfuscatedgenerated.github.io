@@ -25,3 +25,12 @@ export const parse_header = (code: string): Record<string, unknown> | null => {
         return null;
     }
 };
+
+/**
+ * Writes metadata as a header, to go at the top of a program's code.
+ */
+export const create_header = (metadata: object): string => {
+    // json reads \/ as /, and it stops a */ or a closing tag in the metadata from ending the header early
+    const json = JSON.stringify(metadata).replaceAll("/", "\\/");
+    return `/*<ollieos>${json}</ollieos>*/\n`;
+};

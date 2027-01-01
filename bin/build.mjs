@@ -5,7 +5,7 @@ import path from "node:path";
 
 import * as esbuild from "esbuild";
 
-import {get_builtin_manifest, get_builtins, get_main_options, get_output_files, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
+import {add_program_headers, get_builtin_manifest, get_builtins, get_main_options, get_output_files, get_programs_options, get_worker_options, ROOT} from "./bundle.mjs";
 import {get_licenses} from "./licenses.mjs";
 import {read_file_in, serve} from "./serve.mjs";
 
@@ -36,13 +36,14 @@ const get_index_html = () => {
 };
 
 const build_site = async () => {
-    const results = await Promise.all([
+    const [main, worker, programs] = await Promise.all([
         esbuild.build(get_main_options()),
         esbuild.build(get_worker_options()),
         esbuild.build(get_programs_options(get_builtins())),
     ]);
 
-    const files = new Map(results.flatMap(get_output_files));
+    const program_files = await add_program_headers(new Map(get_output_files(programs)));
+    const files = new Map([...get_output_files(main), ...get_output_files(worker), ...program_files]);
     files.set("public/bin/manifest.json", get_builtin_manifest(files));
     files.set("public/script/3rdpartylicenses.txt", get_licenses());
     files.set("index.html", get_index_html());
@@ -88,17 +89,17 @@ const serve_dev_site = async () => {
         return changed;
     };
 
-    const watch = async (name, options, on_rebuilt) => {
+    const watch = async (name, options, on_rebuilt, edit_files = (files) => files) => {
         const keep_files_plugin = {
             name: "keep_files",
             setup(build) {
-                build.onEnd((result) => {
+                build.onEnd(async (result) => {
                     // keep serving the last version that built
                     if (result.errors.length > 0) {
                         return;
                     }
 
-                    const files = new Map(get_output_files(result));
+                    const files = await edit_files(new Map(get_output_files(result)));
                     for (const [file_path, contents] of files) {
                         if (file_path.endsWith(".js")) {
                             // programs are run from strings, so only a full url leads to their source map
@@ -128,7 +129,7 @@ const serve_dev_site = async () => {
             }
         }),
         watch("worker", get_worker_options({dev: true}), () => tell_pages("page")),
-        watch("programs", get_programs_options(get_builtins(), {dev: true}), () => tell_pages("programs")),
+        watch("programs", get_programs_options(get_builtins(), {dev: true}), () => tell_pages("programs"), add_program_headers),
     ]);
 
     const get_file = async (file_path) => {

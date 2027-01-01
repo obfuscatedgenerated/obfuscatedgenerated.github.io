@@ -47,7 +47,7 @@ persist --load
 
 `.ash_profile` - add to the end
 ```
-if test exists /bin/changelog.json
+if test exists /bin/changelog.js
     persist --load CHANGELOG_SEEN
     if test $VERSION > $CHANGELOG_SEEN
         echo

@@ -1,5 +1,6 @@
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 import type {Program} from "@ollieos/kernel/types";
+import {write_virtual_program} from "@ollieos/distro-full";
 
 /**
  * Where the code of builtins comes from, so each platform can supply it its own way (the web fetches it, others could read it from disk).
@@ -40,6 +41,43 @@ const get_verified_code = async (source: BuiltinCodeSource, name: string, hash: 
     return null;
 };
 
+const read_stored_manifest = async (fs: AbstractFileSystem): Promise<Record<string, string>> => {
+    if (!(await fs.exists(BUILTIN_MANIFEST_PATH))) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(await fs.read_file(BUILTIN_MANIFEST_PATH) as string);
+    } catch (e) {
+        console.error("Failed to read the stored builtin code manifest, fetching everything:", e);
+        return {};
+    }
+};
+
+/**
+ * Gets the names of the builtins whose code was put in /bin on an earlier boot. Pass them to distro_fs_setup, so it doesn't replace them.
+ */
+export const get_builtins_with_code = async (fs: AbstractFileSystem): Promise<Set<string>> => {
+    const stored = await read_stored_manifest(fs);
+    const names = Object.keys(stored);
+    const with_code = new Set<string>();
+
+    for (const name of names) {
+        if (await fs.exists(`${BIN_DIR}/${name}.js`)) {
+            with_code.add(name);
+        } else {
+            delete stored[name];
+        }
+    }
+
+    // a missing file is about to be replaced by one without code, so forget its hash to have the code fetched again
+    if (with_code.size < names.length) {
+        await fs.write_file(BUILTIN_MANIFEST_PATH, JSON.stringify(stored, null, 2), true);
+    }
+
+    return with_code;
+};
+
 /**
  * Writes the code of builtins to /bin/<name>.js, so they run isolated like any program found on disk. Only builtins whose code changed since the last boot are fetched.
  * Run it after distro_fs_setup. If the manifest can't be fetched (e.g. offline), /bin is left as it was.
@@ -53,25 +91,15 @@ export const sync_builtin_code = async (fs: AbstractFileSystem, builtin_programs
         return;
     }
 
-    let stored: Record<string, string> = {};
-    if (await fs.exists(BUILTIN_MANIFEST_PATH)) {
-        try {
-            stored = JSON.parse(await fs.read_file(BUILTIN_MANIFEST_PATH) as string);
-        } catch (e) {
-            console.error("Failed to read the stored builtin code manifest, fetching everything:", e);
-        }
-    }
+    const stored = await read_stored_manifest(fs);
 
     const updates = Object.entries(builtin_programs).map(async ([name, program]) => {
         const code_path = `${BIN_DIR}/${name}.js`;
         const hash = manifest[name];
 
-        // builtins that weren't built must not have a file, or the kernel would run that instead
+        // builtins that weren't built run from the kernel's own copy
         if (!hash) {
-            if (await fs.exists(code_path)) {
-                await fs.delete_file(code_path);
-            }
-
+            await write_virtual_program(fs, name, program);
             delete stored[name];
             return;
         }
@@ -90,6 +118,12 @@ export const sync_builtin_code = async (fs: AbstractFileSystem, builtin_programs
 
             await fs.write_file(code_path, code, true);
             stored[name] = hash;
+
+            // metadata was in its own file before headers
+            const old_metadata_path = `${BIN_DIR}/${name}.json`;
+            if (await fs.exists(old_metadata_path)) {
+                await fs.delete_file(old_metadata_path);
+            }
         } catch (e) {
             console.error(`Failed to update the code for builtin ${name}, keeping the existing copy:`, e);
         }

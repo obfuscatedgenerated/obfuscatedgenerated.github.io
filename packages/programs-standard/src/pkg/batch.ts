@@ -263,7 +263,7 @@ export const kernel_funcs = {
                 throw new Error(`Program metadata for '${name}' has a different name`);
             }
 
-            if (await fs.exists(`/bin/${name}.json`)) {
+            if (await fs.exists(`/bin/${name}.js`)) {
                 throw new Error(`Program '${name}' conflicts with a builtin program`);
             }
 

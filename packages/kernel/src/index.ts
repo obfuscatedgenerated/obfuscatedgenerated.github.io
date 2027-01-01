@@ -415,6 +415,10 @@ export const get_program_metadata = async (fs: AbstractFileSystem, code_path: st
     return null;
 }
 
+// a virtual program's file has no code, as the kernel has its own copy. only trusted in /bin, which userspace can't write to, so other files can't pass themselves off as builtins
+const is_virtual = (code_path: string, metadata: ProgramMetadata): boolean =>
+    code_path.startsWith("/bin/") && "virtual" in metadata && metadata.virtual === true;
+
 /**
  * Interface for interacting with the kernel.
  *
@@ -634,14 +638,15 @@ export class Kernel {
         const fs = this.get_fs();
         const code_path = `${dir}/${name}.js`;
 
-        // virtual programs have no code file to read a header from, only a .json
-        const has_code_file = await fs.exists(code_path);
-        const metadata = has_code_file ? await get_program_metadata(fs, code_path) : await read_program_json_metadata(fs, code_path);
+        if (!(await fs.exists(code_path))) {
+            return null;
+        }
 
-        return metadata && {code_path: has_code_file ? code_path : null, metadata, display_name: metadata.name};
+        const metadata = await get_program_metadata(fs, code_path);
+        return metadata && {code_path: is_virtual(code_path, metadata) ? null : code_path, metadata, display_name: metadata.name};
     }
 
-    // a program run by path, not a builtin
+    // a program run by path instead of name
     async #find_program_by_path(path: string, cwd: string): Promise<FoundProgram | null> {
         const fs = this.get_fs();
 
@@ -657,7 +662,7 @@ export class Kernel {
             return null;
         }
 
-        return {code_path, metadata, display_name: base_path.slice(1)};
+        return {code_path: is_virtual(code_path, metadata) ? null : code_path, metadata, display_name: base_path.slice(1)};
     }
 
     /**
@@ -703,9 +708,9 @@ export class Kernel {
                 continue;
             }
 
-            // a program can have a .js, a .json or both, so the set stops it being listed twice
-            const files = (await fs.list_dir(dir)).filter((file) => /\.(js|json)$/.test(file));
-            const names = [...new Set(files.map((file) => file.replace(/\.(js|json)$/, "")))]
+            const names = (await fs.list_dir(dir))
+                .filter((file) => file.endsWith(".js"))
+                .map((file) => file.slice(0, -".js".length))
                 .filter((name) => !seen_names.has(name));
 
             const found = await Promise.all(names.map(async (name): Promise<ListedProgram | null> => {

@@ -1,6 +1,7 @@
 import {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 
 import {Program} from "@ollieos/kernel/types";
+import {create_header} from "@ollieos/lib/program_header";
 
 const setup_boot = async (fs: AbstractFileSystem) => {
     // create boot directory if it doesn't exist
@@ -92,26 +93,40 @@ const migrate_rc_profile = async (fs: AbstractFileSystem) => {
     }
 };
 
-const setup_bin = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>) => {
+/**
+ * Writes a /bin/<program_name>.js that is only a metadata header marked as virtual, so the kernel runs its own copy of the program.
+ */
+export const write_virtual_program = async (fs: AbstractFileSystem, program_name: string, program: Program) => {
+    const header = create_header({
+        ...program,
+        main: undefined,
+        completion: undefined,
+        virtual: true,
+    });
+
+    await fs.write_file(`/bin/${program_name}.js`, header, true);
+};
+
+const setup_bin = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program>, with_code: ReadonlySet<string>) => {
     // create bin directory if it doesn't exist
     const absolute_bin = fs.absolute("/bin");
     if (!(await fs.dir_exists(absolute_bin))) {
         await fs.make_dir(absolute_bin);
     }
 
-    // for each builtin program, put the json metadata in /bin/<program_name>.json
-    // the code goes in /bin/<program_name>.js where the platform provides it (see builtin_code.ts), otherwise the kernel runs its own copy
-    for (const [program_name, prog] of Object.entries(builtin_programs)) {
-        const program = prog as Program;
-        const program_metadata = {
-            ...program,
-            main: undefined,
-            completion: undefined,
-        };
+    // the platform keeps the ones with code up to date itself (see builtin_code.ts)
+    for (const [program_name, program] of Object.entries(builtin_programs)) {
+        if (with_code.has(program_name)) {
+            continue;
+        }
 
-        const program_metadata_json = JSON.stringify(program_metadata, null, 2);
-        const program_metadata_file = fs.join(absolute_bin, `${program_name}.json`);
-        await fs.write_file(program_metadata_file, program_metadata_json, true);
+        await write_virtual_program(fs, program_name, program);
+
+        // metadata was in its own file before headers
+        const old_metadata_file = fs.join(absolute_bin, `${program_name}.json`);
+        if (await fs.exists(old_metadata_file)) {
+            await fs.delete_file(old_metadata_file);
+        }
     }
 
     // remove any files in /bin that are not in the builtin programs list
@@ -136,14 +151,15 @@ const setup_tmp = async (fs: AbstractFileSystem) => {
 
 /**
  * Sets up what any OllieOS system needs to boot and run its programs: /boot/init, /etc/boot_target, program icons, and /bin from the given builtins.
- * @param builtin_programs The builtins to describe in /bin, or null to leave /bin alone (e.g. when its files are copied from elsewhere, as for a guest).
+ * @param builtin_programs The builtins to put in /bin, or null to leave /bin alone (e.g. when its files are copied from elsewhere, as for a guest).
+ * @param with_code The names of builtins whose code is already in /bin, so they are left alone. The rest are run from the kernel's own copy.
  */
-export const core_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program> | null) => {
+export const core_fs_setup = async (fs: AbstractFileSystem, builtin_programs: Record<string, Program> | null, with_code: ReadonlySet<string> = new Set()) => {
     await setup_tmp(fs);
     await setup_boot(fs);
 
     if (builtin_programs) {
-        await setup_bin(fs, builtin_programs);
+        await setup_bin(fs, builtin_programs, with_code);
     }
 
     await migrate_rc_profile(fs);

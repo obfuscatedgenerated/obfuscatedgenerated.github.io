@@ -262,7 +262,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
                 break;
             }
 
-            if (await fs.exists(`/bin/${program_name}.json`)) {
+            if (await fs.exists(`/bin/${program_name}.js`)) {
                 program_error = `Program '${program_name}' conflicts with a builtin program.`;
                 break;
             }
