@@ -1,3 +1,4 @@
+/*<ollieos>{"name":"fingerd","description":"Finger user information service","usage_suffix":"","arg_descriptions":{},"compat":"3.0.0","hide_from_help":true}</ollieos>*/
 var UPNG;
 var d={name:"fingerd",description:"Finger user information service",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",hide_from_help:!0,completion:async()=>[],main:async m=>{let{term:a,process:t,kernel:o,shell:i}=m;if(!o.has_network_manager())return a.writeln(`${a.ansi.PREFABS.error}No network manager found. This program requires a network manager to function.${a.ansi.STYLE.reset_all}`),1;let n=o.get_fs(),c=async()=>{(await t.network_listen(79)).add_event_listener("connection",async r=>{r.add_event_listener("data",async g=>{if(new TextDecoder().decode(g).trim().replace(/\/W/gi,"")===""){await r.send(`Users logged in:\r
 - root\r

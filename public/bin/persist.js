@@ -1,3 +1,4 @@
+/*<ollieos>{"name":"persist","description":"Persists a variable to .ashpersist, so it is available in future sessions.","usage_suffix":"name [value] | --load [names...]","arg_descriptions":{"Arguments:":{"name":"The name of the variable to persist.","value":"The value to set the variable to. If not provided, the variable will be persisted with its current value."},"Flags:":{"--load":"Load variables from .ashpersist. If names are provided, only load those variables."}},"compat":"3.0.0"}</ollieos>*/
 var UPNG;
 var d=a=>{let e={};for(let t of a.split(`
 `)){let[s,...l]=t.split("=");s&&l.length>0&&(e[s]=l.join("="))}return e},h=a=>Object.entries(a).map(([e,t])=>`${e}=${t}`).join(`

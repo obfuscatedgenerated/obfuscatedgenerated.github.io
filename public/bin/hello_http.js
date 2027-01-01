@@ -1,3 +1,4 @@
+/*<ollieos>{"name":"hello_http","description":"Exposes an HTTP server on port 8080 that responds with 'Hello, World!' to any request.","usage_suffix":"","arg_descriptions":{},"compat":"3.0.0","gui":{"display_name":"Hello, HTTP!","starts_in_terminal_window":true}}</ollieos>*/
 var UPNG;
 var c=(r,e)=>`<!DOCTYPE html>
 <html lang="en">

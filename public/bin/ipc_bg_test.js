@@ -1,2 +1,3 @@
+/*<ollieos>{"name":"ipc_bg_test","description":"","usage_suffix":"","arg_descriptions":{},"hide_from_help":true,"compat":"3.0.0"}</ollieos>*/
 var UPNG;
 var o={name:"ipc_bg_test",description:"",usage_suffix:"",arg_descriptions:{},hide_from_help:!0,compat:"3.0.0",completion:async()=>[],main:async i=>{let{kernel:n,term:e,process:a}=i;a.detach();let t=n.get_ipc();return t.service_register("ipc_bg_test",async(s,c)=>{await t.channel_listen(s,async r=>{e.writeln(`Received message on channel ${s} from PID ${r.from}: ${JSON.stringify(r.data)}`)})}),e.writeln("ipc_bg_test service started and listening for messages."),0}};export{o as default};

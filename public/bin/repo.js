@@ -1,2 +1,3 @@
+/*<ollieos>{"name":"repo","description":"Opens the GitHub repository for OllieOS.","usage_suffix":"","arg_descriptions":{},"compat":"3.0.0","gui":{"display_name":"GitHub Repo"}}</ollieos>*/
 var UPNG;
 var i={name:"repo",description:"Opens the GitHub repository for OllieOS.",usage_suffix:"",arg_descriptions:{},compat:"3.0.0",gui:{display_name:"GitHub Repo"},completion:async()=>[],main:async o=>{let{term:e,kernel:r}=o,t=r.get_platform();return t?(await t.open_url("https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io"),e.writeln("Opened repo in a new tab."),0):(e.writeln("Opening URLs isn't supported on this platform. The repo is at https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io"),1)}};export{i as default};
