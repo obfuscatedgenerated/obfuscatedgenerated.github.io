@@ -4,7 +4,7 @@ import {ANSI} from "@ollieos/lib/ansi";
 import {parse_header} from "@ollieos/lib/program_header";
 import {ProgramMainData} from "@ollieos/kernel/types"
 import {remove_subcommand} from "./remove";
-import {apply_pkg_batch, bin_name_taken, create_pkg_batch, type PkgBatch, read_program_metadata} from "./batch";
+import {apply_pkg_batch, bin_name_taken, create_pkg_batch, create_rollback, type PkgBatch, read_program_metadata} from "./batch";
 
 // extract from ANSI to make code less verbose
 const {STYLE, PREFABS, FG} = ANSI;
@@ -37,6 +37,12 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
     const fs = kernel.get_fs();
 
+    // the repo not being reachable fails the package, like a missing file does
+    const handle_fetch_error = (e: Error) => {
+        term.writeln(`${PREFABS.error}Failed to download from the package repo: ${e.message}${STYLE.reset_all}`);
+        return null;
+    };
+
     // iter over remaining args
     const total_pkgs = unique_args.length;
     while (unique_args.length >= 1) {
@@ -65,7 +71,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         term.writeln(`${FG.yellow}Checking for ${pkg_name}...${STYLE.reset_all}`);
 
-        const pkg_json = await repo_query.get_pkg_json(pkg_name);
+        const pkg_json = await repo_query.get_pkg_json(pkg_name).catch(handle_fetch_error);
 
         if (!pkg_json) {
             term.writeln(`${PREFABS.error}Package '${pkg_name}' not found.${STYLE.reset_all}`);
@@ -82,7 +88,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
         term.writeln(`${FG.yellow}Using ${pkg_name}@${pkg_version}...${STYLE.reset_all}`);
 
         // check if version exists (and get metadata)
-        const meta = await repo_query.get_pkg_meta(pkg_name, pkg_version);
+        const meta = await repo_query.get_pkg_meta(pkg_name, pkg_version).catch(handle_fetch_error);
 
         if (!meta) {
             term.writeln(`${PREFABS.error}Version '${pkg_version}' of '${pkg_name}' not found.${STYLE.reset_all}`);
@@ -97,6 +103,17 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
             term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
             continue;
         }
+
+        // if anything fails from here, the old version and its dependencies stay as they were
+        const old_version = graph_query.get_pkg_version(pkg_name);
+        const roll_back = create_rollback(batch, fs);
+
+        const skip_pkg = async () => {
+            await roll_back();
+
+            error_count++;
+            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${old_version ? ` (keeping ${pkg_name}@${old_version})` : ""}${STYLE.reset_all}`);
+        };
 
         // check version file if already installed
         // TODO: switch to pkg graph?
@@ -124,8 +141,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
                 const remove_exit_code = await remove_subcommand(remove_data, batch);
                 if (remove_exit_code !== 0) {
                     term.writeln(`${PREFABS.error}Failed to uninstall old version.${STYLE.reset_all}`);
-                    error_count++;
-                    term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+                    await skip_pkg();
                     continue;
                 }
             }
@@ -149,10 +165,8 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
             if (virtual_exit_code !== 0) {
                 term.writeln(`${PREFABS.error}Failed to install dependencies.${STYLE.reset_all}`);
-                error_count++;
-                term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+                await skip_pkg();
                 continue;
-                // TODO: remove partial installation
             }
 
             term.writeln(`${FG.magenta + STYLE.bold}Dependencies installed.${STYLE.reset_all}\n`);
@@ -164,8 +178,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         if (content_list.length === 0 || content_list.length === 1 && content_list[0] === "") {
             term.writeln(`${PREFABS.error}Empty package.${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 
@@ -173,8 +186,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
         const illegal_file = content_list.find((file) => file !== "" && !is_valid_pkg_file_path(file));
         if (illegal_file !== undefined) {
             term.writeln(`${PREFABS.error}Illegal file path '${illegal_file}' in package ${pkg_name}.${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 
@@ -196,7 +208,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
             term.writeln(`${FG.yellow}Downloading ${file}...${STYLE.reset_all}`);
 
-            const file_contents = await repo_query.get_pkg_file(pkg_name, pkg_version, file);
+            const file_contents = await repo_query.get_pkg_file(pkg_name, pkg_version, file).catch(handle_fetch_error);
 
             if (!file_contents) {
                 term.writeln(`${PREFABS.error}Not found.${STYLE.reset_all}`);
@@ -208,8 +220,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
         }
 
         if (download_failed) {
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 
@@ -266,8 +277,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
 
         if (program_error) {
             term.writeln(`${PREFABS.error}${program_error}${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 
@@ -290,8 +300,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
             await graph_query.install_new_pkg(fs, pkg_name, pkg_version, meta.deps, !depended_by, depended_by);
         } catch (e) {
             term.writeln(`${PREFABS.error}Failed to add to graph: ${e.message}${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 
@@ -305,11 +314,7 @@ export const add_subcommand = async (data: ProgramMainData, depended_by?: string
             }
         } catch (e) {
             term.writeln(`${PREFABS.error}Failed to update dependencies: ${e.message}${STYLE.reset_all}`);
-            error_count++;
-            term.writeln(`${FG.yellow}Rolling back graph...${STYLE.reset_all}`);
-            // TODO: safety check? is it safer to capture the entire graph before starting and then rollback to that? add a capture and rollback method to graph_query?
-            await graph_query.remove_pkg(fs, pkg_name);
-            term.writeln(`${FG.yellow}Skipping package ${pkg_name}...${STYLE.reset_all}`);
+            await skip_pkg();
             continue;
         }
 

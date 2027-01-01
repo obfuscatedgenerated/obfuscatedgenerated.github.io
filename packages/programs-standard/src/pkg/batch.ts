@@ -60,6 +60,31 @@ export const create_pkg_batch = (): PkgBatch => ({
 });
 
 /**
+ * Remembers the batch and the graph as they are now.
+ * @returns A function that puts them back, e.g. when part of an install fails. Anything that was in the batch already is kept.
+ */
+export const create_rollback = (batch: PkgBatch, fs: UserspaceFileSystem): () => Promise<void> => {
+    const graph = graph_query.snapshot();
+    const {install, remove, install_packages, remove_packages, steps} = batch;
+
+    batch.install = new Map(install);
+    batch.remove = new Set(remove);
+    batch.install_packages = new Map(install_packages);
+    batch.remove_packages = new Set(remove_packages);
+    batch.steps = [...steps];
+
+    return async () => {
+        batch.install = install;
+        batch.remove = remove;
+        batch.install_packages = install_packages;
+        batch.remove_packages = remove_packages;
+        batch.steps = steps;
+
+        await graph_query.restore(fs, graph);
+    };
+};
+
+/**
  * Whether a program name is taken in BIN_DIR, counting the changes already in the batch.
  */
 export const bin_name_taken = async (fs: UserspaceFileSystem, batch: PkgBatch, program_name: string): Promise<boolean> => {
