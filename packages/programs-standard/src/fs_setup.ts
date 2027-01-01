@@ -1,5 +1,7 @@
 import type {AbstractFileSystem} from "@ollieos/kernel/filesystem";
 
+import windowed_terminal_icon from "./windowed_terminal.svg?raw";
+
 const setup_services = async (fs: AbstractFileSystem) => {
     // create /etc/services/privileged/telnetd.service.json file if it doesn't exist
     const telnetd_service_content = `{
@@ -70,21 +72,9 @@ const setup_program_icons = async (fs: AbstractFileSystem) => {
         await fs.make_dir(absolute_program_icons);
     }
 
-    // download prog_icon/windowed_terminal.svg
     const absolute_terminal_icon = fs.join(absolute_program_icons, "windowed_terminal.svg");
     if (!(await fs.exists(absolute_terminal_icon))) {
-        try {
-            const response = await fetch("/public/prog_icon/windowed_terminal.svg");
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const content = new Uint8Array(await response.arrayBuffer());
-            await fs.write_file(absolute_terminal_icon, content, true);
-        } catch (e) {
-            console.error("Failed to fetch icon for windowed_terminal:");
-            console.error(e);
-        }
+        await fs.write_file(absolute_terminal_icon, windowed_terminal_icon, true);
     }
 };
 
