@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./guest_setups": "./src/guest_setups.ts"
   },
   "scripts": {
     "build:programs": "node ../../bin/build_programs.mjs",

@@ -64,7 +64,7 @@ export const get_worker_options = ({dev = false} = {}) => ({
 });
 
 /**
- * The worker the kernels of virtual machines run in, which is also started from a blob. Only fetched once one is started.
+ * The worker the kernels of virtual machines run in, which is also started from a blob.
  */
 export const get_guest_kernel_options = ({entry = "apps/web/src/guest_kernel.ts", dev = false} = {}) => ({
     ...get_shared_options(dev),

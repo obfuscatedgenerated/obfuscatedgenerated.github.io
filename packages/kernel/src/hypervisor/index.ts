@@ -416,6 +416,7 @@ export class Guest {
             disk,
             guest_console,
             version: this.#host.get_env_info().version,
+            guest_systems: this.#host.get_hypervisor().guest_systems,
             on_escape: power_off,
         });
 

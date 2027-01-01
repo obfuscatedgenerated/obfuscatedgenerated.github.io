@@ -12,8 +12,10 @@ import {ScopedFileSystem} from "./scoped_fs";
 export interface GuestKernelOptions {
     /** Runs the guest's programs, isolated from its kernel. */
     isothread_manager: AbstractIsoThreadManager;
+    /** Programs that may have no code in the guest's /bin. */
     virtual_programs: Map<string, VirtualProgram>;
-    guest_systems: Record<string, GuestSystem>;
+    /** How to set up each of the host's guest systems, by name. Their programs come from the host. */
+    guest_setups: Record<string, GuestSystem["setup"]>;
 }
 
 // shows the guest's terminal in the console the host gave it
@@ -27,7 +29,7 @@ const create_console_driver = (guest_console: GuestConsole): TerminalDriver => (
     dispose: () => undefined,
 });
 
-const run_kernel = async (hardware: GuestHardware, options: GuestKernelOptions): Promise<number> => {
+const run_kernel = async (hardware: GuestHardware, {isothread_manager, virtual_programs, guest_setups}: GuestKernelOptions): Promise<number> => {
     // the disk is already confined to the guest's directory by the host. this only makes a filesystem out of it
     const fs = await ScopedFileSystem.create(hardware.disk, {root: "/"});
 
@@ -38,7 +40,14 @@ const run_kernel = async (hardware: GuestHardware, options: GuestKernelOptions):
     );
     term.connect(create_console_driver(hardware.console));
 
-    const kernel = new Kernel({term, fs, ...options});
+    const guest_systems: Record<string, GuestSystem> = {};
+    for (const [name, programs] of Object.entries(hardware.guest_system_programs)) {
+        if (Object.hasOwn(guest_setups, name)) {
+            guest_systems[name] = {programs: programs ?? undefined, setup: guest_setups[name]};
+        }
+    }
+
+    const kernel = new Kernel({term, fs, isothread_manager, virtual_programs, guest_systems});
     kernel.set_env_info(hardware.version, "virtual");
 
     await hardware.set_power_controls(() => kernel.power_off(), () => kernel.reboot());

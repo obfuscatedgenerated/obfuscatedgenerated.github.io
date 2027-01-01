@@ -3,6 +3,7 @@ import type {EndReason} from "../index";
 import {deserialise_error, finalise_userspace_proxy, type KernelEndpoint, RPCSession} from "../rpc";
 import type {TTY} from "../term_ctl";
 import {BridgedTerminalDriver} from "./bridged_term";
+import type {GuestSystem} from "./index";
 import type {ScopedFileSystemTarget} from "./scoped_fs";
 
 // how long a guest gets to shut down by itself before its thread is ended for it
@@ -30,6 +31,9 @@ export interface GuestHardware {
 
     /** The host's OS version. */
     version: string;
+
+    /** The names of the programs in each of the host's guest systems, or null for all of them. The guest can make guests of its own from the same systems. */
+    guest_system_programs: Record<string, string[] | null>;
 
     /** Called with how to stop the guest, once it can be. */
     set_power_controls(power_off: () => Promise<void>, reboot: () => Promise<void>): Promise<void>;
@@ -122,7 +126,7 @@ const check_end_reason = (reason: Partial<Record<string, unknown>> | null | unde
  */
 export const run_isolated_guest = (
     thread: {endpoint: KernelEndpoint, terminate(): void},
-    {disk, guest_console, version, on_escape}: {disk: AbstractFileSystem, guest_console: TTY, version: string, on_escape: () => void}
+    {disk, guest_console, version, guest_systems, on_escape}: {disk: AbstractFileSystem, guest_console: TTY, version: string, guest_systems: Record<string, GuestSystem>, on_escape: () => void}
 ): IsolatedGuest => {
     const driver = new BridgedTerminalDriver(guest_console, {on_escape});
 
@@ -153,6 +157,7 @@ export const run_isolated_guest = (
         disk: create_disk_proxy(disk),
         console: create_console_proxy(driver),
         version,
+        guest_system_programs: Object.fromEntries(Object.entries(guest_systems).map(([name, {programs}]) => [name, programs ? [...programs] : null])),
         set_power_controls: (power_off: () => Promise<void>, reboot: () => Promise<void>) => {
             if (typeof power_off !== "function" || typeof reboot !== "function") {
                 throw new TypeError("Power controls must be functions");

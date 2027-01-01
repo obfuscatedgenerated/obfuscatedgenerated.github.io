@@ -18,6 +18,9 @@ export const fetch_entry_source = (entry_url: string): Promise<string> => {
         })();
 
         sources_by_url.set(entry_url, source);
+
+        // try again next time rather than failing until the page is reloaded
+        source.catch(() => sources_by_url.delete(entry_url));
     }
 
     return source;

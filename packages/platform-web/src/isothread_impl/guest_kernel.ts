@@ -16,9 +16,11 @@ interface GuestKernelStartMessage {
 type ProgramModules = Record<string, {default: Program, kernel_funcs?: KernelFuncs, threads?: ThreadFuncs}>;
 
 /**
- * Makes the worker this is called in one for guest kernels. Each app has an entry that calls it, as the programs a guest can run without their code in /bin are the app's own.
+ * Makes the worker this is called in one for guest kernels. Each app has an entry that calls it.
+ * @param guest_setups How to set up each of the host's guest systems, by name.
+ * @param programs The builtins, if the app doesn't put their code in /bin. A guest runs the code in its own /bin otherwise.
  */
-export const serve_guest_kernel = (programs: ProgramModules, guest_systems: Record<string, GuestSystem>) => {
+export const serve_guest_kernel = (guest_setups: Record<string, GuestSystem["setup"]>, programs: ProgramModules = {}) => {
     self.addEventListener("message", (event: MessageEvent<GuestKernelStartMessage>) => {
         const port = event.ports[0];
         if (!port) {
@@ -42,7 +44,7 @@ export const serve_guest_kernel = (programs: ProgramModules, guest_systems: Reco
         void run_guest_kernel(endpoint, {
             isothread_manager: new NestedWorkerIsoThreadManager(event.data.sources),
             virtual_programs,
-            guest_systems,
+            guest_setups,
         });
     }, {once: true});
 };

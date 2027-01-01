@@ -31,12 +31,17 @@ export class WebWorkerIsoThreadManager extends AbstractIsoThreadManager {
 
     /**
      * @param worker_url URL of the isothread worker bundle. It is fetched as text, as a sandboxed iframe can't create a worker from a URL on the os's origin.
-     * @param guest_kernel_url URL of the guest kernel bundle, fetched when the first guest starts. Without one, guest kernels run alongside the host's.
+     * @param guest_kernel_url URL of the guest kernel bundle. Without one, guest kernels run alongside the host's.
      */
     constructor(worker_url: string, guest_kernel_url?: string) {
         super();
         this.#worker_url = worker_url;
         this.#guest_kernel_url = guest_kernel_url;
+
+        // fetched along with the rest of the os, so starting a guest never has to wait for a download
+        if (guest_kernel_url !== undefined) {
+            fetch_entry_source(guest_kernel_url).catch((e) => console.warn("Failed to fetch the guest kernel, so it will be tried again when a guest starts:", e));
+        }
         this.#ready = this.#create_host(false);
     }
 
