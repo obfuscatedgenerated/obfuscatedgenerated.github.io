@@ -17,10 +17,10 @@ Files are saved to an `ollieos` folder on the drive it booted from. If that can'
 On Windows, everything but Node, pnpm and Git can come from [MSYS2](https://www.msys2.org):
 
 ```bash
-pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-qemu
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-qemu
 ```
 
-Then add `msys2\mingw64\bin` to your PATH.
+Then add `msys2\ucrt64\bin` to your PATH.
 
 It has to be MinGW, as `.efi` files are Windows style executables. Building on Linux or macOS hasn't been tested.
 
