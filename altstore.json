@@ -18,6 +18,15 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.15.1",
+          "buildVersion": "3.15.1",
+          "date": "2027-01-02T01:49:30Z",
+          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.0...v3.15.1",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.1/OllieOS-ios-3.15.1.ipa",
+          "size": 1592542,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.15.0",
           "buildVersion": "3.15.0",
           "date": "2027-01-01T19:17:11Z",
@@ -130,11 +139,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.15.0",
-      "versionDate": "2027-01-01T19:17:11Z",
-      "versionDescription": "Programs can now keep their metadata in a header at the top of their `.js` file, so a program is a single file you can copy anywhere and run. The latest version of `pkgbuild` adds the header for you.\n\n```js\n/* <ollieos>{\"name\": \"hello\", \"description\": \"Says hello.\", \"usage_suffix\": \"\", \"arg_descriptions\": {}, \"compat\": \"3.0.0\"}</ollieos> */\n```\n\nFor compatability with older OS versions, the JSON files are still emitted by default, and you should submit them to the repo still. Newer OS versions also still fall back to JSON files to support packages not yet rebuilt.\n\nBuilt-in programs use headers too, so there are no longer any `.json` files in `/bin`.\n\nVirtual machines now run entirely in their own isothread, including their kernel. Nothing inside one can reach the host, and one that gets stuck no longer freezes the page. \n\nIf updating a package fails, such as from losing connection, the old version is now kept. Previously, it could be removed with nothing to replace it.\n\nThe UEFI version now saves your files to the drive it booted from. Function keys and Ctrl shortcuts also work on real hardware.\n\nPrograms can no longer get around protected paths by moving or deleting the directory they're in, or by writing the path differently on systems that ignore case. `erase_all` is no longer available to userspace programs.\n\nThe default .ash_profile now checks for `/bin/changelog.js` instead of `/bin/changelog.json`. It is updated automatically if you never edited it. If you have, change that line yourself, or the changelog won't show at login.\n\nBuiltin programs can now be built on a program package or distro level, which can allow you to add more to existing deployments or your UEFI installation.\n\n\n<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.14.5...v3.15.0",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.0/OllieOS-ios-3.15.0.ipa",
-      "size": 1592497
+      "version": "3.15.1",
+      "versionDate": "2027-01-02T01:49:30Z",
+      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.0...v3.15.1",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.1/OllieOS-ios-3.15.1.ipa",
+      "size": 1592542
     }
   ],
   "news": []
