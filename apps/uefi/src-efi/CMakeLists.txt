@@ -79,7 +79,7 @@ target_include_directories(ollieos PRIVATE . ${gnu_efi_SOURCE_DIR}/inc ${nanopri
 target_link_libraries(ollieos PRIVATE quickjs)
 
 # :void:
-target_compile_options(ollieos PRIVATE -ffreestanding -fno-stack-protector)
+target_compile_options(ollieos PRIVATE -O2 -fno-tree-loop-distribute-patterns -ffreestanding -fno-stack-protector)
 target_link_options(ollieos PRIVATE -nostdlib -Wl,--subsystem,10 -Wl,-e,efi_main)
 
 set_target_properties(ollieos PROPERTIES
