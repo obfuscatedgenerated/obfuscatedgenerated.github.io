@@ -49,7 +49,7 @@
   "telnetd": "60d78b5c93ab34eb",
   "fingerd": "973b48e910b69435",
   "sshd": "180cb1533688bf12",
-  "changelog": "abf0b405ca27c440",
+  "changelog": "396fd279289cc492",
   "ipc_bg_test": "4845632b5e98b272",
   "ipc_fg_test": "af5eb071fa96465f",
   "windowed_terminal": "aa7f9ab12a519a3d",
