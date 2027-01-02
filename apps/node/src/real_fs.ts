@@ -1,12 +1,20 @@
 import {AbstractFileSystem, NonRecursiveDirectoryError, PathNotFoundError} from "@ollieos/kernel/filesystem";
 
 import fs from "node:fs";
+import os from "node:os";
 import nodepath from "node:path";
 
+import { launch_options } from "./args";
 import { data_path } from "./util";
 
 const root_dir = nodepath.resolve(data_path("fs"));
 const readonly_list_path = nodepath.resolve(data_path("fs_readonly_list.json"));
+
+// a folder given with --root may belong to another version of ollieos (e.g. uefi), with its own programs in /bin. ours go in a temporary one instead, so that one is left alone
+const temporary_bin_dir = launch_options.root === null ? null : fs.mkdtempSync(nodepath.join(os.tmpdir(), "ollieos-bin-"));
+if (temporary_bin_dir !== null) {
+    process.on("exit", () => fs.rmSync(temporary_bin_dir, { recursive: true, force: true }));
+}
 
 const resolve_real_path = (in_path: string): string => {
     // windows treats \ as a separator and : as special, which the kernel's path checks don't know about
@@ -20,6 +28,11 @@ const resolve_real_path = (in_path: string): string => {
     // traversal if the resolved path does not start with the root directory with separator (or is not the root directory itself without the separator)
     if (!resolved_path.startsWith(root_dir + nodepath.sep) && resolved_path !== root_dir) {
         throw new Error(`Path traversal detected: ${in_path}`);
+    }
+
+    const real_bin_dir = nodepath.join(root_dir, "bin");
+    if (temporary_bin_dir !== null && (resolved_path === real_bin_dir || resolved_path.startsWith(real_bin_dir + nodepath.sep))) {
+        return nodepath.join(temporary_bin_dir, nodepath.relative(real_bin_dir, resolved_path));
     }
 
     return resolved_path;

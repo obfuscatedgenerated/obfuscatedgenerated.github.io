@@ -128,6 +128,8 @@ The UEFI version uses the same layout, so you can open the files on its USB stic
 ollieos --root E:/ollieos
 ```
 
+The programs in that folder's `/bin` are left alone, as they belong to the version it's for. You get the Node.js version's programs instead while using it.
+
 **Note:** Files should use **CRLF** line endings. No conversion is done to avoid corrupting binary files.
 
 ---

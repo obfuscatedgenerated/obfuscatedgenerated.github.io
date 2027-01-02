@@ -5,7 +5,7 @@ import {set_location_url_opener} from "./browser_polyfills";
 
 import type { KernelFuncs, Program, ThreadFuncs } from "@ollieos/kernel/types";
 
-import {distro_fs_setup, distro_programs, guest_systems} from "@ollieos/distro-full";
+import {distro_fs_setup, distro_programs, guest_systems, write_virtual_program} from "@ollieos/distro-full";
 import * as node_programs from "./node_programs/@ALL";
 
 import { Kernel, type VirtualProgram } from "@ollieos/kernel";
@@ -73,7 +73,14 @@ const main = async () => {
     const oo_fs = new RealFS();
 
     // create initial files
-    await distro_fs_setup(oo_fs, builtin_programs);
+    if (launch_options.root !== null && await oo_fs.exists("/boot/init")) {
+        // already set up, maybe by a version with fewer files, so only add what is needed to run our programs
+        for (const [name, program] of Object.entries(builtin_programs)) {
+            await write_virtual_program(oo_fs, name, program);
+        }
+    } else {
+        await distro_fs_setup(oo_fs, builtin_programs);
+    }
 
     // create a terminal that draws to stdout
     const term_driver = new NodeTerminalDriver();
