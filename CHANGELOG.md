@@ -24,7 +24,7 @@ Programs can no longer get around protected paths by moving or deleting the dire
 
 The default .ash_profile now checks for `/bin/changelog.js` instead of `/bin/changelog.json`. It is updated automatically if you never edited it. If you have, change that line yourself, or the changelog won't show at login.
 
-Builtin programs can now be built on a program package or distro level, which can allow you to add more to existing deployments or your UEFI installation (note that UEFI cannot run programs from files yet, but this will be delivered in a patch shortly).
+Builtin programs can now be built on a program package or distro level, which can allow you to add more to existing deployments or your UEFI installation.
 
 ## 3.14.0: Bare metal
 
