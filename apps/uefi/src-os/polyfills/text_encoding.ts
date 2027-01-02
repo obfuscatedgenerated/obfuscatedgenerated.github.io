@@ -4,36 +4,8 @@ class TextEncoder {
     readonly encoding = "utf-8";
 
     encode(text = ""): Uint8Array<ArrayBuffer> {
-        // a utf-16 unit never needs more than 3 bytes
-        const bytes = new Uint8Array(text.length * 3);
-        let length = 0;
-
-        for (const character of text) {
-            let code = character.codePointAt(0)!;
-
-            // half of a surrogate pair by itself
-            if (code >= 0xd800 && code <= 0xdfff) {
-                code = REPLACEMENT;
-            }
-
-            if (code < 0x80) {
-                bytes[length++] = code;
-            } else if (code < 0x800) {
-                bytes[length++] = 0xc0 | (code >> 6);
-                bytes[length++] = 0x80 | (code & 0x3f);
-            } else if (code < 0x10000) {
-                bytes[length++] = 0xe0 | (code >> 12);
-                bytes[length++] = 0x80 | ((code >> 6) & 0x3f);
-                bytes[length++] = 0x80 | (code & 0x3f);
-            } else {
-                bytes[length++] = 0xf0 | (code >> 18);
-                bytes[length++] = 0x80 | ((code >> 12) & 0x3f);
-                bytes[length++] = 0x80 | ((code >> 6) & 0x3f);
-                bytes[length++] = 0x80 | (code & 0x3f);
-            }
-        }
-
-        return bytes.slice(0, length);
+        // half of a surrogate pair by itself has to become a replacement character, which c wouldn't do
+        return native.encode_utf8(text.toWellFormed());
     }
 }
 

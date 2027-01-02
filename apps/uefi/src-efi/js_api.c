@@ -435,9 +435,24 @@ JS_FUNCTION(js_native_decode_utf8) {
     return JS_NewStringLen(context, (const char *)data, size);
 }
 
+JS_FUNCTION(js_native_encode_utf8) {
+    size_t length;
+    const char *text = JS_ToCStringLen(context, &length, argv[0]);
+
+    if (text == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    JSValue data = JS_NewUint8ArrayCopy(context, (const uint8_t *)text, length);
+    JS_FreeCString(context, text);
+
+    return data;
+}
+
 static const JSCFunctionListEntry native_functions[] = {
         JS_CFUNC_DEF("load_module", 2, js_native_load_module),
-        JS_CFUNC_DEF("decode_utf8", 1, js_native_decode_utf8)
+        JS_CFUNC_DEF("decode_utf8", 1, js_native_decode_utf8),
+        JS_CFUNC_DEF("encode_utf8", 1, js_native_encode_utf8)
 };
 
 static void add_native(JSContext *context) {

@@ -69,4 +69,5 @@ declare const efi: {
 declare const native: {
     load_module(source: string, name: string): {evaluated: Promise<unknown>, exports: Record<string, unknown>};
     decode_utf8(bytes: Uint8Array): string;
+    encode_utf8(text: string): Uint8Array<ArrayBuffer>;
 };
