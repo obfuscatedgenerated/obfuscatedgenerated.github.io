@@ -18,10 +18,19 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.15.3",
+          "buildVersion": "3.15.3",
+          "date": "2027-01-02T02:13:51Z",
+          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.2...v3.15.3",
+          "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.3/OllieOS-ios-3.15.3.ipa",
+          "size": 1592891,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "3.15.2",
           "buildVersion": "3.15.2",
           "date": "2027-01-02T02:01:21Z",
-          "localizedDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.1...v3.15.2",
+          "localizedDescription": "Added the `--root` argument to node to allow substitute roots.\r\n\r\n<hr>\r\n\r\n<h3 align=\"center\">\r\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\r\n</h3>\r\n\r\n<hr>\r\n\r\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.1...v3.15.2",
           "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.2/OllieOS-ios-3.15.2.ipa",
           "size": 1592890,
           "minOSVersion": "15.0"
@@ -148,11 +157,11 @@
           "NSPhotoLibraryUsageDescription": "OllieOS programs can import photos you pick."
         }
       },
-      "version": "3.15.2",
-      "versionDate": "2027-01-02T02:01:21Z",
-      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.1...v3.15.2",
-      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.2/OllieOS-ios-3.15.2.ipa",
-      "size": 1592890
+      "version": "3.15.3",
+      "versionDate": "2027-01-02T02:13:51Z",
+      "versionDescription": "<hr>\n\n<h3 align=\"center\">\n<a href=\"https://altdirect.app/?url=https://ollieg.codes/altstore.json\"><img src=\"https://altdirect.app/assets/png/AltSource_Blue.png\" target=\"_blank\" width=\"200\"></a>\n</h3>\n\n<hr>\n\n**Full Changelog**: https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/compare/v3.15.2...v3.15.3",
+      "downloadURL": "https://github.com/obfuscatedgenerated/obfuscatedgenerated.github.io/releases/download/v3.15.3/OllieOS-ios-3.15.3.ipa",
+      "size": 1592891
     }
   ],
   "news": []
