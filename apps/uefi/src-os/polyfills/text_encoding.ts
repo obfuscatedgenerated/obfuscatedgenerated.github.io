@@ -97,6 +97,15 @@ class TextDecoder {
             bytes = new Uint8Array(input);
         }
 
+        // use native code for decoding as much faster, but it can't carry a cut off character over to the next call
+        if (!options?.stream && this.#remaining === 0) {
+            const decoded = bytes.length > 0 ? native.decode_utf8(bytes) : "";
+            const has_mark = this.#at_start && decoded.startsWith("\ufeff");
+
+            this.#at_start = true;
+            return has_mark ? decoded.slice(1) : decoded;
+        }
+
         let text = "";
 
         const add = (code: number) => {

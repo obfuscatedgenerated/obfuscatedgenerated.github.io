@@ -4,9 +4,9 @@ import {set_source_loader} from "@ollieos/lib/module_source";
 import {polyfill_message_channel} from "./message_channel";
 
 export const apply_polyfills = () => {
-    // polyfill module loading
+    // polyfill module loading using native api
     set_source_loader(async (source, source_url) => {
-        const {evaluated, exports} = efi.load_module(source, source_url);
+        const {evaluated, exports} = native.load_module(source, source_url);
         await evaluated;
         return exports;
     });

@@ -64,6 +64,9 @@ declare const efi: {
     make_dir(path: string): void;
     list_dir(path: string): {name: string, is_dir: boolean}[];
     get_info(path: string): {is_dir: boolean, size: number} | undefined;
+};
 
+declare const native: {
     load_module(source: string, name: string): {evaluated: Promise<unknown>, exports: Record<string, unknown>};
+    decode_utf8(bytes: Uint8Array): string;
 };

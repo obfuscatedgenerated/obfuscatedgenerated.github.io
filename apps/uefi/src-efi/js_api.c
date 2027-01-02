@@ -346,33 +346,6 @@ JS_FUNCTION(js_efi_get_info) {
     return info;
 }
 
-JS_FUNCTION(js_efi_load_module) {
-    size_t length;
-    const char *source = JS_ToCStringLen(context, &length, argv[0]);
-
-    const char *source_url = JS_ToCString(context, argv[1]);
-
-    JSValue compilation = JS_Eval(context, source, length, source_url, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
-    if (JS_IsException(compilation)) {
-        return JS_EXCEPTION;
-    }
-
-    JSModuleDef *module = JS_VALUE_GET_PTR(compilation);
-    JSValue promise = JS_EvalFunction(context, compilation);
-
-    if (JS_IsException(promise)) {
-        return JS_EXCEPTION;
-    }
-
-    JSValue exports = JS_GetModuleNamespace(context, module);
-
-    JSValue result = JS_NewObject(context);
-    JS_SetPropertyStr(context, result, "evaluated", promise);
-    JS_SetPropertyStr(context, result, "exports", exports);
-
-    return result;
-}
-
 #define EFI_COLOR(name) JS_PROP_INT32_DEF(#name, EFI_##name, JS_PROP_ENUMERABLE)
 
 static const JSCFunctionListEntry efi_properties[] = {
@@ -411,9 +384,7 @@ static const JSCFunctionListEntry efi_properties[] = {
         EFI_COLOR(MAGENTA),
         EFI_COLOR(BROWN),
         EFI_COLOR(LIGHTGRAY),
-        EFI_COLOR(BRIGHT),
-
-        JS_CFUNC_DEF("load_module", 2, js_efi_load_module)
+        EFI_COLOR(BRIGHT)
 };
 
 // adds the efi object that holds the api to talk to uefi
@@ -426,7 +397,60 @@ static void add_efi(JSContext *context) {
     JS_FreeValue(context, global);
 }
 
+JS_FUNCTION(js_native_load_module) {
+    size_t length;
+    const char *source = JS_ToCStringLen(context, &length, argv[0]);
+
+    const char *source_url = JS_ToCString(context, argv[1]);
+
+    JSValue compilation = JS_Eval(context, source, length, source_url, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+    if (JS_IsException(compilation)) {
+        return JS_EXCEPTION;
+    }
+
+    JSModuleDef *module = JS_VALUE_GET_PTR(compilation);
+    JSValue promise = JS_EvalFunction(context, compilation);
+
+    if (JS_IsException(promise)) {
+        return JS_EXCEPTION;
+    }
+
+    JSValue exports = JS_GetModuleNamespace(context, module);
+
+    JSValue result = JS_NewObject(context);
+    JS_SetPropertyStr(context, result, "evaluated", promise);
+    JS_SetPropertyStr(context, result, "exports", exports);
+
+    return result;
+}
+
+JS_FUNCTION(js_native_decode_utf8) {
+    size_t size;
+    uint8_t *data = JS_GetUint8Array(context, &size, argv[0]);
+
+    if (data == NULL) {
+        return JS_EXCEPTION;
+    }
+
+    return JS_NewStringLen(context, (const char *)data, size);
+}
+
+static const JSCFunctionListEntry native_functions[] = {
+        JS_CFUNC_DEF("load_module", 2, js_native_load_module),
+        JS_CFUNC_DEF("decode_utf8", 1, js_native_decode_utf8)
+};
+
+static void add_native(JSContext *context) {
+    JSValue native = JS_NewObject(context);
+    JS_SetPropertyFunctionList(context, native, native_functions, COUNT(native_functions));
+
+    JSValue global = JS_GetGlobalObject(context);
+    JS_SetPropertyStr(context, global, "native", native);
+    JS_FreeValue(context, global);
+}
+
 void add_js_api(JSContext *context) {
     add_console(context);
     add_efi(context);
+    add_native(context);
 }
