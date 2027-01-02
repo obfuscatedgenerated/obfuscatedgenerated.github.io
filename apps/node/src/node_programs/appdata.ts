@@ -1,6 +1,6 @@
 import type { Program } from "@ollieos/kernel/types";
 
-import { appdata } from "../util";
+import { data_path } from "../util";
 import open from "open";
 
 export default {
@@ -13,7 +13,7 @@ export default {
         // extract from data to make code less verbose
         const { term } = data;
 
-        const child = await open(appdata("ollieos/fs"));
+        const child = await open(data_path("fs"));
 
         term.writeln("Opened app data directory.");
 

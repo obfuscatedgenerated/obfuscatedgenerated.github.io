@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import Module from "node:module";
-import { appdata } from "./util";
+import { data_path } from "./util";
 
 // the os bundler imports some files as raw text with a ?raw query (e.g. xterm's css for windowed terminals), which node would otherwise try to run as code
 const original_load = (Module as any)._load;
@@ -17,7 +17,7 @@ const original_load = (Module as any)._load;
 // note that this breaks nodejs detection with typeof window, but we will provide a marker that it is running in node through a global and term variable
 
 import { LocalStorage } from "node-localstorage";
-globalThis.localStorage = new LocalStorage(appdata("ollieos/localstorage"));
+globalThis.localStorage = new LocalStorage(data_path("localstorage"));
 
 import { Image, createCanvas } from "canvas";
 import { resolveObjectURL } from "node:buffer";

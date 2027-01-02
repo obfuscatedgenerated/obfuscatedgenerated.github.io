@@ -104,6 +104,18 @@ To open the `fs` directory in your file explorer from within OllieOS, use the `a
 
 You can directly edit these files, and changes will reflect in OllieOS.
 
+To keep files somewhere else, pass the folder to use with `--root`. It is created if it doesn't exist:
+
+```bash
+ollieos --root my_folder
+```
+
+The UEFI version uses the same layout, so you can open the files on its USB stick by passing the `ollieos` folder on it. Use this to install packages onto the stick, as the UEFI version has no internet access:
+
+```bash
+ollieos --root E:/ollieos
+```
+
 **Note:** Files should use **CRLF** line endings. No conversion is done to avoid corrupting binary files.
 
 ---

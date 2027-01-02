@@ -3,10 +3,10 @@ import {AbstractFileSystem, NonRecursiveDirectoryError, PathNotFoundError} from 
 import fs from "node:fs";
 import nodepath from "node:path";
 
-import { appdata } from "./util";
+import { data_path } from "./util";
 
-const root_dir = nodepath.resolve(appdata("ollieos/fs"));
-const readonly_list_path = nodepath.resolve(appdata("ollieos/fs_readonly_list.json"));
+const root_dir = nodepath.resolve(data_path("fs"));
+const readonly_list_path = nodepath.resolve(data_path("fs_readonly_list.json"));
 
 const resolve_real_path = (in_path: string): string => {
     // windows treats \ as a separator and : as special, which the kernel's path checks don't know about

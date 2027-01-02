@@ -64,3 +64,13 @@ You need a 64-bit x86 PC with UEFI. The only drive it writes to is the one it bo
 4. Open the boot menu and pick the stick. If it's listed twice, use the one marked UEFI.
 
 Run `shutdown` when you're done, take the stick out, and turn Secure Boot back on.
+
+## Installing packages
+
+The UEFI version has no internet access, so install packages with the [Node.js version](../node) instead. Pass it the `ollieos` folder on the stick, then use `pkg` as normal:
+
+```bash
+ollieos --root E:/ollieos
+```
+
+For QEMU, use `esp/ollieos` in this folder. Changes show up the next time you run `pnpm qemu`.

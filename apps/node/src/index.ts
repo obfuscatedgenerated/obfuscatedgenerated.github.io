@@ -11,6 +11,7 @@ import * as node_programs from "./node_programs/@ALL";
 import { Kernel, type VirtualProgram } from "@ollieos/kernel";
 import { ANSI } from "@ollieos/lib/ansi";
 
+import { launch_options } from "./args";
 import { RealFS } from "./real_fs";
 
 import { NodeTerminalDriver } from "./node_terminal";
@@ -98,7 +99,7 @@ const main = async () => {
         });
 
         // clear the console if --no-clear is not set (looks cleaner)
-        if (!process.argv.includes("--no-clear")) {
+        if (!launch_options.no_clear) {
             console.clear();
         }
 
