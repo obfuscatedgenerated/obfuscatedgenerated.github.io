@@ -21,6 +21,27 @@ import {setup_keypress_events} from "./keyboard";
 import { version } from "../../../package.json";
 import {TTY} from "@ollieos/kernel/term_ctl";
 
+/**
+ * Runs a single program without booting, then exits with its exit code.
+ */
+const run_command = async (kernel: Kernel, term: TTY, platform: NodePlatformAPI, program: string, args: string[]) => {
+    let exit_code = 1;
+
+    try {
+        const {process: spawned, completion} = await kernel.spawn(null, program, args);
+        exit_code = await completion;
+        spawned.kill(exit_code);
+    } catch (e) {
+        process.stderr.write(`${e instanceof Error ? e.message : e}\n`);
+    }
+
+    await term.write(ANSI.STYLE.reset_all + ANSI.CURSOR.visible);
+    await platform.wait_for_pending_opens();
+
+    // exiting can cut off output that is still being piped somewhere, so wait for it
+    process.stdout.write("", () => process.exit(exit_code));
+};
+
 const main = async () => {
     // surpress console logs TODO: add command line flag to not do this. however they can use jsdbg once the os is running
     console.log = () => {};
@@ -99,12 +120,18 @@ const main = async () => {
         });
 
         // clear the console if --no-clear is not set (looks cleaner)
-        if (!launch_options.no_clear) {
+        if (!launch_options.no_clear && !launch_options.command) {
             console.clear();
         }
 
         // add keypress events
         setup_keypress_events(term_driver);
+
+        if (launch_options.command) {
+            const {program, args} = launch_options.command;
+            await run_command(kernel, term, platform, program, args);
+            return;
+        }
 
         // boot the kernel and check for a false return (indicating boot failure). should probably never return true as the os should hopefully always run!
         const successful_finish = await kernel.boot();

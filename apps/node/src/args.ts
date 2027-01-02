@@ -4,6 +4,9 @@ interface LaunchOptions {
     /** The folder to keep files in, instead of the one in app data. */
     root: string | null;
     no_clear: boolean;
+
+    /** A program to run by itself instead of starting the whole OS, with its arguments. */
+    command: {program: string, args: string[]} | null;
 }
 
 // when run from source, pnpm runs scripts in the package's folder, so a given path is resolved from where pnpm was run instead
@@ -15,7 +18,7 @@ const fail = (message: string): never => {
 };
 
 const parse_args = (args: string[]): LaunchOptions => {
-    const options: LaunchOptions = {root: null, no_clear: false};
+    const options: LaunchOptions = {root: null, no_clear: false, command: null};
 
     while (args.length > 0) {
         const arg = args.shift()!;
@@ -33,7 +36,12 @@ const parse_args = (args: string[]): LaunchOptions => {
                 break;
             }
             default:
-                fail(`Unknown option: ${arg}`);
+                if (arg.startsWith("-")) {
+                    fail(`Unknown option: ${arg}`);
+                }
+
+                // everything after the program belongs to it, including anything that looks like an option
+                options.command = {program: arg, args: args.splice(0)};
         }
     }
 

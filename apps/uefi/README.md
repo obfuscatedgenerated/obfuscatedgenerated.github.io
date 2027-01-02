@@ -67,10 +67,10 @@ Run `shutdown` when you're done, take the stick out, and turn Secure Boot back o
 
 ## Installing packages
 
-The UEFI version has no internet access, so install packages with the [Node.js version](../node) instead. Pass it the `ollieos` folder on the stick, then use `pkg` as normal:
+The UEFI version has no internet access, so install packages with the [Node.js version](../node) instead. Pass it the `ollieos` folder on the stick:
 
 ```bash
-ollieos --root E:/ollieos
+ollieos --root E:/ollieos pkg add <package>
 ```
 
 For QEMU, use `esp/ollieos` in this folder. Changes show up the next time you run `pnpm qemu`.

@@ -68,6 +68,18 @@ Pass `--no-clear` to skip terminal clearing:
 ollieos --no-clear
 ```
 
+Pass a program to run it by itself, without starting the rest of the OS. Anything after its name is passed on to it, and it exits with the same exit code:
+
+```bash
+ollieos pkg add skylight
+```
+
+Options for OllieOS itself go before the program:
+
+```bash
+ollieos --root my_folder pkg list
+```
+
 <!-- TODO: put back once piped input works again
 
 You can pipe commands split by newlines into OllieOS:
